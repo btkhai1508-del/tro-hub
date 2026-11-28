@@ -17,6 +17,7 @@ export default defineConfig(async () => {
           bindings: {
             TEST_MIGRATIONS: migrations,
             JWT_SECRET: 'test-jwt-secret-only-for-vitest',
+            TOTP_ENC_KEY: 'test-totp-key-only-for-vitest-not-real', // khoá giả; khoá thật đặt bằng dashboard Cloudflare
             CCCD_KEY: 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=', // 32 test bytes, base64
             SHEET_WRITES: 'off',
             ZALO_APP_SECRET: 'test-zalo-secret',

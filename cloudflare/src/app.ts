@@ -10,6 +10,7 @@ export interface Env {
   TENANT: DurableObjectNamespace<TenantStore>;
   AVATARS?: R2Bucket; // ảnh đại diện (routes/avatar.ts); thiếu binding thì API ảnh trả 503
   JWT_SECRET: string;
+  TOTP_ENC_KEY?: string; // (secret) mã hoá khoá Google Authenticator của Developer; thiếu thì Developer đăng nhập như cũ kèm cảnh báo
   CCCD_KEY: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
@@ -39,7 +40,7 @@ export type StaffRole = 'developer' | 'owner' | 'manager';
 
 export type App = { Bindings: Env; Variables: { viewer: Viewer } };
 
-export const fail = (c: Context, status: 400 | 401 | 403 | 404 | 409 | 429 | 502 | 503, errorCode: string, error: string) =>
+export const fail = (c: Context, status: 400 | 401 | 403 | 404 | 409 | 410 | 429 | 502 | 503, errorCode: string, error: string) =>
   c.json({ success: false, errorCode, error }, status);
 
 export async function audit(c: Context<App>, actor: string, action: string, houseId: string | null = null, target: string | null = null) {

@@ -27,6 +27,7 @@ storage = "sqlite"
 # Secret không để ở đây:
 #   chạy local: cloudflare/.dev.vars (JWT_SECRET=...)
 #   trên Cloudflare: npx wrangler secret put JWT_SECRET
+#   TOTP_ENC_KEY: mã hoá khoá Google Authenticator của Developer (chuỗi bất kỳ >= 16 ký tự, nhập ở dashboard)
 
 # Mỗi ngày 2 giờ sáng (giờ Việt Nam): xoá hẳn các căn trọ đã hết 7 ngày chờ xoá.
 [triggers]

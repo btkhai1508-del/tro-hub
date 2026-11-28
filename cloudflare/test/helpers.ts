@@ -10,6 +10,7 @@ import type { Env } from '../src/app.ts';
 import { setHouseCounts, setStorage, reserveResident, upsertHouseDir } from '../src/central/directory.ts';
 import { hashPassword } from '../src/password.ts';
 import { tenantOfOwner, tenantStub } from '../src/tenant/route.ts';
+import { base32Decode, hotp, stepAt } from '../src/totp.ts';
 
 export const BACKENDS = ['d1', 'do'] as const;
 export type BackendName = (typeof BACKENDS)[number];
@@ -53,15 +54,18 @@ const SERVICES: [string, number, string, number | null, string, number][] = [
   ['Xe máy', 50000, 'vehicle', null, 'M', 3],
 ];
 
-const BUSINESS_TABLES = ['admin_alert_reads', 'admin_alerts', 'invoice_lines', 'room_service_optouts', 'house_fee_services', 'house_fee_months', 'house_services', 'notifications', 'payment_gates', 'payments', 'meter_readings', 'invoices', 'residents', 'rooms', 'house_rates', 'houses'];
+const BUSINESS_TABLES = ['registration_links', 'admin_alert_reads', 'admin_alerts', 'invoice_lines', 'room_service_optouts', 'house_fee_services', 'house_fee_months', 'house_services', 'notifications', 'payment_gates', 'payments', 'meter_readings', 'invoices', 'residents', 'rooms', 'house_rates', 'houses'];
 
 export async function seedWorld(backend: BackendName): Promise<void> {
   const DB = e.DB;
   const pw = await hashPassword('1');
+  resetDevMfa();
 
   // Clear: business tables in D1, both landlords' stores, then the central tables.
   await DB.batch([
     DB.prepare(`DELETE FROM staff_houses`),
+    DB.prepare(`DELETE FROM staff_recovery_codes`),
+    DB.prepare(`DELETE FROM staff_totp`),
     ...BUSINESS_TABLES.map((t) => DB.prepare(`DELETE FROM ${t}`)),
     DB.prepare(`DELETE FROM staff`),
     DB.prepare(`DELETE FROM sheet_export_queue`),
@@ -146,14 +150,43 @@ export async function seedWorld(backend: BackendName): Promise<void> {
   }
 }
 
-export async function login(phone: string): Promise<string> {
-  const res = await SELF.fetch(`${BASE}/api/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ phone, password: '1' }),
-  });
-  const data = (await res.json()) as { token?: string };
-  expect(res.status, `login ${phone}`).toBe(200);
+/**
+ * Developer two-step state of the current seed: the TOTP secret the helper set up and the recovery codes
+ * it was given. A second login inside the same 30 s uses the next step (±1 allowed), then recovery codes.
+ */
+let devMfa: { secret: Uint8Array; lastStep: number; recovery: string[] } | null = null;
+export const resetDevMfa = () => { devMfa = null; };
+
+async function post<T>(path: string, body: unknown): Promise<{ status: number; data: T }> {
+  const res = await SELF.fetch(`${BASE}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return { status: res.status, data: (await res.json()) as T };
+}
+
+/** Finishes a Developer login from its challenge: setup the first time, then a fresh code (or a recovery code). */
+export async function completeMfa(mode: string, challenge: string): Promise<{ token: string; recoveryCodes?: string[] }> {
+  const now = stepAt(Math.floor(Date.now() / 1000));
+  if (mode === 'setup' || !devMfa) {
+    const setup = await post<{ secret: string }>('/api/auth/mfa/setup', { challenge });
+    expect(setup.status, 'mfa setup').toBe(200);
+    const secret = base32Decode(setup.data.secret);
+    const res = await post<{ token: string; recoveryCodes: string[] }>('/api/auth/mfa/enable', { challenge, code: await hotp(secret, now) });
+    expect(res.status, 'mfa enable').toBe(200);
+    devMfa = { secret, lastStep: now, recovery: [...res.data.recoveryCodes] };
+    return res.data;
+  }
+  const body: Record<string, string> = { challenge };
+  if (now > devMfa.lastStep) { body.code = await hotp(devMfa.secret, now); devMfa.lastStep = now; }
+  else if (now + 1 > devMfa.lastStep) { body.code = await hotp(devMfa.secret, now + 1); devMfa.lastStep = now + 1; }
+  else body.recoveryCode = devMfa.recovery.shift()!;
+  const res = await post<{ token: string }>('/api/auth/mfa/verify', body);
+  expect(res.status, 'mfa verify').toBe(200);
+  return res.data;
+}
+
+export async function login(phone: string, password = '1'): Promise<string> {
+  const { status, data } = await post<{ token?: string; mfa?: string; challenge?: string }>('/api/auth/login', { phone, password });
+  expect(status, `login ${phone}`).toBe(200);
+  if (data.mfa) return (await completeMfa(data.mfa, data.challenge!)).token;
   return data.token!;
 }
 
