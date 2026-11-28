@@ -165,7 +165,7 @@ export default function MonthBilling({ month, months = [], onMonthChange }: { mo
   };
 
   const fieldCls = 'w-24 bg-white dark:bg-neutral-900 p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 font-bold text-neutral-900 dark:text-white outline-none focus:ring-2 focus:ring-neutral-900 dark:focus:ring-white';
-  const oldCls = 'w-24 bg-neutral-100 dark:bg-neutral-800 p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 font-bold text-neutral-500 dark:text-neutral-400 outline-none cursor-default';
+  const oldCls = 'w-36 max-w-full bg-neutral-100 dark:bg-neutral-800 p-2 rounded-lg border border-neutral-200 dark:border-neutral-700 font-bold text-neutral-500 dark:text-neutral-400 outline-none cursor-default';
   const badCls = '!border-rose-500 focus:!ring-rose-500';
 
   const leave = (r: Row, k: Kind) => { setLeft((cur) => ({ ...cur, [`${r.roomId}${k}`]: true })); saveRoom(r); };
@@ -182,7 +182,7 @@ export default function MonthBilling({ month, months = [], onMonthChange }: { mo
             aria-invalid={err ? true : undefined} aria-describedby={err ? errId : `meter-use-${r.roomId}-${k}`}
             onChange={(ev) => setEdit(r.roomId, k, ev.target.value)} onBlur={() => leave(r, k)}
             onKeyDown={(ev) => { if (ev.key === 'Enter') { ev.preventDefault(); leave(r, k); } }}
-            className={`${fieldCls} !w-full pr-16 disabled:opacity-60 ${err ? badCls : ''}`} />
+            className={`${r.paymentStatus === 'paid' ? oldCls : fieldCls} !w-full pr-16 ${r.paymentStatus === 'paid' ? '' : 'disabled:opacity-60'} ${err ? badCls : ''}`} />
           {/* The use of the month, faint at the end of the box. */}
           <span id={`meter-use-${r.roomId}-${k}`} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-neutral-400 dark:text-neutral-500 whitespace-nowrap">
             {usedOf(r, k) > 0 ? `${usedOf(r, k)} ` : ''}{k === 'e' ? 'kWh' : 'm³'}
@@ -206,7 +206,7 @@ export default function MonthBilling({ month, months = [], onMonthChange }: { mo
         aria-label={label} placeholder="Số đầu" title="Tháng đầu tiên: nhập số đang hiện trên đồng hồ"
         onChange={(ev) => setEdit(r.roomId, key, ev.target.value)} onBlur={() => saveRoom(r)}
         onKeyDown={(ev) => { if (ev.key === 'Enter') { ev.preventDefault(); saveRoom(r); } }}
-        className={`${fieldCls} disabled:opacity-60`} />
+        className={`${fieldCls} !w-36 max-w-full disabled:opacity-60`} />
     );
   };
 
@@ -262,7 +262,7 @@ export default function MonthBilling({ month, months = [], onMonthChange }: { mo
                   )}
                   <tr data-testid="month-room" data-room={r.roomName} className="hover:bg-neutral-50/50 dark:hover:bg-neutral-800/40 transition-colors">
                     <td className="p-3 font-bold text-neutral-900 dark:text-white">
-                      <span className="inline-flex items-center gap-1.5">{r.roomName}{r.paymentStatus === 'paid' && <Lock size={13} aria-label="Đã đóng, đã khoá" className="text-neutral-500" />}</span>
+                      <span className="inline-flex items-center gap-1.5">{r.roomName}{r.paymentStatus === 'paid' && <span title="Phòng đã đóng tiền nên chỉ số được khoá. Bỏ Đã đóng ở mục Hoá đơn để sửa." className="inline-flex"><Lock size={13} aria-label="Đã đóng, chỉ số đã khoá" className="text-neutral-500" /></span>}</span>
                       {roomState(r)}
                     </td>
                     <td data-label="Điện cũ" className="p-2">{oldCell(r, 'e')}</td>
