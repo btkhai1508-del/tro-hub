@@ -19,6 +19,7 @@ import { registerTenantAccounts } from './routes/tenant.ts';
 import { registerSource } from './routes/source.ts';
 import { registerSession } from './routes/session.ts';
 import { registerPublicInvoice } from './routes/publicInvoice.ts';
+import { registerAvatar } from './routes/avatar.ts';
 
 export { TenantStore } from './tenant/store.ts';
 
@@ -26,7 +27,7 @@ const app = new Hono<App>();
 
 app.use('/api/*', (c, next) => {
   const allowed = (c.env.ALLOWED_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean);
-  return cors({ origin: allowed, allowHeaders: ['Content-Type', 'Authorization'], maxAge: 86400 })(c, next); // maxAge: không gửi lại OPTIONS mỗi lần app hỏi trạng thái
+  return cors({ origin: allowed, allowHeaders: ['Content-Type', 'Authorization', 'If-None-Match'], exposeHeaders: ['ETag'], maxAge: 86400 })(c, next); // maxAge: không gửi lại OPTIONS mỗi lần app hỏi trạng thái
 });
 
 registerAuth(app);
@@ -49,6 +50,7 @@ registerSource(app);
 registerSession(app);
 registerNotifications(app);
 registerAlerts(app);
+registerAvatar(app);
 
 app.notFound((c) => fail(c, 404, 'NOT_FOUND', 'Không tìm thấy.'));
 

@@ -13,6 +13,12 @@ migrations_dir = "migrations"
 name = "TENANT"
 class_name = "TenantStore"
 
+# Ảnh đại diện của tài khoản (routes/avatar.ts). Tạo bucket một lần trước khi deploy:
+#   npx wrangler r2 bucket create tro-hub-avatars
+[[r2_buckets]]
+binding = "AVATARS"
+bucket_name = "tro-hub-avatars"
+
 [exports.TenantStore]
 type = "durable-object"
 storage = "sqlite"

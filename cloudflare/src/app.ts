@@ -8,6 +8,7 @@ import type { TenantStore } from './tenant/store.ts';
 export interface Env {
   DB: D1Database;
   TENANT: DurableObjectNamespace<TenantStore>;
+  AVATARS?: R2Bucket; // ảnh đại diện (routes/avatar.ts); thiếu binding thì API ảnh trả 503
   JWT_SECRET: string;
   CCCD_KEY: string;
   GOOGLE_CLIENT_ID?: string;
