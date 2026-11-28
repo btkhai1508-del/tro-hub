@@ -13,6 +13,7 @@ export default defineConfig(async () => {
       cloudflareTest({
         wrangler: { configPath: './wrangler.toml' },
         miniflare: {
+          r2Buckets: ['AVATARS'], // ảnh đại diện: đang tắt trong wrangler.toml, test vẫn chạy với một bucket giả
           bindings: {
             TEST_MIGRATIONS: migrations,
             JWT_SECRET: 'test-jwt-secret-only-for-vitest',

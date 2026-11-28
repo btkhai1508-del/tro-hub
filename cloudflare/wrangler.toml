@@ -13,11 +13,12 @@ migrations_dir = "migrations"
 name = "TENANT"
 class_name = "TenantStore"
 
-# Ảnh đại diện của tài khoản (routes/avatar.ts). Tạo bucket một lần trước khi deploy:
-#   npx wrangler r2 bucket create tro-hub-avatars
-[[r2_buckets]]
-binding = "AVATARS"
-bucket_name = "tro-hub-avatars"
+# Ảnh đại diện trên R2 (routes/avatar.ts): ĐANG TẮT. Không có binding thì /api/me/avatar trả 503 và app giữ ảnh
+# trên từng máy như trước. Muốn bật: bật R2 trên Cloudflare, chạy `npx wrangler r2 bucket create tro-hub-avatars`,
+# bỏ dấu # ở 3 dòng dưới rồi deploy lại.
+# [[r2_buckets]]
+# binding = "AVATARS"
+# bucket_name = "tro-hub-avatars"
 
 [exports.TenantStore]
 type = "durable-object"

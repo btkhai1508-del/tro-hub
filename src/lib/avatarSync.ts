@@ -11,6 +11,10 @@ const etagKey = (phone: string) => `${avatarCacheKey(phone)}:etag`;
 
 const hasWorkerSession = () => Boolean(storage.getItem(STORAGE_KEYS.WORKER_TOKEN));
 
+/** The Worker answers 503 AVATAR_STORAGE_OFF while R2 is not bound (the feature is switched off). */
+const storageOff = async (res: Response) =>
+  res.status === 503 && (await res.clone().json().catch(() => null))?.errorCode === 'AVATAR_STORAGE_OFF';
+
 function dataUrlToBlob(dataUrl: string): Blob {
   const [head, b64] = dataUrl.split(',', 2);
   const type = /data:([^;]+)/.exec(head)?.[1] || 'image/jpeg';
@@ -36,6 +40,7 @@ export async function uploadAvatar(phone: string, dataUrl: string): Promise<bool
   if (!dataUrl.startsWith('data:image/')) return false;
   try {
     const res = await workerFetch('/api/me/avatar', { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: dataUrlToBlob(dataUrl) });
+    if (await storageOff(res)) return true; // lưu ảnh trên máy chủ đang tắt: ảnh chỉ ở trên máy, như trước
     if (!res.ok) return false;
     const data = await res.json().catch(() => null);
     storage.setItem(avatarCacheKey(phone), dataUrl);
