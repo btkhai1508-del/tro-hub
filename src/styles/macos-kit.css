@@ -28,6 +28,8 @@
 .kit-main { position: relative; min-height: 100svh; padding-top: 12px; }
 .kit-page-content { padding: 20px 16px 0; }
 .kit-payment-content { padding-top: 20px; }
+/* Cổng thanh toán: no scrolling at all while it is open (see PaymentPage). */
+html.payment-scroll-lock, html.payment-scroll-lock body { overflow: hidden; overscroll-behavior: none; height: 100%; }
 .kit-toolbar {
   min-height: 52px;
   padding: 0 16px;

@@ -26,6 +26,15 @@ export function PaymentPage() {
 
   const { invoices, setInvoices, profile, paymentGateStatus } = useApp();
 
+  // The payment page never scrolls: it opens at the top (the invoice list may have been scrolled down to an
+  // old month) and the page is locked while it is open.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    const root = document.documentElement;
+    root.classList.add('payment-scroll-lock');
+    return () => root.classList.remove('payment-scroll-lock');
+  }, []);
+
   // Active targeted invoice
   const selectedInvoice = (invoiceIdParam
     ? invoices.find(i => i.id === invoiceIdParam)
