@@ -6,6 +6,7 @@
 .admin-dashboard-actions { display: flex; gap: 8px; }
 .admin-dashboard-actions > button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1; min-width: 0; }
 .admin-disclosure { min-width: 0; }
+.admin-revenue-card { touch-action: pan-y; }
 .admin-revenue-dots { display: flex; justify-content: center; gap: 4px; margin-top: -6px; }
 .admin-revenue-dot { width: 24px; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .admin-revenue-dot::before { content: ''; width: 7px; height: 7px; border-radius: 999px; background: rgba(29, 29, 31, 0.22); transition: width 300ms ease, background-color 300ms ease; }

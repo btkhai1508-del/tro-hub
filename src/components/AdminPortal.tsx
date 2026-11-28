@@ -1806,6 +1806,13 @@ export function AdminPortal() {
   const revenueScopeId = revenueHouses.length > 1 && revenueHouses.some(h => h.id === revenueScope) ? revenueScope : 'all';
   const revenueFade = useFadeSwap(revenueScopeId);
   const revenueScopes = [{ id: 'all', name: 'tổng' }, ...revenueHouses];
+  // Phones: swipe left = next, swipe right = previous; a swipe restarts the 10 s timer like a dot click.
+  const revenueSwipeRef = useRef<{ x: number; y: number } | null>(null);
+  const stepRevenueScope = (dir: 1 | -1) => {
+    const i = Math.max(0, revenueScopes.findIndex(h => h.id === revenueScopeId));
+    setRevenueScope(revenueScopes[(i + dir + revenueScopes.length) % revenueScopes.length].id);
+    setRevenueTick(t => t + 1);
+  };
   // Tổng → each house → Tổng …, every 10 s while Tổng quan is open.
   useEffect(() => {
     if (activeMenu !== 'dashboard' || revenueScopes.length < 3) return;
@@ -2541,7 +2548,15 @@ export function AdminPortal() {
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
 
               {/* Highlight Revenue Card (8 cols) */}
-              <div className="admin-revenue-card md:col-span-8 soft-surface p-6 sm:p-8 relative overflow-hidden group">
+              <div className="admin-revenue-card md:col-span-8 soft-surface p-6 sm:p-8 relative overflow-hidden group" data-testid="revenue-card"
+                onTouchStart={revenueScopes.length > 2 ? (e) => { const t = e.touches[0]; revenueSwipeRef.current = { x: t.clientX, y: t.clientY }; } : undefined}
+                onTouchEnd={revenueScopes.length > 2 ? (e) => {
+                  const start = revenueSwipeRef.current; revenueSwipeRef.current = null;
+                  if (!start) return;
+                  const t = e.changedTouches[0]; const dx = t.clientX - start.x; const dy = t.clientY - start.y;
+                  if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return; // a scroll, not a swipe
+                  stepRevenueScope(dx < 0 ? 1 : -1);
+                } : undefined}>
 
                 <div className="relative z-10 flex flex-col justify-between h-full gap-6">
                   {/* Top row */}
