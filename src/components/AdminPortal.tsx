@@ -2615,9 +2615,9 @@ export function AdminPortal() {
                       <IconElectricity3D size={42} className="shrink-0" />
                       <div>
                         <h3 className="type-h4 text-neutral-900 dark:text-white font-bold">Điện tiêu thụ</h3>
+                        <p data-testid="dash-dien" className="mt-0.5 whitespace-nowrap tabular-nums text-base font-bold text-neutral-900 dark:text-white font-num">{fmt(dashboardData?.dien ?? 0)} kWh</p>
                       </div>
                     </div>
-                    <span data-testid="dash-dien" className="whitespace-nowrap tabular-nums text-sm font-bold text-neutral-900 dark:text-white font-num">{fmt(dashboardData?.dien ?? 0)} kWh</span>
                   </div>
                 </div>
 
@@ -2628,9 +2628,9 @@ export function AdminPortal() {
                       <IconWater3D size={42} className="shrink-0" />
                       <div>
                         <h3 className="type-h4 text-neutral-900 dark:text-white font-bold">Nước tiêu thụ</h3>
+                        <p data-testid="dash-nuoc" className="mt-0.5 whitespace-nowrap tabular-nums text-base font-bold text-neutral-900 dark:text-white font-num">{fmt(dashboardData?.nuoc ?? 0)} m³</p>
                       </div>
                     </div>
-                    <span data-testid="dash-nuoc" className="whitespace-nowrap tabular-nums text-sm font-bold text-neutral-900 dark:text-white font-num">{fmt(dashboardData?.nuoc ?? 0)} m³</span>
                   </div>
                 </div>
 
