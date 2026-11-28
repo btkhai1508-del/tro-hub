@@ -42,7 +42,7 @@ export function NotificationModal() {
           <div className="flex items-center gap-2">
             <span className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeColorMap[activeNotification.type]} dark:bg-neutral-800 dark:border-neutral-700`}>
               {activeNotification.type === 'invoice' && 'Thông báo thanh toán'}
-              {activeNotification.type === 'alert' && 'Nhắc nhở cư dân'}
+              {activeNotification.type === 'alert' && (/^quan trọng/i.test(String(activeNotification.title ?? '').trim()) ? 'Thông báo quan trọng' : 'Nhắc nhở cư dân')}
               {activeNotification.type === 'success' && 'Giao dịch thành công'}
               {activeNotification.type === 'info' && 'Thông báo chung'}
             </span>

@@ -188,6 +188,20 @@ function AdminEmptyState({ filtered, title }: { filtered: boolean; title: string
 
 interface NotifRoom { houseId: string; room: string }
 
+/** Tạo thông báo: the three kinds. Quan trọng is sent as an 'alert' (the Worker knows info / alert / invoice / success)
+ *  whose title starts with "Quan trọng", which the resident's notice screen shows as "Thông báo quan trọng". */
+type NotifKind = 'thong_bao' | 'nhac_nho' | 'quan_trong';
+const NOTIF_KINDS: { id: NotifKind; label: string }[] = [
+  { id: 'thong_bao', label: 'Thông báo chung' },
+  { id: 'nhac_nho', label: 'Nhắc nhở' },
+  { id: 'quan_trong', label: 'Quan trọng' },
+];
+function notifTitleToSend(kind: NotifKind, title: string): string {
+  const t = title.trim();
+  if (kind !== 'quan_trong' || /^quan trọng/i.test(t)) return t;
+  return `Quan trọng: ${t}`;
+}
+
 /** Worker mode: notice recipients come from /api/houses; custom rooms are picked per house and sent as { houseId, room }. */
 function WorkerNotifTargets({ houses, target, onTarget, picked, onPicked }: {
   houses: { id: string; name: string }[];
@@ -208,37 +222,16 @@ function WorkerNotifTargets({ houses, target, onTarget, picked, onPicked }: {
     });
     return () => { live = false; };
   }, [target, houses]);
-  const option = (id: string, label: string, hint: string) => (
-    <button
-      key={id}
-      type="button"
-      onClick={() => { playSound('click'); onTarget(id); }}
-      className={cn(
-        "p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2",
-        target === id
-          ? "bg-neutral-100 dark:bg-neutral-800/90 border-neutral-900 dark:border-white text-neutral-950 dark:text-white font-bold shadow-xs"
-          : "bg-white dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 text-neutral-700 dark:text-neutral-300"
-      )}
-    >
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-bold">{label}</span>
-        <div className={cn("w-4 h-4 rounded-full border flex items-center justify-center", target === id ? "border-neutral-900 bg-neutral-900 dark:border-white dark:bg-white" : "border-neutral-300 dark:border-neutral-600")}>
-          {target === id && <div className="w-1.5 h-1.5 bg-white dark:bg-neutral-900 rounded-full" />}
-        </div>
-      </div>
-      <span className="text-[11px] text-neutral-700 dark:text-neutral-200 leading-tight">{hint}</span>
-    </button>
-  );
   const has = (houseId: string, room: string) => picked.some((p) => p.houseId === houseId && p.room === room);
   const toggle = (houseId: string, room: string) =>
     onPicked(has(houseId, room) ? picked.filter((p) => !(p.houseId === houseId && p.room === room)) : [...picked, { houseId, room }]);
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {option('ALL', 'Tất cả', houses.length > 1 ? `Toàn bộ cư dân ${houses.length} căn` : 'Toàn bộ cư dân')}
-        {houses.map((h, i) => option(h.id, `${i + 2}. ${h.name}`, 'Toàn bộ cư dân căn này'))}
-        {option('CUSTOM', `${houses.length + 2}. Phòng tùy chọn`, picked.length > 0 ? `Đã chọn ${picked.length} phòng` : 'Chọn danh sách có sẵn')}
-      </div>
+      <select data-testid="notif-target" aria-label="Phòng nhận thông báo" value={target} onChange={(e) => { playSound('click'); onTarget(e.target.value); }} className="kit-field w-full px-3">
+        <option value="ALL">{houses.length > 1 ? `Tất cả (toàn bộ cư dân ${houses.length} căn)` : 'Tất cả (toàn bộ cư dân)'}</option>
+        {houses.length > 1 && houses.map((h) => <option key={h.id} value={h.id}>{`${h.name} (cả căn)`}</option>)}
+        <option value="CUSTOM">{picked.length > 0 ? `Phòng tùy chọn (đã chọn ${picked.length} phòng)` : 'Phòng tùy chọn'}</option>
+      </select>
       {target === 'CUSTOM' && (
         <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 space-y-4 duration-200">
           <div className="flex items-center justify-between">
@@ -361,7 +354,7 @@ export function AdminPortal() {
   const [selectedCustomRooms, setSelectedCustomRooms] = useState<string[]>([]);
   // Worker mode: custom rooms are { houseId, room } so equal room names in two houses stay apart.
   const [pickedRooms, setPickedRooms] = useState<NotifRoom[]>([]);
-  const [notifType, setNotifType] = useState<'thong_bao' | 'nhac_nho' | 'thanh_toan'>('thong_bao');
+  const [notifType, setNotifType] = useState<NotifKind>('thong_bao');
   const [notifTitle, setNotifTitle] = useState('Thông báo chung từ Ban Quản Lý');
   const [notifContent, setNotifContent] = useState('');
   const [notifScheduleMode, setNotifScheduleMode] = useState<'none' | 'scheduled'>('none');
@@ -369,14 +362,14 @@ export function AdminPortal() {
   const [notifSuccessMsg, setNotifSuccessMsg] = useState('');
   const [isSendingNotif, setIsSendingNotif] = useState(false);
 
-  const handleTypeChange = (type: 'thong_bao' | 'nhac_nho' | 'thanh_toan') => {
+  const handleTypeChange = (type: NotifKind) => {
     setNotifType(type);
-    if (type === 'thanh_toan') {
-      setNotifTitle(`Thông báo thanh toán tiền phòng tháng ${selectedMonth}`);
-      setNotifContent(`Ban Quản Lý kính gửi thông báo thu phí tiền phòng tháng ${selectedMonth}. Quý cư dân vui lòng truy cập ứng dụng Nhà Trọ Phong Lan để kiểm tra hóa đơn chi tiết và hoàn tất thanh toán trước ngày đến hạn bằng mã VietQR tự động. Xin chân thành cảm ơn!`);
-    } else if (type === 'nhac_nho') {
+    if (type === 'nhac_nho') {
       setNotifTitle('Nhắc nhở cư dân về an ninh và nếp sống trọ');
       setNotifContent('Ban Quản Lý xin nhắc nhở toàn thể cư dân lưu ý khóa cổng cẩn thận sau 23h, để xe đúng nơi quy định và giữ gìn vệ sinh chung khu vực hành lang.');
+    } else if (type === 'quan_trong') {
+      setNotifTitle('Quan trọng: Thông báo từ Ban Quản Lý');
+      setNotifContent('');
     } else {
       setNotifTitle('Thông báo chung từ Ban Quản Lý');
       setNotifContent('');
@@ -409,10 +402,10 @@ export function AdminPortal() {
 
     const newNotifItem = {
       id: `notif-${Date.now()}`,
-      title: notifTitle.trim(),
+      title: notifTitleToSend(notifType, notifTitle),
       desc: notifContent.trim(),
       time: notifScheduleMode === 'scheduled' ? `Hẹn lúc: ${notifScheduledDate || 'theo lịch'}` : 'Vừa xong',
-      type: notifType === 'thanh_toan' ? 'invoice' as const : notifType === 'nhac_nho' ? 'alert' as const : 'info' as const,
+      type: notifType === 'thong_bao' ? 'info' as const : 'alert' as const,
       unread: true,
       sender: `BQL Phong Lan (${targetDesc})`
     };
@@ -3807,10 +3800,6 @@ export function AdminPortal() {
                 <span>Quay lại</span>
               </button>
 
-              <div className="flex items-center gap-2 text-xs font-semibold text-neutral-700 dark:text-neutral-200">
-                <IconNotification3D size={22} />
-                <span>Mẫu gửi thông báo cư dân</span>
-              </div>
             </div>
 
             {/* Notification Template Form Card */}
@@ -3821,7 +3810,7 @@ export function AdminPortal() {
                   <span>Tạo Thông Báo Mới</span>
                 </h2>
                 <p className="text-xs sm:text-sm text-neutral-700 dark:text-neutral-200 mt-1">
-                  Soạn nội dung và gửi thông báo, lời nhắc nhở hoặc yêu cầu thanh toán đến toàn bộ cư dân hoặc từng căn hộ.
+                  Soạn nội dung và gửi thông báo, lời nhắc nhở hoặc tin quan trọng đến toàn bộ cư dân hoặc từng căn hộ.
                 </p>
               </div>
 
@@ -3855,103 +3844,13 @@ export function AdminPortal() {
                     <WorkerNotifTargets houses={accountTargets.houses} target={notifTarget} onTarget={setNotifTarget} picked={pickedRooms} onPicked={setPickedRooms} />
                   ) : (
                   <>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    {/* Option 1: Tất cả */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playSound('click');
-                        setNotifTarget('ALL');
-                      }}
-                      className={cn(
-                        "p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2",
-                        notifTarget === 'ALL'
-                          ? "bg-neutral-100 dark:bg-neutral-800/90 border-neutral-900 dark:border-white text-neutral-950 dark:text-white font-bold shadow-xs"
-                          : "bg-white dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 text-neutral-700 dark:text-neutral-300"
-                      )}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold">1. Tất cả</span>
-                        <div className={cn("w-4 h-4 rounded-full border flex items-center justify-center", notifTarget === 'ALL' ? "border-neutral-900 bg-neutral-900 dark:border-white dark:bg-white" : "border-neutral-300 dark:border-neutral-600")}>
-                          {notifTarget === 'ALL' && <div className="w-1.5 h-1.5 bg-white dark:bg-neutral-900 rounded-full" />}
-                        </div>
-                      </div>
-                      <span className="text-[11px] text-neutral-700 dark:text-neutral-200 leading-tight">Toàn bộ cư dân 2 khu</span>
-                    </button>
+                  <select data-testid="notif-target" aria-label="Phòng nhận thông báo" value={notifTarget} onChange={e => { playSound('click'); setNotifTarget(e.target.value); }} className="kit-field w-full px-3">
+                    <option value="ALL">Tất cả (toàn bộ cư dân 2 khu)</option>
+                    <option value="LVC">Lê Văn Chí (109/6 Lê Văn Chí)</option>
+                    <option value="TRUNG_KIM">Trung Kim</option>
+                    <option value="CUSTOM">{selectedCustomRooms.length > 0 ? `Phòng tùy chọn (đã chọn ${selectedCustomRooms.length} phòng)` : 'Phòng tùy chọn'}</option>
+                  </select>
 
-                    {/* Option 2: Căn bên Lê Văn Chí */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playSound('click');
-                        setNotifTarget('LVC');
-                      }}
-                      className={cn(
-                        "p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2",
-                        notifTarget === 'LVC'
-                          ? "bg-neutral-100 dark:bg-neutral-800/90 border-neutral-900 dark:border-white text-neutral-950 dark:text-white font-bold shadow-xs"
-                          : "bg-white dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 text-neutral-700 dark:text-neutral-300"
-                      )}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold">2. Lê Văn Chí (LVC)</span>
-                        <div className={cn("w-4 h-4 rounded-full border flex items-center justify-center", notifTarget === 'LVC' ? "border-neutral-900 bg-neutral-900 dark:border-white dark:bg-white" : "border-neutral-300 dark:border-neutral-600")}>
-                          {notifTarget === 'LVC' && <div className="w-1.5 h-1.5 bg-white dark:bg-neutral-900 rounded-full" />}
-                        </div>
-                      </div>
-                      <span className="text-[11px] text-neutral-700 dark:text-neutral-200 leading-tight">109/6 Lê Văn Chí</span>
-                    </button>
-
-                    {/* Option 3: Căn bên Trung Kim */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playSound('click');
-                        setNotifTarget('TRUNG_KIM');
-                      }}
-                      className={cn(
-                        "p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2",
-                        notifTarget === 'TRUNG_KIM'
-                          ? "bg-neutral-100 dark:bg-neutral-800/90 border-neutral-900 dark:border-white text-neutral-950 dark:text-white font-bold shadow-xs"
-                          : "bg-white dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 text-neutral-700 dark:text-neutral-300"
-                      )}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold">3. Trung Kim (TK)</span>
-                        <div className={cn("w-4 h-4 rounded-full border flex items-center justify-center", notifTarget === 'TRUNG_KIM' ? "border-neutral-900 bg-neutral-900 dark:border-white dark:bg-white" : "border-neutral-300 dark:border-neutral-600")}>
-                          {notifTarget === 'TRUNG_KIM' && <div className="w-1.5 h-1.5 bg-white dark:bg-neutral-900 rounded-full" />}
-                        </div>
-                      </div>
-                      <span className="text-[11px] text-neutral-700 dark:text-neutral-200 leading-tight">Khu nhà Trung Kim</span>
-                    </button>
-
-                    {/* Option 4: Các phòng tùy chọn (có sẵn) */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playSound('click');
-                        setNotifTarget('CUSTOM');
-                      }}
-                      className={cn(
-                        "p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2",
-                        notifTarget === 'CUSTOM'
-                          ? "bg-neutral-100 dark:bg-neutral-800/90 border-neutral-900 dark:border-white text-neutral-950 dark:text-white font-bold shadow-xs"
-                          : "bg-white dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 text-neutral-700 dark:text-neutral-300"
-                      )}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold">4. Phòng tùy chọn</span>
-                        <div className={cn("w-4 h-4 rounded-full border flex items-center justify-center", notifTarget === 'CUSTOM' ? "border-neutral-900 bg-neutral-900 dark:border-white dark:bg-white" : "border-neutral-300 dark:border-neutral-600")}>
-                          {notifTarget === 'CUSTOM' && <div className="w-1.5 h-1.5 bg-white dark:bg-neutral-900 rounded-full" />}
-                        </div>
-                      </div>
-                      <span className="text-[11px] text-neutral-700 dark:text-neutral-200 leading-tight">
-                        {selectedCustomRooms.length > 0 ? `Đã chọn ${selectedCustomRooms.length} phòng` : 'Chọn danh sách có sẵn'}
-                      </span>
-                    </button>
-                  </div>
-
-                  {/* Danh sách phòng có sẵn khi chọn tùy chọn */}
                   {notifTarget === 'CUSTOM' && (
                     <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 space-y-3 duration-200">
                       <div className="flex items-center justify-between">
@@ -4015,95 +3914,9 @@ export function AdminPortal() {
                     2. Loại thông báo <span className="text-rose-500">*</span>
                   </label>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {/* Loại 1: Thông báo */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playSound('click');
-                        handleTypeChange('thong_bao');
-                      }}
-                      className={cn(
-                        "p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2",
-                        notifType === 'thong_bao'
-                          ? "bg-neutral-100 dark:bg-neutral-800/90 border-neutral-900 dark:border-white text-neutral-950 dark:text-white font-bold shadow-xs"
-                          : "bg-white dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 text-neutral-700 dark:text-neutral-300"
-                      )}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
-                          <NavIcons.Bell size={20} strokeWidth={1.8} />
-                          <span className="text-xs font-bold">Thông báo</span>
-                        </div>
-                        <div className={cn("w-4 h-4 rounded-full border flex items-center justify-center", notifType === 'thong_bao' ? "border-neutral-900 bg-neutral-900 dark:border-white dark:bg-white" : "border-neutral-300 dark:border-neutral-600")}>
-                          {notifType === 'thong_bao' && <div className="w-1.5 h-1.5 bg-white dark:bg-neutral-900 rounded-full" />}
-                        </div>
-                      </div>
-                      <span className="text-[11px] text-neutral-700 dark:text-neutral-200">Bảo trì, sửa chữa, thông tin chung</span>
-                    </button>
-
-                    {/* Loại 2: Nhắc nhở */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playSound('click');
-                        handleTypeChange('nhac_nho');
-                      }}
-                      className={cn(
-                        "p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2",
-                        notifType === 'nhac_nho'
-                          ? "bg-neutral-100 dark:bg-neutral-800/90 border-neutral-900 dark:border-white text-neutral-950 dark:text-white font-bold shadow-xs"
-                          : "bg-white dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 text-neutral-700 dark:text-neutral-300"
-                      )}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
-                          <NavIcons.AlertTriangle size={20} strokeWidth={1.8} />
-                          <span className="text-xs font-bold">Nhắc nhở</span>
-                        </div>
-                        <div className={cn("w-4 h-4 rounded-full border flex items-center justify-center", notifType === 'nhac_nho' ? "border-neutral-900 bg-neutral-900 dark:border-white dark:bg-white" : "border-neutral-300 dark:border-neutral-600")}>
-                          {notifType === 'nhac_nho' && <div className="w-1.5 h-1.5 bg-white dark:bg-neutral-900 rounded-full" />}
-                        </div>
-                      </div>
-                      <span className="text-[11px] text-neutral-700 dark:text-neutral-200">Trật tự, khóa cổng, giữ gìn vệ sinh</span>
-                    </button>
-
-                    {/* Loại 3: Thanh toán */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playSound('click');
-                        handleTypeChange('thanh_toan');
-                      }}
-                      className={cn(
-                        "p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2",
-                        notifType === 'thanh_toan'
-                          ? "bg-neutral-100 dark:bg-neutral-800/90 border-neutral-900 dark:border-white text-neutral-950 dark:text-white font-bold shadow-xs"
-                          : "bg-white dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 text-neutral-700 dark:text-neutral-300"
-                      )}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2.5">
-                          <NavIcons.Wallet size={20} strokeWidth={1.8} />
-                          <span className="text-xs font-bold">Thanh toán</span>
-                        </div>
-                        <div className={cn("w-4 h-4 rounded-full border flex items-center justify-center", notifType === 'thanh_toan' ? "border-neutral-900 bg-neutral-900 dark:border-white dark:bg-white" : "border-neutral-300 dark:border-neutral-600")}>
-                          {notifType === 'thanh_toan' && <div className="w-1.5 h-1.5 bg-white dark:bg-neutral-900 rounded-full" />}
-                        </div>
-                      </div>
-                      <span className="text-[11px] text-neutral-700 dark:text-neutral-200">Hệ thống tự động báo cú pháp VietQR</span>
-                    </button>
-                  </div>
-
-                  {/* Banner tự động báo của Thanh toán */}
-                  {notifType === 'thanh_toan' && (
-                    <div className="p-3.5 rounded-2xl bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 flex items-center gap-3 text-xs text-neutral-800 dark:text-neutral-200 duration-200">
-                      <NavIcons.Wallet size={20} strokeWidth={1.8} className="shrink-0" />
-                      <div>
-                        <span className="font-bold">Hệ thống tự động kích hoạt:</span> Cư dân khi nhận thông báo này sẽ có nút liên kết quét mã VietQR tự động kèm số tiền và đúng cú pháp chuyển khoản của phòng họ.
-                      </div>
-                    </div>
-                  )}
+                  <select data-testid="notif-type" aria-label="Loại thông báo" value={notifType} onChange={e => { playSound('click'); handleTypeChange(e.target.value as NotifKind); }} className="kit-field w-full px-3">
+                    {NOTIF_KINDS.map(k => <option key={k.id} value={k.id}>{k.label}</option>)}
+                  </select>
                 </div>
 
                 {/* 3. MỤC NỘI DUNG */}
