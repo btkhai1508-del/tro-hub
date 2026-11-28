@@ -491,6 +491,7 @@ export function AdminPortal() {
   const [collectionFilter, setCollectionFilter] = useState('all');
   const [houseFilter, setHouseFilter] = useState('all');
   const [revenueScope, setRevenueScope] = useState('all');
+  const [revenueTick, setRevenueTick] = useState(0); // a dot click restarts the 10 s timer
 
   // Contract state
   const [contractMode, setContractMode] = useState<'new' | 'history'>('new');
@@ -1804,13 +1805,26 @@ export function AdminPortal() {
   const revenueHouses = workerMode ? accountTargets.houses : [];
   const revenueScopeId = revenueHouses.length > 1 && revenueHouses.some(h => h.id === revenueScope) ? revenueScope : 'all';
   const revenueFade = useFadeSwap(revenueScopeId);
+  const revenueScopes = [{ id: 'all', name: 'tổng' }, ...revenueHouses];
+  // Tổng → each house → Tổng …, every 10 s while Tổng quan is open.
+  useEffect(() => {
+    if (activeMenu !== 'dashboard' || revenueScopes.length < 3) return;
+    const t = window.setInterval(() => {
+      setRevenueScope(cur => {
+        const i = revenueScopes.findIndex(h => h.id === cur);
+        return revenueScopes[(i + 1) % revenueScopes.length].id;
+      });
+    }, 10000);
+    return () => window.clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeMenu, revenueScopes.map(h => h.id).join('|'), revenueTick]);
   const revenueView = (() => {
     const scope = revenueFade.shown;
-    if (scope === 'all' || !revenueHouses.some(h => h.id === scope)) return { amount: Number(dashboardData?.doanhThu ?? 0), paid: paidRoomsCount, total: totalRoomsCount, percent: collectionPercent };
+    if (scope === 'all' || !revenueHouses.some(h => h.id === scope)) return { title: 'Doanh thu tổng', amount: Number(dashboardData?.doanhThu ?? 0), paid: paidRoomsCount, total: totalRoomsCount, percent: collectionPercent };
     const rooms = roomsList.filter((r: any) => r.houseId === scope);
     const amount = rooms.filter((r: any) => r.invoiceId != null && !r.draft).reduce((sum: number, r: any) => sum + (Number(r.tongTien) || 0), 0);
     const paid = rooms.filter((r: any) => r.paymentStatus === 'paid' || r.status === 'paid').length;
-    return { amount, paid, total: rooms.length, percent: rooms.length > 0 ? Math.round((paid / rooms.length) * 100) : 0 };
+    return { title: `Doanh thu ${revenueHouses.find(h => h.id === scope)?.name ?? ''}`, amount, paid, total: rooms.length, percent: rooms.length > 0 ? Math.round((paid / rooms.length) * 100) : 0 };
   })();
 
 
@@ -2541,8 +2555,8 @@ export function AdminPortal() {
                             <span>Kỳ thu phí {selectedMonth}</span>
                           </span>
                         </div>
-                        <h2 className="type-h2 text-neutral-900 dark:text-white font-bold">
-                          Doanh thu
+                        <h2 data-testid="revenue-title" aria-live="polite" className={cn("type-h2 text-neutral-900 dark:text-white font-bold transition-opacity duration-[175ms] ease-in-out motion-reduce:transition-none", revenueFade.hidden && "opacity-0")}>
+                          {revenueView.title}
                         </h2>
                       </div>
                     </div>
@@ -2554,19 +2568,6 @@ export function AdminPortal() {
                       </span>
                     </div>
                   </div>
-
-                  {/* Tổng, or one house (only when the admin has several) */}
-                  {revenueHouses.length > 1 && (
-                    <div className="admin-revenue-scopes" role="group" aria-label="Xem doanh thu">
-                      {[{ id: 'all', name: 'Tổng' }, ...revenueHouses].map(h => (
-                        <button key={h.id} type="button" aria-pressed={revenueScopeId === h.id} data-testid={`revenue-scope-${h.id}`}
-                          onClick={() => { if (revenueScopeId !== h.id) { playSound('click'); setRevenueScope(h.id); } }}
-                          className={cn('admin-revenue-scope', revenueScopeId === h.id && 'is-active')}>
-                          {h.name}
-                        </button>
-                      ))}
-                    </div>
-                  )}
 
                   {/* Middle row: Big Amount */}
                   <div className={cn("transition-opacity duration-[175ms] ease-in-out motion-reduce:transition-none", revenueFade.hidden && "opacity-0")}>
@@ -2590,6 +2591,17 @@ export function AdminPortal() {
                       />
                     </div>
                   </div>
+
+                  {/* One dot per house plus one for Tổng; the card moves to the next every 10 s. */}
+                  {revenueHouses.length > 1 && (
+                    <div className="admin-revenue-dots" role="group" aria-label="Chọn doanh thu">
+                      {revenueScopes.map(h => (
+                        <button key={h.id} type="button" data-testid={`revenue-dot-${h.id}`} aria-label={h.id === 'all' ? 'Doanh thu tổng' : `Doanh thu ${h.name}`} aria-current={revenueScopeId === h.id ? 'true' : undefined}
+                          onClick={() => { if (revenueScopeId !== h.id) { playSound('click'); setRevenueScope(h.id); setRevenueTick(t => t + 1); } }}
+                          className={cn('admin-revenue-dot', revenueScopeId === h.id && 'is-active')} />
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
