@@ -1,5 +1,5 @@
 import { useContactPhone, formatPhoneSpaced } from '../lib/paymentPortal';
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   Phone, 
@@ -19,7 +19,9 @@ import { IconHome3D } from './Icons3D';
 import { useApp } from '../context/AppContext';
 import { DEFAULT_ROOM_NUMBERS } from '../lib/utils';
 import { Background } from './Background';
-import { getSource } from '../lib/api';
+import { ensureSource, getSource } from '../lib/api';
+import { DeveloperMfaStep } from './DeveloperMfaStep';
+import { useOnline, OFFLINE_MESSAGE } from '../lib/online';
 import { phoneProblem, normalizeVnPhone, PHONE_PROBLEM_MESSAGE } from '../lib/phone';
 import { PhoneHint } from './PhoneHint';
 import { AppleCheckbox } from './AppleControls';
@@ -57,15 +59,48 @@ export function LoginPage() {
   // Reset password state
   const [forgotInput, setForgotInput] = useState('');
 
+  // Developer, step two of the login (6-digit code or its first-time setup).
+  const [mfa, setMfa] = useState<{ mode: 'setup' | 'verify'; challenge: string } | null>(null);
+  const cancelMfa = useCallback((message?: string) => {
+    setMfa(null);
+    setPassword('');
+    if (message) setErrorMsg(message);
+  }, []);
+
+  // Worker mode: residents register only through the link their landlord sends.
+  const [workerSource, setWorkerSource] = useState(getSource() === 'worker');
+  useEffect(() => {
+    let alive = true;
+    ensureSource().then((src) => { if (alive) setWorkerSource(src === 'worker'); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+  // No internet from the start: say so, and reload by itself once the connection is back.
+  const online = useOnline();
+  const [wasOffline] = useState(() => typeof navigator !== 'undefined' && navigator.onLine === false);
+  useEffect(() => {
+    if (online && wasOffline) window.location.reload();
+  }, [online, wasOffline]);
+
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
     setSuccessMsg('');
     setIsLoading(true);
 
+    if (!online) {
+      setIsLoading(false);
+      setErrorMsg(OFFLINE_MESSAGE);
+      return;
+    }
+
     try {
       const res = await loginUser(phone, password);
       setIsLoading(false);
+      if (res.mfa && res.challenge) {
+        setMfa({ mode: res.mfa, challenge: res.challenge });
+        return;
+      }
       if (res.success) {
         setSuccessMsg('Đăng nhập thành công! Đang chuyển hướng...');
         setTimeout(() => {
@@ -189,7 +224,25 @@ export function LoginPage() {
             </p>
           </div>
 
-          {mode !== 'forgot' && mode !== 'pending_approval' && (
+          {!online && (
+            <div role="alert" className="kit-feedback mb-4 flex items-start gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/90 p-3.5 text-sm font-medium text-amber-900 dark:border-amber-500/20 dark:bg-amber-950/60 dark:text-amber-200">
+              <AlertCircle aria-hidden="true" size={17} className="mt-0.5 shrink-0" />
+              <span className="leading-relaxed">{OFFLINE_MESSAGE}</span>
+            </div>
+          )}
+
+          {mfa && (
+            <DeveloperMfaStep
+              mode={mfa.mode}
+              challenge={mfa.challenge}
+              phone={phone}
+              password={password}
+              onCancel={cancelMfa}
+              onDone={() => navigate('/developer', { replace: true })}
+            />
+          )}
+
+          {!mfa && mode !== 'forgot' && mode !== 'pending_approval' && (
             <div className="kit-login-tabs kit-segmented mb-6 grid grid-cols-2 gap-1 p-1" aria-label="Chọn đăng nhập hoặc đăng ký">
               <button
                 type="button"
@@ -218,7 +271,7 @@ export function LoginPage() {
             </div>
           )}
 
-          {errorMsg && (
+          {!mfa && errorMsg && errorMsg !== OFFLINE_MESSAGE && (
             <div id="auth-error" role="alert" className="kit-feedback mb-4 flex items-start gap-2 rounded-2xl border border-rose-200/80 bg-rose-50/90 p-3.5 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-950/70 dark:text-rose-200">
               <AlertCircle aria-hidden="true" size={17} className="mt-0.5 shrink-0" />
               <span className="leading-relaxed">{errorMsg}</span>
@@ -232,7 +285,7 @@ export function LoginPage() {
             </div>
           )}
 
-          {mode === 'login' && (
+          {!mfa && mode === 'login' && (
             <div className="space-y-4">
               <form onSubmit={handleLoginSubmit} aria-busy={isLoading} aria-describedby={errorMsg ? "auth-error" : undefined} className="space-y-4">
                 <div>
@@ -291,7 +344,7 @@ export function LoginPage() {
                   <AppleCheckbox checked={rememberMe} onChange={setRememberMe} label="Ghi nhớ đăng nhập" color="black" />
                 </div>
 
-                <button type="submit" disabled={isLoading} className="primary-button mt-1 min-h-12 w-full px-4 apple-control">
+                <button type="submit" disabled={isLoading || !online} className="primary-button mt-1 min-h-12 w-full px-4 apple-control">
                   {isLoading && <span aria-hidden="true" className="ui-spinner h-4 w-4" />}
                   <span>{isLoading ? 'Đang đăng nhập...' : 'Đăng nhập'}</span>
                   {!isLoading && <ArrowRight aria-hidden="true" size={18} />}
@@ -318,7 +371,14 @@ export function LoginPage() {
             </div>
           )}
 
-          {mode === 'register' && (
+          {!mfa && mode === 'register' && workerSource && (
+            <div role="status" className="liquid-panel-subtle flex items-start gap-3 rounded-2xl p-4 apple-body kit-text-primary">
+              <ShieldAlert aria-hidden="true" size={20} className="mt-0.5 shrink-0" />
+              <span>Vui lòng liên hệ chủ trọ để được gửi link đăng ký.</span>
+            </div>
+          )}
+
+          {!mfa && mode === 'register' && !workerSource && (
             <form onSubmit={handleRegisterSubmit} aria-busy={isLoading} aria-describedby={errorMsg ? "auth-error" : undefined} className="space-y-4">
               <div className="flex items-start gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/90 p-3.5 text-[13px] leading-relaxed text-amber-900 dark:border-amber-500/20 dark:bg-amber-950/60 dark:text-amber-200">
                 <ShieldAlert aria-hidden="true" size={17} className="mt-0.5 shrink-0" />

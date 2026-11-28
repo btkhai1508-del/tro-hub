@@ -218,6 +218,7 @@ export function DeveloperPortal() {
         ) : tab === 'storage' ? (
           <>
             <SourceCard />
+            <DeveloperMfaCard />
             <HouseDeleteModeCard />
             <StorageCard />
           </>
@@ -552,6 +553,67 @@ function SourceCard() {
 
 // ---------------------------------------------------------------------------
 // Chế độ xoá căn: 7-day grace period (default, for production) or immediate (testing only)
+
+type DevMfaRow = { id: number; name: string; phone: string; enabled: boolean; recoveryLeft: number };
+
+/** Two-step login of every Developer; reset is for ANOTHER Developer who lost the phone (never oneself). */
+function DeveloperMfaCard() {
+  const [data, setData] = useState<{ configured: boolean; me: number; developers: DevMfaRow[] } | null>(null);
+  const [notice, setNotice] = useState<Notice>(null);
+  const [busyId, setBusyId] = useState<number | null>(null);
+
+  const load = useCallback(() => {
+    send<{ configured: boolean; me: number; developers: DevMfaRow[] }>('/api/dev/mfa', 'GET').then((d) => {
+      if (d.success) setData({ configured: d.configured, me: d.me, developers: d.developers });
+      else setNotice({ ok: false, text: d.error || 'Chưa tải được xác thực 2 bước.' });
+    });
+  }, []);
+  useEffect(load, [load]);
+
+  const reset = async (row: DevMfaRow) => {
+    if (!window.confirm(`Đặt lại xác thực 2 bước của ${row.name}? Lần đăng nhập tới, người này phải quét mã QR mới.`)) return;
+    setBusyId(row.id);
+    const d = await send('/api/dev/mfa/reset', 'POST', { staffId: row.id });
+    setBusyId(null);
+    if (d.success) {
+      setNotice({ ok: true, text: `Đã đặt lại xác thực 2 bước của ${row.name}.` });
+      load();
+    } else setNotice({ ok: false, text: d.error || 'Chưa đặt lại được.' });
+  };
+
+  return (
+    <section className="liquid-panel mb-4 rounded-[28px] p-3 sm:p-4" aria-label="Xác thực 2 bước">
+      <h2 className="apple-headline kit-text-primary px-1">Xác thực 2 bước</h2>
+      {notice && <p role="status" className={cn('mt-2 rounded-2xl px-3 py-2 text-[13px] font-semibold', notice.ok ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/10 text-rose-700 dark:text-rose-300')}>{notice.text}</p>}
+      {data && !data.configured && (
+        <p role="alert" className="mt-2 rounded-2xl bg-amber-500/10 px-3 py-2 text-[13px] font-semibold text-amber-800 dark:text-amber-200">
+          Máy chủ chưa có TOTP_ENC_KEY nên đăng nhập Developer chưa cần mã 6 số.
+        </p>
+      )}
+      {data ? (
+        <ul className="mt-3 divide-y divide-neutral-200/70 dark:divide-white/10">
+          {data.developers.map((r) => (
+            <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-1 py-2.5">
+              <div className="min-w-0">
+                <p className="truncate text-[14px] font-semibold kit-text-primary">{r.name}{r.id === data.me && ' (bạn)'}</p>
+                <p className="text-[12.5px] kit-text-secondary">
+                  {r.enabled ? `Đã bật · còn ${r.recoveryLeft} mã khôi phục` : 'Chưa thiết lập'}
+                </p>
+              </div>
+              {r.id !== data.me && r.enabled && (
+                <button type="button" disabled={busyId === r.id} onClick={() => reset(r)} className="soft-button min-h-11 rounded-2xl px-3 text-sm font-semibold disabled:opacity-50">
+                  {busyId === r.id ? 'Đang đặt lại…' : 'Đặt lại 2 bước'}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-2 px-1 text-[13px] kit-text-secondary">Đang tải…</p>
+      )}
+    </section>
+  );
+}
 
 function HouseDeleteModeCard() {
   const [mode, setMode] = useState<'grace' | 'immediate' | null>(null);

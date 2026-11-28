@@ -21,6 +21,7 @@ const LoginPage = lazy(() => routeLoaders.login().then(module => ({ default: mod
 const AdminPortal = lazy(() => routeLoaders.admin().then(module => ({ default: module.AdminPortal })));
 const DeveloperPortal = lazy(() => routeLoaders.developer().then(module => ({ default: module.DeveloperPortal })));
 const CccdPhoneScan = lazy(() => import('./components/CccdPhoneScan'));
+const RegisterLinkPage = lazy(() => import('./components/RegisterLinkPage').then(module => ({ default: module.RegisterLinkPage })));
 const PublicInvoicePage = lazy(() => import('./components/PublicInvoicePage').then(module => ({ default: module.PublicInvoicePage })));
 
 function ProtectedRoute({ children }: { children: React.ReactElement }) {
@@ -130,6 +131,9 @@ function AppRoutes() {
 
       {/* Public payment page of one invoice (QR on the printed invoice): no login, no menu, read-only */}
       <Route path="/pay/:token" element={<PublicInvoicePage />} />
+
+      {/* Resident registration through the link the landlord sent (house + room fixed by the link); no login */}
+      <Route path="/dang-ky/:token" element={<RegisterLinkPage />} />
 
       {/* Main Authenticated Layout matching root / */}
       <Route 

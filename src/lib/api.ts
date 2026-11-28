@@ -5,6 +5,7 @@
  * - Auth is sent via the `Authorization: Bearer <jwt>` header (cookies are not supported in Zalo).
  */
 import { storage, STORAGE_KEYS } from './storage';
+import { offlineWriteResponse } from './online';
 
 const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
 const rawApiBase = env.VITE_API_BASE_URL;
@@ -54,6 +55,9 @@ export function onWorkerSessionChange(fn: () => void): void {
 }
 
 export async function workerFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  // Offline: writes are refused here (no queue to send later); reads still try and fail as before.
+  const offline = offlineWriteResponse(init);
+  if (offline) return offline;
   const headers = new Headers(init.headers || {});
   if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   const token = storage.getItem(STORAGE_KEYS.WORKER_TOKEN);
@@ -163,6 +167,11 @@ export function resetSource(): void {
 
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const bare = path.split('?')[0];
+  // Worker mode only (Sheet mode keeps its old behaviour): an offline write is refused before it leaves.
+  if (getSource() === 'worker') {
+    const offline = offlineWriteResponse(init);
+    if (offline) return offline;
+  }
   const workerToken = storage.getItem(STORAGE_KEYS.WORKER_TOKEN);
   if (WORKER_ROUTES.has(bare) && workerToken) return workerFetch(path, init);
   if (WORKER_SOURCE_ROUTES.has(bare) && (workerToken || WORKER_SOURCE_PUBLIC.has(bare))) {

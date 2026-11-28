@@ -26,7 +26,7 @@ export function OfflineBanner() {
       className="fixed top-0 left-0 right-0 z-[9999] bg-amber-500 text-white text-xs sm:text-sm font-semibold px-4 py-2 flex items-center justify-center gap-2 shadow-md slide-in-from-top duration-200"
     >
       <WifiOff size={16} className="shrink-0" />
-      <span>Bạn đang offline. Một số dữ liệu có thể chưa được đồng bộ mới nhất.</span>
+      <span>Đang ngoại tuyến. Dữ liệu đang hiện là bản cũ, chưa lưu được thay đổi.</span>
     </div>
   );
 }

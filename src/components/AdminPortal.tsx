@@ -108,6 +108,8 @@ import { PhoneHint } from './PhoneHint';
 import { STORAGE_KEYS } from '../lib/storage';
 import { soundFx } from '../lib/soundFx';
 import { OfflineBanner } from './OfflineBanner';
+import { FullPageLoading } from './FullPageLoading';
+import { RegisterLinkPanel } from './RegisterLinkPanel';
 import { matchesRoomFilters, occupiedSlots, roomCapacity, ROOM_SLOTS, sanitizeRoomRow } from '../lib/roomRow';
 
 // Unified UI Sound Manager with Low-Latency Acoustic Feedback
@@ -328,6 +330,8 @@ export function AdminPortal() {
 
   // Account Management (Quản lý tài khoản) state
   const [accountSubTab, setAccountSubTab] = useState<'approval' | 'create' | 'managers'>('approval');
+  // Tạo tài khoản mới (worker staff): fill it in for the resident, or send them a link to fill in themselves.
+  const [createMode, setCreateMode] = useState<'fill' | 'link'>('fill');
   const [viewingAccount, setViewingAccount] = useState<RegisteredAccount | null>(null);
   const [sheetAccounts, setSheetAccounts] = useState<(RegisteredAccount & { isAdmin?: boolean })[]>([]);
   const [accountSearch, setAccountSearch] = useState('');
@@ -1994,6 +1998,7 @@ export function AdminPortal() {
   return (
     <div className="admin-portal-root min-h-screen relative isolate text-neutral-800 dark:text-neutral-100 flex flex-col lg:flex-row antialiased">
       <OfflineBanner />
+      <FullPageLoading show={isLoading} />
       <Background />
 
       {portalToast && (
@@ -2357,15 +2362,6 @@ export function AdminPortal() {
               <h1 className="apple-large-title apple-strong kit-text-primary">
                 {currentAdminPage.title}
               </h1>
-              {isLoading && (
-                <span
-                  role="status"
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/80 dark:bg-neutral-800/80 border border-neutral-200/80 dark:border-neutral-700/80 text-neutral-700 dark:text-neutral-300 shadow-2xs backdrop-blur-md"
-                >
-                  <span aria-hidden="true" className="ui-spinner h-3.5 w-3.5" />
-                  Đang cập nhật dữ liệu…
-                </span>
-              )}
             </div>
             {currentAdminPage.description && <p className="apple-body kit-text-secondary mt-0.5">
               {currentAdminPage.description}
@@ -4569,6 +4565,24 @@ export function AdminPortal() {
               {/* Sub-tab 2: Tạo tài khoản mới */}
               {accountSubTab === 'create' && (
                 <div className="max-w-xl">
+                  {isWorkerStaff && (workerViewer?.role === 'owner' || workerViewer?.role === 'manager') && (
+                    <div role="group" aria-label="Cách tạo tài khoản" className="kit-segmented mb-4 grid grid-cols-2 gap-1 p-1">
+                      {([['fill', 'Điền hộ'], ['link', 'Tạo link']] as const).map(([key, label]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          aria-pressed={createMode === key}
+                          onClick={() => { playSound('tab'); setCreateMode(key); setAdminRegError(''); setAdminRegSuccess(''); }}
+                          className={cn('kit-segment min-h-11 px-3 apple-body font-medium', createMode === key && 'kit-segment-active')}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {isWorkerStaff && createMode === 'link' ? (
+                    <RegisterLinkPanel houses={accountTargets.houses} houseId={accountTargets.houseId} setHouseId={accountTargets.setHouseId} rooms={accountTargets.rooms} />
+                  ) : (
                   <form
                     onSubmit={async (e) => {
                       e.preventDefault();
@@ -4767,6 +4781,7 @@ export function AdminPortal() {
                       <ArrowRight aria-hidden="true" size={17} className="shrink-0" />
                     </button>
                   </form>
+                  )}
                 </div>
               )}
             </div>

@@ -2,6 +2,18 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { fetchMonthlyInvoicesFromSheet } from '../lib/googleSheetsService';
 import { getAccessToken } from '../lib/googleAuth';
 import { authService, PersonType, AuthErrorCode } from '../services/authService';
+
+export interface LoginResult {
+  success: boolean;
+  isAdmin?: boolean;
+  isDeveloper?: boolean;
+  roomNumber?: string;
+  errorCode?: AuthErrorCode;
+  error?: string;
+  /** Developer: the password was right, the 6-digit step (or its first-time setup) comes next. */
+  mfa?: 'setup' | 'verify';
+  challenge?: string;
+}
 import { storage, STORAGE_KEYS } from '../lib/storage';
 import { apiFetch, workerFetch, setWorkerToken, ensureSource, getSource, UNAUTHORIZED_EVENT } from '../lib/api';
 import { isZaloMiniApp } from '../lib/platform';
@@ -221,7 +233,8 @@ interface AppContextType {
   // Authentication & Account Management
   isAuthenticated: boolean;
   currentPassword: string;
-  loginUser: (phone: string, pass: string) => Promise<{ success: boolean; isAdmin?: boolean; isDeveloper?: boolean; roomNumber?: string; errorCode?: AuthErrorCode; error?: string }>;
+  loginUser: (phone: string, pass: string) => Promise<LoginResult>;
+  finishMfaLogin: (kind: 'enable' | 'verify', challenge: string, input: { code?: string; recoveryCode?: string }, phone: string, pass: string) => Promise<LoginResult & { recoveryCodes?: string[]; recoveryCodesLeft?: number }>;
   loginWithZalo: () => Promise<{ success: boolean; isAdmin?: boolean; roomNumber?: string; errorCode?: AuthErrorCode; error?: string }>;
   registerResident: (data: { name: string; phone: string; email?: string; gender?: string; password: string; roomNumber: string; autoApprove?: boolean }) => Promise<{ success: boolean; pendingApproval?: boolean; message?: string; error?: string }>;
   registeredAccounts: RegisteredAccount[];
@@ -749,11 +762,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
   }, [logoutUser, refreshTenantDataFromSheet, fetchPaymentStatus]);
 
-  const loginUser = async (phoneInput: string, passInput: string): Promise<{ success: boolean; isAdmin?: boolean; isDeveloper?: boolean; roomNumber?: string; errorCode?: AuthErrorCode; error?: string }> => {
-    const currentSheetId = sheetConfig.spreadsheetId || '1KDnhL94V8-HZwsGiFA3HQ5sBYPoBT9QbEaIIOnNsl0A';
-    const cleanPass = passInput.trim();
-    const res = await authService.login(phoneInput, cleanPass, currentSheetId);
-
+  /** Puts a successful login into the app state (password login and the Developer's 6-digit step alike). */
+  const applyLogin = (res: Awaited<ReturnType<typeof authService.login>>, phoneInput: string, cleanPass: string): LoginResult | null => {
     if (res.success && res.user) {
       const isRoomAdmin = Boolean(res.isAdmin) || 
         phoneInput.trim().toLowerCase() === 'admin' || 
@@ -782,6 +792,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         roomNumber: res.user.roomNumber 
       };
     }
+    return null;
+  };
+
+  const loginUser = async (phoneInput: string, passInput: string): Promise<LoginResult> => {
+    const currentSheetId = sheetConfig.spreadsheetId || '1KDnhL94V8-HZwsGiFA3HQ5sBYPoBT9QbEaIIOnNsl0A';
+    const cleanPass = passInput.trim();
+    const res = await authService.login(phoneInput, cleanPass, currentSheetId);
+    const ok = applyLogin(res, phoneInput, cleanPass);
+    if (ok) return ok;
+    if (res.mfa && res.challenge) return { success: false, errorCode: 'AUTH_MFA_STEP', mfa: res.mfa, challenge: res.challenge };
 
     setIsAuthenticated(false);
     authService.logout();
@@ -793,6 +813,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       errorCode: res.errorCode || 'AUTH_INVALID_CREDENTIALS',
       error: res.error || 'Số điện thoại hoặc mật khẩu không chính xác.'
     };
+  };
+
+  /** Developer, step two: confirms setup (enable) or the 6-digit / recovery code (verify), then opens the session. */
+  const finishMfaLogin = async (kind: 'enable' | 'verify', challenge: string, input: { code?: string; recoveryCode?: string }, phoneInput: string, passInput: string): Promise<LoginResult & { recoveryCodes?: string[]; recoveryCodesLeft?: number }> => {
+    const cleanPhone = phoneInput.replace(/[\s.-]/g, '').trim();
+    const cleanPass = passInput.trim();
+    const res = await authService.mfaFinish(kind, challenge, input, cleanPhone);
+    const ok = applyLogin(res, phoneInput, cleanPass);
+    if (ok) return { ...ok, recoveryCodes: res.recoveryCodes, recoveryCodesLeft: res.recoveryCodesLeft };
+    return { success: false, errorCode: res.errorCode, error: res.error || 'Mã xác thực không đúng.' };
   };
 
   const loginWithZalo = async (): Promise<{ success: boolean; isAdmin?: boolean; roomNumber?: string; errorCode?: AuthErrorCode; error?: string }> => {
@@ -1295,6 +1325,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         refreshNotifications,
         isAuthenticated,
         loginUser,
+        finishMfaLogin,
         loginWithZalo,
         registerResident,
         registeredAccounts,
