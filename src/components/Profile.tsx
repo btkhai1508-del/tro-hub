@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import '../styles/resident-tahoe.css';
-import { CameraLine, Check, ChevronRight, Edit3, House, KeyRound, LogOut, Moon, QrCode, Sun, Sunrise, X } from './AppIcons';
+import { CameraLine, Check, ChevronRight, Edit3, KeyRound, LogOut, Moon, QrCode, Sun, Sunrise, X } from './AppIcons';
 import { IconProfile3D, IconHome3D, IconVehicle3D, IconSupport3D, IconSettings3D, IconKey3D } from './Icons3D';
 import { useApp } from '../context/AppContext';
 import { useTheme } from '../context/ThemeContext';
@@ -160,11 +160,8 @@ export function Profile() {
 
   return (
     <div className="kit-page mx-auto max-w-5xl pb-6">
-      <header className="kit-page-header">
-        <div><p className="kit-page-kicker">Tài khoản</p>
-        <h1 className="kit-page-title apple-large-title apple-strong">Hồ sơ cá nhân</h1>
-        <p className="kit-page-description apple-body kit-text-secondary">Thông tin cư trú và những tùy chỉnh dành riêng cho bạn.</p></div>
-      </header>
+      {/* The top bar already names the page; the heading stays for screen readers only. */}
+      <h1 className="sr-only">Hồ sơ cá nhân</h1>
 
       <section data-tutorial="profile-id-card" aria-label="Hồ sơ cư dân" className="liquid-panel relative overflow-hidden p-5 sm:p-7">
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
@@ -178,7 +175,6 @@ export function Profile() {
               {isEditing && <button type="button" onClick={() => setShowAvatarPicker(open => !open)} aria-label="Đổi ảnh đại diện" title="Đổi ảnh đại diện" className="absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center rounded-full bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"><CameraLine size={17} /></button>}
             </div>
             <div className="min-w-0">
-              <span className="liquid-chip mb-2 inline-flex items-center gap-1.5 text-xs text-neutral-700 dark:text-neutral-300"><House size={12} />Cư dân Trọ-Hub</span>
               <h2 className="break-words apple-title1 apple-strong kit-text-primary">{(isEditing ? draft.name : profile.name) || 'Hồ sơ cư dân'}</h2>
               <p className="mt-1 apple-body kit-text-secondary">{roomLabel}{profile.room.building ? ` · ${profile.room.building}` : ''}</p>
             </div>
@@ -236,8 +232,8 @@ export function Profile() {
             <ProfileField label="Số điện thoại" value={profile.emergencyContact.phone} {...editable('emergencyPhone')} />
           </ProfileSection>
 
-          {/* Bottom Actions: Đổi mật khẩu & Đăng xuất tài khoản căn lề theo các card */}
-          <div className="pt-1 grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+          {/* Bottom Actions: Đổi mật khẩu & Đăng xuất. Below lg the bottom bar already has Đăng xuất, so only Đổi mật khẩu shows here. */}
+          <div className="pt-1 grid grid-cols-1 lg:grid-cols-2 gap-3 w-full">
             <button
               type="button"
               onClick={() => setIsPasswordModalOpen(true)}
@@ -250,7 +246,7 @@ export function Profile() {
             <button
               type="button"
               onClick={logoutUser}
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-rose-300/80 bg-rose-50/70 px-6 py-3 text-sm font-bold text-rose-600 shadow-xs transition-all hover:bg-rose-100 hover:shadow-sm dark:border-rose-800/80 dark:bg-rose-950/30 dark:text-rose-400 dark:hover:bg-rose-900/50 cursor-pointer"
+              className="hidden lg:flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-rose-300/80 bg-rose-50/70 px-6 py-3 text-sm font-bold text-rose-600 shadow-xs transition-all hover:bg-rose-100 hover:shadow-sm dark:border-rose-800/80 dark:bg-rose-950/30 dark:text-rose-400 dark:hover:bg-rose-900/50 cursor-pointer"
             >
               <LogOut size={18} strokeWidth={2} />
               <span>Đăng xuất tài khoản</span>
