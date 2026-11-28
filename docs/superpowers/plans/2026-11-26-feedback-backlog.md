@@ -67,7 +67,10 @@ Chia 8 đợt, làm lần lượt, deploy sau mỗi đợt khi người dùng n�
 - Email chủ trọ bắt buộc; bỏ nút xoá cạnh căn trọ (giữ trong ô sửa chủ trọ).
 - Tạo/sửa chủ trọ và căn trọ: trang riêng, tối giản, không popup (điện thoại cũng vậy).
 - Tiện ích theo căn: các tiện ích hiện có nằm hết trong gói; thêm dòng "muốn thêm tiện ích, liên hệ email để được báo giá".
-- (HOÃN, để sau, không làm) Developer đăng nhập bằng Google Authenticator (TOTP) mỗi lần đăng nhập, chỉ cho Developer. Cần migration D1 và khoá bí mật TOTP_ENC_KEY khi làm.
+- Developer đăng nhập bằng Google Authenticator (TOTP) — ĐÃ BỎ HOÃN, làm cùng đợt 7. CHỈ cho tài khoản Developer; nhập mã 6 số MỖI LẦN đăng nhập, không có "nhớ thiết bị này".
+  Lần đầu hiện QR + mã dự phòng, nhập mã 6 số xác nhận; bộ mã khôi phục dùng một lần (băm khi lưu). Cần migration D1 (khoá TOTP đã mã hoá + mã khôi phục băm) và khoá bí mật TOTP_ENC_KEY
+  (người dùng tự nhập qua dashboard Cloudflare, agent chỉ tham chiếu theo tên; test cục bộ dùng khoá giả). Chấp nhận lệch ±1 bước 30 giây; dùng lại cơ chế khoá đăng nhập khi sai nhiều lần.
+  Mặc định đề xuất: cho bật + nhắc trước, chỉ bắt buộc sau khi Developer đã bật xong (tránh tự khoá mình ra ngoài) — người dùng chưa chọn, hỏi lại khi lập kế hoạch.
 
 ## Đợt 7: đăng nhập, đăng ký, mất mạng, loading
 - Đăng ký mới: bước 1 nhập số điện thoại chủ trọ; form: Họ tên + Số điện thoại + Giới tính cùng một dòng, dòng sau Căn trọ + Số phòng.
