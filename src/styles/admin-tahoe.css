@@ -6,6 +6,13 @@
 .admin-dashboard-actions { display: flex; gap: 8px; }
 .admin-dashboard-actions > button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1; min-width: 0; }
 .admin-disclosure { min-width: 0; }
+.admin-revenue-scopes { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-revenue-scope { min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--separator); background: var(--reading-fill); color: var(--text-secondary); font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease; }
+.admin-revenue-scope:hover { color: var(--text-primary); }
+.admin-revenue-scope.is-active { background: #1d1d1f; border-color: #1d1d1f; color: #fff; }
+.dark .admin-revenue-scope.is-active { background: #f5f5f7; border-color: #f5f5f7; color: #1d1d1f; }
+.admin-revenue-scope:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .admin-revenue-scope { transition: none; } }
 .admin-disclosure-trigger { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 72px; padding: 16px; border: 1px solid var(--liquid-edge); border-radius: 22px; text-align: left; background: var(--material-thick); cursor: pointer; }
 .admin-disclosure-trigger > span { min-width: 0; }
 .admin-disclosure-arrow { transition: transform var(--motion-standard, 180ms) var(--motion-ease, ease); }
@@ -49,6 +56,8 @@
   .admin-revenue-card .type-display { font-size: clamp(30px, 8vw, 42px); line-height: 1.1; }
   .admin-dashboard-metrics { gap: 10px; }
   .admin-dashboard-metrics > div { padding: 14px 16px; }
+  /* Cư dân / Xe máy: two columns centred with three equal gaps (edges and middle). */
+  .admin-dashboard-metrics > .admin-people-card { justify-content: space-evenly; flex-wrap: nowrap; padding-inline: 0; }
   .admin-list-filters > .admin-status-filter { flex: 1 1 0; }
   .admin-status-filter select { width: 100%; }
   .admin-result-count { grid-column: 1; }

@@ -283,8 +283,26 @@ function WorkerNotifTargets({ houses, target, onTarget, picked, onPicked }: {
   );
 }
 
-/** Module-level: the prep popup shows once per app open, whatever menu or month the admin moves to. */
-let prepNoticeShownThisOpen = false;
+/**
+ * Module-level: the prep popup shows once per page load and once per login (keyed by the session token),
+ * whatever menu or month the admin moves to afterwards.
+ */
+let prepNoticeShownFor: string | null = null;
+
+/** Tổng quan: the revenue figures fade out, swap, then fade back in (about 350 ms) when the admin picks Tổng or a house. */
+function useFadeSwap<T>(value: T, halfMs = 175): { shown: T; hidden: boolean } {
+  const [shown, setShown] = useState(value);
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    if (Object.is(value, shown)) return;
+    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { setShown(value); setHidden(false); return; }
+    setHidden(true);
+    const t = window.setTimeout(() => { setShown(value); setHidden(false); }, halfMs);
+    return () => window.clearTimeout(t);
+  }, [value, shown, halfMs]);
+  return { shown, hidden };
+}
 
 export function AdminPortal() {
   const navigate = useNavigate();
@@ -479,6 +497,7 @@ export function AdminPortal() {
   const [adminSearch, setAdminSearch] = useState('');
   const [collectionFilter, setCollectionFilter] = useState('all');
   const [houseFilter, setHouseFilter] = useState('all');
+  const [revenueScope, setRevenueScope] = useState('all');
 
   // Contract state
   const [contractMode, setContractMode] = useState<'new' | 'history'>('new');
@@ -762,8 +781,9 @@ export function AdminPortal() {
   };
 
   useEffect(() => {
-    if (prepNoticeShownThisOpen || !workerMode || !isFutureMonth(selectedMonth)) return;
-    prepNoticeShownThisOpen = true;
+    const session = storage.getItem(STORAGE_KEYS.WORKER_TOKEN) || 'session';
+    if (prepNoticeShownFor === session || !workerMode || !isFutureMonth(selectedMonth)) return;
+    prepNoticeShownFor = session;
     setPrepNotice(selectedMonth);
   }, [workerMode, selectedMonth]);
 
@@ -1785,6 +1805,21 @@ export function AdminPortal() {
     : (dashboardData?.daDong ?? 0);
   const collectionPercent = totalRoomsCount > 0 ? Math.round((paidRoomsCount / totalRoomsCount) * 100) : 0;
 
+  // Tổng quan → Doanh thu: Tổng, or one house when the admin has several (worker mode). A house's revenue is
+  // the sum of its issued invoices this month (the same rule as the dashboard total), read from the room list
+  // (the Worker's rooms carry houseId, invoiceId, draft and tongTien), which Tổng quan already loads.
+  const revenueHouses = workerMode ? accountTargets.houses : [];
+  const revenueScopeId = revenueHouses.length > 1 && revenueHouses.some(h => h.id === revenueScope) ? revenueScope : 'all';
+  const revenueFade = useFadeSwap(revenueScopeId);
+  const revenueView = (() => {
+    const scope = revenueFade.shown;
+    if (scope === 'all' || !revenueHouses.some(h => h.id === scope)) return { amount: Number(dashboardData?.doanhThu ?? 0), paid: paidRoomsCount, total: totalRoomsCount, percent: collectionPercent };
+    const rooms = roomsList.filter((r: any) => r.houseId === scope);
+    const amount = rooms.filter((r: any) => r.invoiceId != null && !r.draft).reduce((sum: number, r: any) => sum + (Number(r.tongTien) || 0), 0);
+    const paid = rooms.filter((r: any) => r.paymentStatus === 'paid' || r.status === 'paid').length;
+    return { amount, paid, total: rooms.length, percent: rooms.length > 0 ? Math.round((paid / rooms.length) * 100) : 0 };
+  })();
+
 
   const adminPageTitles: Record<string, { title: string; description: string }> = {
     dashboard: { title: 'Tổng quan', description: 'Doanh thu và tình hình nhà trọ trong tháng.' },
@@ -2494,7 +2529,7 @@ export function AdminPortal() {
            ========================================================================= */}
         {activeMenu === 'dashboard' && (
           <div className="space-y-4 sm:space-y-6 admin-dashboard">
-            <div className="admin-dashboard-actions"><button type="button" onClick={() => setActiveMenu('billing')} className="primary-button min-h-11 px-4"><Receipt size={20} />Thu tiền</button><button type="button" onClick={() => setActiveMenu('rooms')} className="soft-button min-h-11 px-4"><Users size={20} />Phòng & khách</button></div>
+            <div className="admin-dashboard-actions"><button type="button" onClick={() => setActiveMenu('rooms')} className="soft-button min-h-11 px-4"><Users size={20} />Phòng & khách</button></div>
             {/* Grid 12 columns */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
 
@@ -2514,41 +2549,51 @@ export function AdminPortal() {
                           </span>
                         </div>
                         <h2 className="type-h2 text-neutral-900 dark:text-white font-bold">
-                          Doanh thu cả 2 tòa
+                          Doanh thu
                         </h2>
                       </div>
                     </div>
 
-                    <div className="text-left sm:text-right">
+                    <div className={cn("text-left sm:text-right transition-opacity duration-[175ms] ease-in-out motion-reduce:transition-none", revenueFade.hidden && "opacity-0")}>
                       <span className="text-[10px] text-neutral-600 block uppercase font-medium dark:text-neutral-300">Tiến độ thu</span>
                       <span className="type-button font-num text-emerald-600 block mt-0.5 font-bold">
-                        {paidRoomsCount} / {totalRoomsCount} Phòng
+                        {revenueView.paid} / {revenueView.total} Phòng
                       </span>
                     </div>
                   </div>
 
+                  {/* Tổng, or one house (only when the admin has several) */}
+                  {revenueHouses.length > 1 && (
+                    <div className="admin-revenue-scopes" role="group" aria-label="Xem doanh thu">
+                      {[{ id: 'all', name: 'Tổng' }, ...revenueHouses].map(h => (
+                        <button key={h.id} type="button" aria-pressed={revenueScopeId === h.id} data-testid={`revenue-scope-${h.id}`}
+                          onClick={() => { if (revenueScopeId !== h.id) { playSound('click'); setRevenueScope(h.id); } }}
+                          className={cn('admin-revenue-scope', revenueScopeId === h.id && 'is-active')}>
+                          {h.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
                   {/* Middle row: Big Amount */}
-                  <div>
-                    <p className="type-label text-neutral-600 mb-1 dark:text-neutral-300">
-                      Tổng tiền đã hạch toán
-                    </p>
-                    <div data-stage="amount" className="type-display font-num tracking-tight flex items-baseline gap-1.5 font-bold text-neutral-900 dark:text-white">
-                      {fmt(dashboardData?.doanhThu ?? 0)}
+                  <div className={cn("transition-opacity duration-[175ms] ease-in-out motion-reduce:transition-none", revenueFade.hidden && "opacity-0")}>
+                    <div data-stage="amount" data-testid="revenue-amount" className="type-display font-num tracking-tight flex items-baseline gap-1.5 font-bold text-neutral-900 dark:text-white">
+                      {fmt(revenueView.amount)}
                       <span className="text-2xl font-normal text-neutral-600 dark:text-neutral-300">₫</span>
                     </div>
                   </div>
 
                   {/* Progress Bar */}
-                  <div className="space-y-2 pt-4 border-t border-neutral-900/5 dark:border-white/5">
+                  <div className={cn("space-y-2 pt-4 border-t border-neutral-900/5 dark:border-white/5 transition-opacity duration-[175ms] ease-in-out motion-reduce:transition-none", revenueFade.hidden && "opacity-0")}>
                     <div className="flex items-center justify-between text-xs font-bold text-neutral-900 dark:text-white">
                       <span>Tỷ lệ hoàn thành thu phí:</span>
-                      <span className="font-num text-neutral-900 dark:text-white font-bold">{collectionPercent}%</span>
+                      <span className="font-num text-neutral-900 dark:text-white font-bold">{revenueView.percent}%</span>
                     </div>
                     <div className="w-full h-3 bg-neutral-200 dark:bg-neutral-800 rounded-full overflow-hidden">
                       <div
-                        data-stage="progress" role="progressbar" aria-label="Tỷ lệ hoàn thành thu phí" aria-valuenow={collectionPercent} aria-valuemin={0} aria-valuemax={100}
+                        data-stage="progress" role="progressbar" aria-label="Tỷ lệ hoàn thành thu phí" aria-valuenow={revenueView.percent} aria-valuemin={0} aria-valuemax={100}
                         className="h-full bg-neutral-900 dark:bg-white rounded-full transition-all duration-700"
-                        style={{ width: `${collectionPercent}%` }}
+                        style={{ width: `${revenueView.percent}%` }}
                       />
                     </div>
                   </div>
@@ -2565,10 +2610,9 @@ export function AdminPortal() {
                       <IconElectricity3D size={42} className="shrink-0" />
                       <div>
                         <h3 className="type-h4 text-neutral-900 dark:text-white font-bold">Điện tiêu thụ</h3>
-                        <p className="text-[11px] text-neutral-600 font-num dark:text-neutral-300">{fmt(dashboardData?.dien ?? 0)} kW</p>
                       </div>
                     </div>
-                    <span className="whitespace-nowrap tabular-nums text-xs font-bold text-neutral-900 dark:text-white font-num">{fmt(dashboardData?.tienDien ?? 0)} đ</span>
+                    <span data-testid="dash-dien" className="whitespace-nowrap tabular-nums text-sm font-bold text-neutral-900 dark:text-white font-num">{fmt(dashboardData?.dien ?? 0)} kWh</span>
                   </div>
                 </div>
 
@@ -2579,19 +2623,18 @@ export function AdminPortal() {
                       <IconWater3D size={42} className="shrink-0" />
                       <div>
                         <h3 className="type-h4 text-neutral-900 dark:text-white font-bold">Nước tiêu thụ</h3>
-                        <p className="text-[11px] text-neutral-600 font-num dark:text-neutral-300">{fmt(dashboardData?.nuoc ?? 0)} m³</p>
                       </div>
                     </div>
-                    <span className="whitespace-nowrap tabular-nums text-xs font-bold text-neutral-900 dark:text-white font-num">{fmt(dashboardData?.tienNuoc ?? 0)} đ</span>
+                    <span data-testid="dash-nuoc" className="whitespace-nowrap tabular-nums text-sm font-bold text-neutral-900 dark:text-white font-num">{fmt(dashboardData?.nuoc ?? 0)} m³</span>
                   </div>
                 </div>
 
                 {/* Occupants & Bikes Card with 3D Icons */}
-                <div className="admin-section-toolbar soft-card p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="admin-people-card soft-card p-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <IconProfile3D size={38} className="shrink-0 drop-shadow-xs" />
                     <div>
-                      <p className="text-xs font-bold text-neutral-800 dark:text-white">{dashboardData?.soNguoi ?? 0} Cư dân</p>
+                      <p className="text-xs font-bold text-neutral-800 dark:text-white">Cư dân: <span className="font-num">{dashboardData?.soNguoi ?? 0}</span></p>
                       <p className="text-[10px] text-neutral-600 dark:text-neutral-300">Đang lưu trú</p>
                     </div>
                   </div>
@@ -2599,7 +2642,7 @@ export function AdminPortal() {
                   <div className="flex items-center gap-3">
                     <IconLocation3D size={38} className="shrink-0 drop-shadow-xs" />
                     <div>
-                      <p className="text-xs font-bold text-neutral-800 dark:text-white">{dashboardData?.soXe ?? 0} Xe máy</p>
+                      <p data-testid="dash-xe" className="text-xs font-bold text-neutral-800 dark:text-white">Xe máy: <span className="font-num">{dashboardData?.soXe ?? 0}</span></p>
                       <p className="text-[10px] text-neutral-600 dark:text-neutral-300">Đăng ký giữ xe</p>
                     </div>
                   </div>
