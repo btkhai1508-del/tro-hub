@@ -138,12 +138,12 @@ export default function IssueInvoicesBar({ month, rows, houses, houseFilter, onT
   return (
     <div className="space-y-3">
     <div className="flex flex-wrap items-center gap-3" data-testid="issue-selection-bar">
+      {extra}
       <button type="button" data-testid="issue-selected-button" onClick={() => prepare('selected')} disabled={busy} aria-busy={spinning}
         className="primary-button min-h-11 px-5 text-xs font-bold inline-flex items-center gap-2 disabled:opacity-50">
         {spinning && <Loader2 size={16} className="animate-spin" />}
         <span>{phase === 'running' ? 'Đang tạo hoá đơn…' : phase === 'checking' ? 'Đang kiểm tra…' : selected.length > 0 ? `Tạo ${selected.length} hoá đơn` : 'Tạo hoá đơn'}</span>
       </button>
-      {extra}
       {selected.length === 0 && <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-200">Vui lòng chọn phòng tạo hoá đơn</span>}
     </div>
     {note && (

@@ -3126,7 +3126,7 @@ export function AdminPortal() {
                       <th className="p-4 font-semibold font-apple">{selectionOn
                         ? <span className="inline-block w-14 ml-7 text-center">Phòng</span>
                         : 'Phòng'}</th>
-                      {workerMode && <th className="p-4 font-semibold font-apple"><span className="sr-only">Mã QR thanh toán</span>QR</th>}
+                      {workerMode && <th className="p-4 text-center font-semibold font-apple">Link</th>}
                       <th className="p-4 font-semibold font-apple">Tiền phòng</th>
                       <th className="p-4 font-semibold font-apple">Điện</th>
                       <th className="p-4 font-semibold font-apple">Nước</th>
@@ -3143,7 +3143,7 @@ export function AdminPortal() {
                       return (
                         <tr key={`${item.houseId || ''}|${item.room}`} onClick={() => openBillingInvoice(item)} className="hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40 transition-colors font-apple cursor-pointer">
                           <td className="p-4 font-semibold text-neutral-900 dark:text-white font-apple whitespace-nowrap">{selectionOn && <input type="checkbox" checked={pickedBilling.has(billingKey(item))} onChange={() => togglePicked(item)} onClick={(e) => e.stopPropagation()} aria-label={`Chọn phòng ${item.room}`} className="mr-3 h-4 w-4 cursor-pointer align-middle" />}<span className="inline-block w-14 text-center"><button type="button" onClick={(e) => { e.stopPropagation(); openBillingInvoice(item); }} aria-label={`Xem hoá đơn phòng ${item.roomName || item.room}`} className="underline-offset-2 hover:underline cursor-pointer">{item.room}</button></span></td>
-                          {workerMode && <td className="p-2 font-apple" onClick={(e) => e.stopPropagation()}><InvoiceQrThumb url={linkOf(item)} room={item.room} onCopied={copiedLinkToast} /></td>}
+                          {workerMode && <td className="p-2 align-middle font-apple" onClick={(e) => e.stopPropagation()}><div className="flex items-center justify-center"><InvoiceQrThumb url={linkOf(item)} room={item.room} onCopied={copiedLinkToast} /></div></td>}
                           <td className="whitespace-nowrap tabular-nums p-4 font-apple font-semibold">{fmt(item.tienPhong)} đ</td>
                           <td className="whitespace-nowrap tabular-nums p-4 font-apple font-semibold text-neutral-800 dark:text-neutral-200">{fmt(item.tienDien)} đ</td>
                           <td className="whitespace-nowrap tabular-nums p-4 font-apple font-semibold text-neutral-800 dark:text-neutral-200">{fmt(item.tienNuoc)} đ</td>
@@ -3157,6 +3157,11 @@ export function AdminPortal() {
                             <div className="flex items-center justify-center font-apple">
                               {workerMode && item.draft
                                 ? <span className="whitespace-nowrap px-2 text-xs font-semibold text-neutral-400 dark:text-neutral-500 font-apple">Chưa tạo</span>
+                                : workerMode
+                                ? <div className="flex min-h-11 items-center gap-2 font-apple">
+                                    <span className={cn("text-xs font-bold whitespace-nowrap", isPaid ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400")}>{isPaid ? 'Đã đóng' : 'Chưa đóng'}</span>
+                                    <AppleSwitch checked={isPaid} onChange={() => updateRoomPaymentStatus(item.room, isPaid ? 'unpaid' : 'paid', item.row, item.houseId)} color="emerald" size="sm" ariaLabel={`Tình trạng thanh toán phòng ${item.room}: ${isPaid ? 'đã đóng' : 'chưa đóng'}`} />
+                                  </div>
                                 : <button type="button" onClick={() => updateRoomPaymentStatus(item.room, isPaid ? 'unpaid' : 'paid', item.row, item.houseId)}
                                 aria-label={`Trạng thái đóng tiền phòng ${item.room}: ${isPaid ? 'đã đóng' : 'chưa đóng'}, bấm để đổi`}
                                 className={cn("min-h-11 cursor-pointer whitespace-nowrap rounded-lg px-2 text-xs font-semibold underline underline-offset-4 decoration-1 transition-colors font-apple hover:decoration-2", isPaid ? "text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 hover:bg-emerald-50 dark:hover:text-emerald-300 dark:hover:bg-emerald-900/30" : "text-rose-600 dark:text-rose-400 hover:text-rose-800 hover:bg-rose-50 dark:hover:text-rose-300 dark:hover:bg-rose-900/30")}>
