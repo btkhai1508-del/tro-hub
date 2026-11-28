@@ -71,6 +71,8 @@ async function seedExtras() {
     DB.prepare(`INSERT INTO admin_alerts (id, house_id, kind, room_name, month, invoice_id, amount, received_at, source, dedupe_key) VALUES
       (600, 'TRUNG_KIM', 'invoice_paid', 'Phòng đặc biệt – ế', '2026-10', 800, ?, '2026-11-01 01:02:03', 'sepay', 'paid:800'), (601, 'NTTD', 'overpaid', '101', '2026-10', 801, 1, 'x', 'staff:4', 'sepay:x')`).bind(MAX),
     DB.prepare(`INSERT INTO admin_alert_reads (alert_id, reader, read_at) VALUES (600, 'staff:1', '2026-11-02 00:00:00'), (600, 'staff:2', 'x'), (601, 'staff:4', 'x')`),
+    DB.prepare(`INSERT INTO registration_links (id, token_hash, house_id, room_id, created_by, created_at, expires_at, used_at, used_resident_id, revoked_at) VALUES
+      (700, 'h700', 'TRUNG_KIM', 900, 'staff:1', ?, ?, NULL, NULL, NULL), (701, 'h701', 'NTTD', 5, 'staff:4', 1, 2, 2, 7, NULL)`).bind(MAX, MAX),
   ]);
 }
 

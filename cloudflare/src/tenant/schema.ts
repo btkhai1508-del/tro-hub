@@ -43,6 +43,7 @@ export const TENANT_TABLES: readonly TenantTable[] = [
   { name: 'notifications', pk: ['id'] },
   { name: 'admin_alerts', pk: ['id'] },
   { name: 'admin_alert_reads', pk: ['alert_id', 'reader'] },
+  { name: 'registration_links', pk: ['id'] },
 ];
 
 /** Element i brings the schema to version i + 1. Append only; never edit an applied entry. */
@@ -347,5 +348,23 @@ CREATE TABLE IF NOT EXISTS admin_alert_reads (
   read_at TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (alert_id, reader)
 );
+`,
+
+  // 0030: registration links (one room, one account, 7 days, only the token's SHA-256 kept).
+  // Mirrors the registration_links part of D1 migration 0030 (staff_totp / staff_recovery_codes are central only).
+  `
+CREATE TABLE IF NOT EXISTS registration_links (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  token_hash TEXT NOT NULL UNIQUE,
+  house_id TEXT NOT NULL REFERENCES houses(id),
+  room_id INTEGER NOT NULL REFERENCES rooms(id),
+  created_by TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL,
+  used_at INTEGER,
+  used_resident_id INTEGER,
+  revoked_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS registration_links_house ON registration_links(house_id, created_at);
 `,
 ];

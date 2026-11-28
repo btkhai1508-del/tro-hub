@@ -20,6 +20,7 @@ import { registerSource } from './routes/source.ts';
 import { registerSession } from './routes/session.ts';
 import { registerPublicInvoice } from './routes/publicInvoice.ts';
 import { registerAvatar } from './routes/avatar.ts';
+import { registerRegisterLinks } from './routes/registerLinks.ts';
 
 export { TenantStore } from './tenant/store.ts';
 
@@ -37,6 +38,7 @@ app.use('/api/houses/*', requireAuth);
 
 registerIntegrations(app);
 registerHouses(app);
+registerRegisterLinks(app); // after registerHouses: its requireHouse guards /api/houses/:houseId/*
 registerPeople(app);
 registerRent(app);
 registerPublicInvoice(app);
