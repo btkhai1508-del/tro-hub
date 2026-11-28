@@ -108,6 +108,7 @@ import { PhoneHint } from './PhoneHint';
 import { STORAGE_KEYS } from '../lib/storage';
 import { soundFx } from '../lib/soundFx';
 import { OfflineBanner } from './OfflineBanner';
+import { FullPageLoading } from './FullPageLoading';
 import { matchesRoomFilters, occupiedSlots, roomCapacity, ROOM_SLOTS, sanitizeRoomRow } from '../lib/roomRow';
 
 // Unified UI Sound Manager with Low-Latency Acoustic Feedback
@@ -1994,6 +1995,7 @@ export function AdminPortal() {
   return (
     <div className="admin-portal-root min-h-screen relative isolate text-neutral-800 dark:text-neutral-100 flex flex-col lg:flex-row antialiased">
       <OfflineBanner />
+      <FullPageLoading show={isLoading} />
       <Background />
 
       {portalToast && (
@@ -2357,15 +2359,6 @@ export function AdminPortal() {
               <h1 className="apple-large-title apple-strong kit-text-primary">
                 {currentAdminPage.title}
               </h1>
-              {isLoading && (
-                <span
-                  role="status"
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/80 dark:bg-neutral-800/80 border border-neutral-200/80 dark:border-neutral-700/80 text-neutral-700 dark:text-neutral-300 shadow-2xs backdrop-blur-md"
-                >
-                  <span aria-hidden="true" className="ui-spinner h-3.5 w-3.5" />
-                  Đang cập nhật dữ liệu…
-                </span>
-              )}
             </div>
             {currentAdminPage.description && <p className="apple-body kit-text-secondary mt-0.5">
               {currentAdminPage.description}

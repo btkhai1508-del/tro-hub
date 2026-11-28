@@ -22,7 +22,8 @@ export type AuthErrorCode =
   | 'AUTH_TENANT_NOT_MAPPED'
   | 'AUTH_DATA_INCOMPLETE'
   | 'AUTH_PENDING_APPROVAL'
-  | 'AUTH_REJECTED';
+  | 'AUTH_REJECTED'
+  | 'AUTH_MFA_STEP';
 
 export interface AuthenticatedTenantUser {
   roomNumber: string;
@@ -59,6 +60,9 @@ export interface AuthLoginResponse {
   isAdmin?: boolean;
   /** The Developer who sells Trọ Hub: opens the developer portal instead of the admin one. */
   isDeveloper?: boolean;
+  /** Developer login, step two: 'setup' (first time) or 'verify' (6-digit code), with the challenge the Worker gave. */
+  mfa?: 'setup' | 'verify';
+  challenge?: string;
 }
 
 function sanitizeUser(rawUser: any, cleanPhone: string): AuthenticatedTenantUser {
@@ -84,6 +88,76 @@ function sanitizeUser(rawUser: any, cleanPhone: string): AuthenticatedTenantUser
 }
 
 export const authService = {
+  /**
+   * Trades a Worker session token for the Express session the rest of the app still uses.
+   * Null when Express answered nothing usable (the caller falls back as before).
+   */
+  async exchangeWorkerToken(workerToken: string, cleanPhone: string): Promise<AuthLoginResponse | null> {
+    setWorkerToken(workerToken);
+
+    const response = await apiFetch('/api/auth/worker-session', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${workerToken}` }
+    });
+
+    let data: any;
+    try {
+      const ct = response.headers.get('content-type') || '';
+      if (ct.includes('application/json')) {
+        data = await response.json();
+      }
+    } catch (e: any) {
+      console.warn('Backend returned non-JSON:', e);
+    }
+
+    if (response.ok && data && data.success) {
+      const rawUser = data.user;
+      const sanitizedUser = sanitizeUser(rawUser, cleanPhone);
+
+      // Persist auth tokens in unified storage
+      if (data.token) {
+        setAuthToken(data.token);
+      }
+      storage.setItem(STORAGE_KEYS.AUTH, 'true');
+      storage.setItem(STORAGE_KEYS.USER_PHONE, cleanPhone);
+
+      return {
+        success: true,
+        user: sanitizedUser,
+        invoices: data.invoices || [],
+        token: data.token,
+        isAdmin: !!data.isAdmin,
+        isDeveloper: data.house?.role === 'developer'
+      };
+    } else if (data && !data.success && data.error) {
+      return {
+        success: false,
+        errorCode: data?.errorCode || 'AUTH_INVALID_CREDENTIALS',
+        error: data.error
+      };
+    }
+    return null;
+  },
+
+  /** Developer two-step login, first time: QR (otpauth URL) + the secret as text. */
+  async mfaSetup(challenge: string): Promise<{ success: boolean; secret?: string; otpauthUrl?: string; error?: string; errorCode?: string }> {
+    const res = await workerFetch('/api/auth/mfa/setup', { method: 'POST', body: JSON.stringify({ challenge }) });
+    return res.json().catch(() => ({ success: false, error: 'Không kết nối được máy chủ.' }));
+  },
+
+  /** Confirms setup (enable) or signs in (verify) with a 6-digit code or a recovery code; on success opens the session. */
+  async mfaFinish(kind: 'enable' | 'verify', challenge: string, input: { code?: string; recoveryCode?: string }, cleanPhone: string): Promise<AuthLoginResponse & { recoveryCodes?: string[]; recoveryCodesLeft?: number }> {
+    const res = await workerFetch(`/api/auth/mfa/${kind}`, { method: 'POST', body: JSON.stringify({ challenge, ...input }) });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.success || !data.token) {
+      return { success: false, errorCode: data?.errorCode || 'AUTH_INVALID_CREDENTIALS', error: data?.error || 'Mã xác thực không đúng.' };
+    }
+    sessionStorage.removeItem('trohub_mfa_unavailable');
+    const exchanged = await this.exchangeWorkerToken(data.token, cleanPhone);
+    if (!exchanged) return { success: false, error: 'Không lấy được dữ liệu từ máy chủ. Vui lòng thử lại.' };
+    return { ...exchanged, recoveryCodes: data.recoveryCodes, recoveryCodesLeft: data.recoveryCodesLeft };
+  },
+
   /**
    * Authenticates user against Google Sheet backend API via Phone & Password.
    */
@@ -116,49 +190,14 @@ export const authService = {
           error: workerData?.error || 'Số điện thoại hoặc mật khẩu không chính xác.'
         };
       }
-      setWorkerToken(workerData.token);
-
-      const response = await apiFetch('/api/auth/worker-session', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${workerData.token}` }
-      });
-
-      let data: any;
-      try {
-        const ct = response.headers.get('content-type') || '';
-        if (ct.includes('application/json')) {
-          data = await response.json();
-        }
-      } catch (e: any) {
-        console.warn('Backend returned non-JSON:', e);
+      // Developer: the password is step one; the 6-digit code (or setting it up) comes next.
+      if (workerData.mfa && workerData.challenge) {
+        return { success: false, errorCode: 'AUTH_MFA_STEP' as AuthErrorCode, mfa: workerData.mfa, challenge: workerData.challenge };
       }
-
-      if (response.ok && data && data.success) {
-        const rawUser = data.user;
-        const sanitizedUser = sanitizeUser(rawUser, cleanPhone);
-
-        // Persist auth tokens in unified storage
-        if (data.token) {
-          setAuthToken(data.token);
-        }
-        storage.setItem(STORAGE_KEYS.AUTH, 'true');
-        storage.setItem(STORAGE_KEYS.USER_PHONE, cleanPhone);
-
-        return {
-          success: true,
-          user: sanitizedUser,
-          invoices: data.invoices || [],
-          token: data.token,
-          isAdmin: !!data.isAdmin,
-          isDeveloper: data.house?.role === 'developer'
-        };
-      } else if (data && !data.success && data.error) {
-        return {
-          success: false,
-          errorCode: data?.errorCode || 'AUTH_INVALID_CREDENTIALS',
-          error: data.error
-        };
-      }
+      if (workerData.mfaUnavailable) sessionStorage.setItem('trohub_mfa_unavailable', '1');
+      else sessionStorage.removeItem('trohub_mfa_unavailable');
+      const exchanged = await this.exchangeWorkerToken(workerData.token, cleanPhone);
+      if (exchanged) return exchanged;
     } catch (err: any) {
       console.warn('[AuthService] Backend API unreachable, falling back to local/sheet check:', err);
     }
