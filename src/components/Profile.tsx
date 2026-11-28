@@ -12,6 +12,7 @@ import { PhoneHint } from './PhoneHint';
 import { fileToAvatarDataUrl, pickImageInZalo, usesZaloImagePicker } from '../lib/imagePicker';
 import type { CccdQrData } from '../lib/cccdQr';
 import { AvatarCropper } from './AvatarCropper';
+import { uploadAvatar } from '../lib/avatarSync';
 import { toCurrentAddress } from '../lib/vnAddress';
 import { AddressFields } from './AddressFields';
 import { CccdQrScanner } from './CccdQrScanner';
@@ -143,9 +144,14 @@ export function Profile() {
         vehicle: { ...profile.vehicle, type: clean.vehicleType, plateNumber: clean.plateNumber },
         emergencyContact: { name: clean.emergencyName, phone: clean.emergencyPhone, relationship: clean.emergencyRelation },
       });
+      // The photo goes to the server (R2) so every device of this account shows it; a new phone number moves it too.
+      const avatarChanged = clean.avatar !== profile.avatar || clean.phone !== profile.phone;
+      const avatarSaved = avatarChanged && clean.avatar.startsWith('data:image/') ? await uploadAvatar(clean.phone || profile.phone, clean.avatar) : true;
       closeProfileEditModal();
       setShowAvatarPicker(false);
-      setStatus(saved?.sheetSynced === false ? { ok: false, text: 'Đã lưu trên ứng dụng, chưa ghi được vào Google Sheet.' } : { ok: true, text: 'Đã lưu thông tin cư dân.' });
+      setStatus(saved?.sheetSynced === false ? { ok: false, text: 'Đã lưu trên ứng dụng, chưa ghi được vào Google Sheet.' }
+        : !avatarSaved ? { ok: false, text: 'Đã lưu hồ sơ, nhưng ảnh đại diện chưa gửi được lên máy chủ nên máy khác chưa thấy. Vui lòng lưu lại sau.' }
+        : { ok: true, text: 'Đã lưu thông tin cư dân.' });
     } catch {
       setStatus({ ok: false, text: 'Chưa lưu được hồ sơ. Vui lòng thử lại.' });
     } finally {

@@ -7,6 +7,7 @@ import { apiFetch, workerFetch, setWorkerToken, ensureSource, getSource, UNAUTHO
 import { isZaloMiniApp } from '../lib/platform';
 import { events, EventName, closeLoading } from 'zmp-sdk/apis';
 import { getCurrentMonthStr, isSameMonth, paidDay } from '../lib/utils';
+import { avatarCacheKey, fetchAvatar, uploadAvatar } from '../lib/avatarSync';
 
 /** Worker mode: how often an open app reads the database by itself (each read counts toward the daily row limit). */
 const WORKER_POLL_MS = 60_000;
@@ -244,7 +245,7 @@ interface AppContextType {
 const initialInvoices: Invoice[] = [];
 
 // Kept per phone on this device, outside the session keys, so it survives logging out.
-const avatarKey = (phone: string) => `ecostay_avatar:${String(phone).replace(/\D/g, '').slice(-9)}`;
+const avatarKey = avatarCacheKey;
 
 const initialEmptyProfile: UserProfile = {
   name: '',
@@ -1233,6 +1234,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return () => clearTimeout(timer);
     }
   }, [isAuthenticated, profile.isAdmin, profile.phone]);
+
+  // Ảnh đại diện: mỗi lần đăng nhập / mở app, lấy ảnh mới nhất trên máy chủ (304 khi không đổi). Máy chưa có
+  // ảnh trên máy chủ mà đang giữ một ảnh đã chọn trước đây (bản cũ chỉ lưu trên máy) thì gửi ảnh đó lên.
+  useEffect(() => {
+    if (!isAuthenticated || !profile.phone) return;
+    let live = true;
+    const phone = profile.phone;
+    fetchAvatar(phone).then((fresh) => {
+      if (!live) return;
+      if (fresh) setProfile(prev => (prev.phone === phone ? { ...prev, avatar: fresh } : prev));
+      else if (fresh === '') {
+        const local = storage.getItem(avatarKey(phone));
+        if (local?.startsWith('data:image/')) uploadAvatar(phone, local);
+      }
+    });
+    return () => { live = false; };
+  }, [isAuthenticated, profile.phone]);
 
   return (
     <AppContext.Provider
