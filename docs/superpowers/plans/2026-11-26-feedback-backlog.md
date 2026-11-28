@@ -70,7 +70,7 @@ Chia 8 đợt, làm lần lượt, deploy sau mỗi đợt khi người dùng n�
 - Developer đăng nhập bằng Google Authenticator (TOTP) — ĐÃ BỎ HOÃN, làm cùng đợt 7. CHỈ cho tài khoản Developer; nhập mã 6 số MỖI LẦN đăng nhập, không có "nhớ thiết bị này".
   Lần đầu hiện QR + mã dự phòng, nhập mã 6 số xác nhận; bộ mã khôi phục dùng một lần (băm khi lưu). Cần migration D1 (khoá TOTP đã mã hoá + mã khôi phục băm) và khoá bí mật TOTP_ENC_KEY
   (người dùng tự nhập qua dashboard Cloudflare, agent chỉ tham chiếu theo tên; test cục bộ dùng khoá giả). Chấp nhận lệch ±1 bước 30 giây; dùng lại cơ chế khoá đăng nhập khi sai nhiều lần.
-  Mặc định đề xuất: cho bật + nhắc trước, chỉ bắt buộc sau khi Developer đã bật xong (tránh tự khoá mình ra ngoài) — người dùng chưa chọn, hỏi lại khi lập kế hoạch.
+  ĐÃ CHỐT: BẮT BUỘC NGAY. Developer đăng nhập mà chưa bật 2 bước thì sau mật khẩu phải thiết lập luôn (quét QR, nhập mã 6 số, lưu mã khôi phục) rồi mới vào được trang Developer; không có chế độ bỏ qua.
 
 ## Đợt 7: đăng nhập, đăng ký, mất mạng, loading
 - Đăng ký mới: bước 1 nhập số điện thoại chủ trọ; form: Họ tên + Số điện thoại + Giới tính cùng một dòng, dòng sau Căn trọ + Số phòng.
