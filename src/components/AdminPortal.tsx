@@ -781,9 +781,13 @@ export function AdminPortal() {
   useEffect(() => {
     const session = storage.getItem(STORAGE_KEYS.WORKER_TOKEN) || 'session';
     if (prepNoticeShownFor === session || !workerMode || !isFutureMonth(selectedMonth)) return;
+    // Decide only once this month's rooms are loaded: if every occupied room already has an issued
+    // invoice there is nothing left to prepare, so the popup stays hidden for the rest of the session.
+    if (roomsLoadedMonth !== selectedMonth) return;
     prepNoticeShownFor = session;
-    setPrepNotice(selectedMonth);
-  }, [workerMode, selectedMonth]);
+    const notIssuedYet = roomsList.some((r) => occupiedSlots(r).length > 0 && matchesRoomFilters(r, 'all', 'notissued'));
+    if (notIssuedYet) setPrepNotice(selectedMonth);
+  }, [workerMode, selectedMonth, roomsLoadedMonth, roomsList]);
 
   // Compute complete dashboard statistics from room list
   const updateDashboardStats = (list: any[], month: string) => {
