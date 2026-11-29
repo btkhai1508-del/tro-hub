@@ -11,9 +11,9 @@ import { useSidebarLabels } from '../lib/useSidebarLabels';
 
 const navItems = [
   { name: 'Trang chủ', path: '/', icon: Home, tutorial: 'nav-dashboard' },
-  { name: 'Tiện ích', path: '/utilities', icon: LayoutGrid, tutorial: 'nav-utilities' },
   { name: 'Hoá đơn & Thanh toán', path: '/invoices', icon: Receipt, tutorial: 'nav-invoices' },
   { name: 'Hợp đồng & cư trú', path: '/contract', icon: FileText, tutorial: 'nav-contract' },
+  { name: 'Tiện ích', path: '/utilities', icon: LayoutGrid, tutorial: 'nav-utilities' },
   { name: 'Hồ sơ cá nhân', path: '/profile', icon: User, tutorial: 'nav-profile' },
 ];
 
