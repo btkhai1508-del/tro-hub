@@ -238,8 +238,8 @@ export function Profile() {
             <ProfileField label="Số điện thoại" value={profile.emergencyContact.phone} {...editable('emergencyPhone')} />
           </ProfileSection>
 
-          {/* Bottom Actions: Đổi mật khẩu & Đăng xuất. Below lg the bottom bar already has Đăng xuất, so only Đổi mật khẩu shows here. */}
-          <div className="pt-1 grid grid-cols-1 lg:grid-cols-2 gap-3 w-full">
+          {/* Bottom Actions: Đổi mật khẩu, then Đăng xuất right below it (the bottom bar no longer has Đăng xuất). */}
+          <div className="pt-1 grid grid-cols-1 gap-3 w-full">
             <button
               type="button"
               onClick={() => setIsPasswordModalOpen(true)}
@@ -252,7 +252,7 @@ export function Profile() {
             <button
               type="button"
               onClick={logoutUser}
-              className="hidden lg:flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-rose-300/80 bg-rose-50/70 px-6 py-3 text-sm font-bold text-rose-600 shadow-xs transition-all hover:bg-rose-100 hover:shadow-sm dark:border-rose-800/80 dark:bg-rose-950/30 dark:text-rose-400 dark:hover:bg-rose-900/50 cursor-pointer"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-rose-300/80 bg-rose-50/70 px-6 py-3 text-sm font-bold text-rose-600 shadow-xs transition-all hover:bg-rose-100 hover:shadow-sm dark:border-rose-800/80 dark:bg-rose-950/30 dark:text-rose-400 dark:hover:bg-rose-900/50 cursor-pointer"
             >
               <LogOut size={18} strokeWidth={2} />
               <span>Đăng xuất tài khoản</span>

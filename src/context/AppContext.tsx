@@ -55,6 +55,8 @@ export interface Invoice {
 /** What a payment of this invoice must be: its "Tổng cộng" (earlier debt included) when known, else its own total. */
 export const amountDueOf = (invoice: Pick<Invoice, 'total' | 'amountDue'>) => invoice.amountDue ?? invoice.total;
 
+export { totalOwedOf, unpaidInvoicesOf } from '../lib/owed';
+
 /**
  * Format transfer syntax based on room identifier:
  * - If room has 'LVC' -> LVC{room}-T{month}-{year}

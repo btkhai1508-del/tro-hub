@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight, CheckCircle2, ChevronRight, Clock3, CreditCard, Download, LockKeyhole, WalletCards } from './AppIcons';
 import { InvoiceSearch } from './LineIcons';
 import { IconWallet3D } from './Icons3D';
-import { useApp, type Invoice } from '../context/AppContext';
+import { useApp, totalOwedOf, unpaidInvoicesOf, type Invoice } from '../context/AppContext';
 import { PaymentHistoryExportModal } from './PaymentHistoryExportModal';
 import { cn, getCurrentMonthStr, isSameMonth } from '../lib/utils';
 
@@ -14,9 +14,10 @@ export function InvoicesAndPayment() {
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(6);
   const filteredInvoices = invoices;
-  const unpaidInvoices = invoices.filter(invoice => invoice.status === 'unpaid');
-  const currentUnpaidInvoice = unpaidInvoices.find(invoice => isSameMonth(invoice.month, getCurrentMonthStr())) || unpaidInvoices[0];
-  const totalUnpaidAmount = unpaidInvoices.reduce((total, invoice) => total + invoice.total, 0);
+  // Newest first; paying goes through the newest unpaid invoice, whose "Tổng cộng" covers the older ones too.
+  const unpaidInvoices = unpaidInvoicesOf(invoices);
+  const currentUnpaidInvoice = unpaidInvoices[0];
+  const totalUnpaidAmount = totalOwedOf(invoices);
   const currency = (amount: number) => amount.toLocaleString('vi-VN');
   const handlePay = (invoiceId: string) => navigate(`/payment?invoiceId=${invoiceId}`);
 

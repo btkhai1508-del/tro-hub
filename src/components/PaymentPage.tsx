@@ -2,7 +2,7 @@ import { useContactPhone, formatPhoneSpaced } from '../lib/paymentPortal';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Payment } from 'zmp-sdk/apis';
-import { useApp, transferContentFor, amountDueOf } from '../context/AppContext';
+import { useApp, transferContentFor, amountDueOf, unpaidInvoicesOf } from '../context/AppContext';
 import { apiFetch, getSource } from '../lib/api';
 import { usePaymentPortal, vietQrUrl } from '../lib/paymentPortal';
 import { prepareQrImage, saveQrToDevice } from '../lib/qrHelper';
@@ -36,9 +36,14 @@ export function PaymentPage() {
   }, []);
 
   // Active targeted invoice
-  const selectedInvoice = (invoiceIdParam
-    ? invoices.find(i => i.id === invoiceIdParam)
-    : invoices.find(i => isSameMonth(i.month, getCurrentMonthStr())));
+  // Paying always settles everything still owed: an unpaid invoice (or no invoice named) goes through the
+  // newest unpaid one, whose amount covers every earlier unpaid month. A paid invoice named in the link
+  // still opens as itself (its receipt).
+  const newestUnpaid = unpaidInvoicesOf(invoices)[0];
+  const named = invoiceIdParam ? invoices.find(i => i.id === invoiceIdParam) : undefined;
+  const selectedInvoice = named && named.status !== 'unpaid'
+    ? named
+    : newestUnpaid ?? named ?? invoices.find(i => isSameMonth(i.month, getCurrentMonthStr()));
   const hasInvoice = Boolean(selectedInvoice);
   const targetInvoice = selectedInvoice || {
     id: '', month: '', issueDate: '', dueDate: '', total: 0,
