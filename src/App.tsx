@@ -116,7 +116,7 @@ function AppRoutes() {
 
       {/* Developer: sells the service, creates landlords and houses */}
       <Route
-        path="/developer"
+        path="/developer/*"
         element={
           <ProtectedRoute>
             <DeveloperRoleRoute />

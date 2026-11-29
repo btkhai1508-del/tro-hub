@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import { Building2, Check, KeyRound, Landmark, Search, Link2, RefreshCw, Unplug, Copy, LogOut, Loader2, Pencil, Plus, QrCode, RotateCcw, Settings, Trash2, UserPlus, X, Zap } from 'lucide-react';
 import { ChevronDown, ChevronLeft, ChevronRight, Lock, Unlock, Download, Tags } from './LineIcons';
 import { vietQrUrl } from '../lib/paymentPortal';
@@ -8,7 +8,6 @@ import { workerFetch } from '../lib/api';
 import { useDialogFocus } from '../lib/useDialogFocus';
 import { loadProvinces, type VnProvince } from '../lib/vnAddress';
 import { cn } from '../lib/utils';
-import { Background } from './Background';
 import { normalizeVnPhone, phoneProblem } from '../lib/phone';
 import { PhoneHint } from './PhoneHint';
 
@@ -77,22 +76,18 @@ async function send<T = any>(path: string, method: string, body?: unknown): Prom
 
 /**
  * Developer: sells Trọ Hub. One card lists every landlord (Chủ trọ) and their houses.
- * "+ Chủ trọ" creates a landlord; "+ Căn trọ" on a landlord opens the house wizard.
+ * Creating or editing a landlord or a house opens its own page (route under /developer), never a popup:
+ *   /developer/chu-tro/moi, /developer/chu-tro/:id, /developer/chu-tro/:id/can-moi, /developer/can/:houseId
  */
 export function DeveloperPortal() {
   const { profile, logoutUser } = useApp();
   const navigate = useNavigate();
   const [landlords, setLandlords] = useState<Landlord[] | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
-  const [newLandlord, setNewLandlord] = useState(false);
-  const [houseFor, setHouseFor] = useState<Landlord | null>(null);
-  const [editHouse, setEditHouse] = useState<string | null>(null);
   const [prices, setPrices] = useState(false);
   const [sepay, setSepay] = useState<SepayOverview | null>(null);
   const [sepayFor, setSepayFor] = useState<Landlord | null>(null);
-  const [editLandlord, setEditLandlord] = useState<Landlord | null>(null);
   const [deleteLandlordId, setDeleteLandlordId] = useState<number | null>(null);
-  const [deleteHouse, setDeleteHouse] = useState<House | null>(null);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [tab, setTab] = useState<'landlords' | 'billing' | 'storage'>('landlords');
   const [query, setQuery] = useState('');
@@ -111,6 +106,13 @@ export function DeveloperPortal() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  /** Leave a create/edit page for the list, optionally with a message, and reload the list. */
+  const backToList = (text?: string) => {
+    if (text) setNotice({ ok: true, text });
+    navigate('/developer');
+    load();
+  };
 
   const toggleLock = async (l: Landlord) => {
     const status = l.status === 'locked' ? 'active' : 'locked';
@@ -146,9 +148,7 @@ export function DeveloperPortal() {
     return { landlords: landlords?.length ?? 0, houses: houses.length, rooms: houses.reduce((n, h) => n + h.room_count, 0), fee: houses.filter((h) => !h.delete_after).reduce((n, h) => n + h.monthly_fee, 0) };
   }, [landlords]);
 
-  return (
-    <div className="relative min-h-screen">
-      <Background />
+  const listView = (
       <main className="relative z-10 mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:pt-10">
         <header className="mb-5 flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -200,7 +200,7 @@ export function DeveloperPortal() {
               <button type="button" onClick={() => setPrices(true)} className="soft-button min-h-11 px-4 inline-flex items-center gap-2 text-sm font-semibold">
                 <Tags size={16} /> Bảng giá
               </button>
-              <button type="button" onClick={() => setNewLandlord(true)} className="primary-button min-h-11 px-4 inline-flex items-center gap-2 text-sm font-semibold">
+              <button type="button" onClick={() => navigate('/developer/chu-tro/moi')} className="primary-button min-h-11 px-4 inline-flex items-center gap-2 text-sm font-semibold">
                 <Plus size={18} /> Chủ trọ
               </button>
             </div>
@@ -273,18 +273,15 @@ export function DeveloperPortal() {
                     {open && (
                       <div className="space-y-4 px-2 pb-4">
                         <div className="flex flex-wrap gap-2">
-                          <button type="button" onClick={() => setEditLandlord(l)} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+                          <button type="button" onClick={() => navigate(`/developer/chu-tro/${l.id}`)} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
                             <Pencil size={14} /> Sửa
                           </button>
                           <button type="button" onClick={() => toggleLock(l)} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
                             {l.status === 'locked' ? <Unlock size={15} /> : <Lock size={15} />}
                             {l.status === 'locked' ? 'Mở khoá' : 'Khoá'}
                           </button>
-                          <button type="button" onClick={() => setHouseFor(l)} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+                          <button type="button" onClick={() => navigate(`/developer/chu-tro/${l.id}/can-moi`)} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
                             <Plus size={16} /> Căn trọ
-                          </button>
-                          <button type="button" onClick={() => setDeleteLandlordId(l.id)} aria-label={`Xoá chủ trọ ${l.full_name}`} className={deleteBtn}>
-                            <Trash2 size={15} /> Xoá
                           </button>
                         </div>
 
@@ -322,11 +319,8 @@ export function DeveloperPortal() {
                           </div>
                         ) : (
                           <div className="flex shrink-0 flex-wrap justify-end gap-2">
-                            <button type="button" onClick={() => setEditHouse(h.id)} aria-label={`Sửa căn ${h.name}`} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+                            <button type="button" onClick={() => navigate(`/developer/can/${encodeURIComponent(h.id)}`)} aria-label={`Sửa căn ${h.name}`} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
                               <Pencil size={14} /> Sửa
-                            </button>
-                            <button type="button" onClick={() => setDeleteHouse(h)} aria-label={`Xoá căn ${h.name}`} className={deleteBtn}>
-                              <Trash2 size={14} /> Xoá
                             </button>
                           </div>
                         )}
@@ -343,48 +337,64 @@ export function DeveloperPortal() {
           </section>
         )}
       </main>
+  );
 
-      {newLandlord && (
-        <LandlordDialog
-          onClose={() => setNewLandlord(false)}
-          onCreated={(name) => { setNewLandlord(false); setNotice({ ok: true, text: `Đã tạo chủ trọ ${name}.` }); load(); }}
+  return (
+    <div className="dev-flat relative min-h-screen">
+      <Routes>
+        <Route index element={listView} />
+        <Route
+          path="chu-tro/moi"
+          element={<LandlordDialog onClose={() => backToList()} onCreated={(name) => backToList(`Đã tạo chủ trọ ${name}.`)} />}
         />
-      )}
-      {editLandlord && (
-        <LandlordEditDialog
-          landlord={editLandlord}
-          onClose={() => { setEditLandlord(null); load(); }}
-          onChanged={(text) => { setEditLandlord(null); setNotice({ ok: true, text }); load(); }}
-          onOpenDelete={(l) => { setEditLandlord(null); setDeleteLandlordId(l.id); load(); }}
+        <Route
+          path="chu-tro/:landlordId"
+          element={
+            <WithLandlord landlords={landlords} onBack={() => backToList()}>
+              {(l) => (
+                <LandlordEditDialog
+                  key={l.id}
+                  landlord={l}
+                  onClose={() => backToList()}
+                  onChanged={(text) => backToList(text)}
+                  onOpenDelete={(target) => setDeleteLandlordId(target.id)}
+                />
+              )}
+            </WithLandlord>
+          }
         />
-      )}
+        <Route
+          path="chu-tro/:landlordId/can-moi"
+          element={
+            <WithLandlord landlords={landlords} onBack={() => backToList()}>
+              {(l) => (
+                <HouseWizard
+                  key={l.id}
+                  landlord={l}
+                  onClose={() => backToList()}
+                  onCreated={(name, rooms) => backToList(`Đã tạo ${name} với ${rooms} phòng cho ${l.full_name}.`)}
+                />
+              )}
+            </WithLandlord>
+          }
+        />
+        <Route path="can/:houseId" element={<HouseEditorRoute onBack={() => backToList()} onDeleted={(name, when) => backToList(houseDeletedText(name, when))} />} />
+        <Route path="*" element={<Navigate to="/developer" replace />} />
+      </Routes>
+
       {deleteLandlord && (
         <LandlordDeleteDialog
           landlord={deleteLandlord}
           onClose={() => { setDeleteLandlordId(null); load(); }}
           onHouseDeleted={(name, when) => { setNotice({ ok: true, text: houseDeletedText(name, when) }); load(); }}
-          onDeleted={(text) => { setDeleteLandlordId(null); setNotice({ ok: true, text }); load(); }}
+          onDeleted={(text) => { setDeleteLandlordId(null); backToList(text); }}
           onLock={toggleLock}
-        />
-      )}
-      {deleteHouse && (
-        <HouseDeleteDialog
-          house={deleteHouse}
-          onClose={() => setDeleteHouse(null)}
-          onDone={(name, when) => { setDeleteHouse(null); setNotice({ ok: true, text: houseDeletedText(name, when) }); load(); }}
         />
       )}
       {passwordOpen && (
         <PasswordDialog
           onClose={() => setPasswordOpen(false)}
           onDone={() => { setPasswordOpen(false); setNotice({ ok: true, text: 'Đã đổi mật khẩu Developer. Các thiết bị khác đã bị đăng xuất.' }); }}
-        />
-      )}
-      {houseFor && (
-        <HouseWizard
-          landlord={houseFor}
-          onClose={() => setHouseFor(null)}
-          onCreated={(name, rooms) => { setHouseFor(null); setNotice({ ok: true, text: `Đã tạo ${name} với ${rooms} phòng cho ${houseFor.full_name}.` }); load(); }}
         />
       )}
       {prices && (
@@ -397,15 +407,25 @@ export function DeveloperPortal() {
           onClose={() => { setSepayFor(null); load(); }}
         />
       )}
-      {editHouse && (
-        <HouseEditor
-          houseId={editHouse}
-          onClose={() => { setEditHouse(null); load(); }}
-          onDeleted={(name, when) => { setEditHouse(null); setNotice({ ok: true, text: houseDeletedText(name, when) }); load(); }}
-        />
-      )}
     </div>
   );
+}
+
+/** A landlord page needs the landlord from the list; on a fresh load the list is still coming. */
+function WithLandlord({ landlords, onBack, children }: { landlords: Landlord[] | null; onBack: () => void; children: (l: Landlord) => React.ReactNode }) {
+  const { landlordId } = useParams();
+  const landlord = landlords?.find((l) => String(l.id) === landlordId);
+  if (landlord) return <>{children(landlord)}</>;
+  return (
+    <EditorPage title={landlords === null ? 'Đang tải…' : 'Không tìm thấy chủ trọ'} onClose={onBack}>
+      <p className="apple-body kit-text-secondary">{landlords === null ? 'Đang tải danh sách chủ trọ…' : 'Chủ trọ này không còn trong danh sách.'}</p>
+    </EditorPage>
+  );
+}
+
+function HouseEditorRoute({ onBack, onDeleted }: { onBack: () => void; onDeleted: (name: string, deleteAfter: string | null) => void }) {
+  const { houseId = '' } = useParams();
+  return <HouseEditor key={houseId} houseId={houseId} onClose={onBack} onDeleted={onDeleted} />;
 }
 
 const houseDeletedText = (name: string, when: string | null) =>
@@ -911,6 +931,63 @@ function Dialog({ title, subtitle, onClose, busy, children, footer }: {
   );
 }
 
+/**
+ * Full page for creating or editing a landlord or a house (phones too: no popup, no bottom sheet).
+ * Same props as Dialog, so a form moves between the two without changes.
+ */
+function EditorPage({ title, subtitle, onClose, busy, children, footer }: {
+  title: string;
+  subtitle?: string;
+  onClose: () => void;
+  busy?: boolean;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+}) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+  }, []);
+  return (
+    <main className="relative z-10 mx-auto w-full max-w-3xl px-4 pb-16 pt-4 sm:pt-8">
+      <button type="button" onClick={onClose} disabled={busy} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+        <ChevronLeft size={17} /> Quay lại
+      </button>
+      <header className="mt-4 mb-4 min-w-0">
+        <h1 ref={heading} tabIndex={-1} className="apple-title1 font-bold kit-text-primary outline-none">{title}</h1>
+        {subtitle && <p className="apple-callout kit-text-secondary mt-0.5">{subtitle}</p>}
+      </header>
+      <section className="liquid-panel rounded-[28px] p-4 sm:p-6">{children}</section>
+      {footer && <div className="mt-4 flex gap-2.5">{footer}</div>}
+    </main>
+  );
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Same rule as the Worker (EMAIL_REQUIRED / EMAIL_INVALID): a landlord always has an email. */
+const emailProblem = (value: string) =>
+  !value.trim() ? 'Vui lòng nhập email của chủ trọ.' : !EMAIL_RE.test(value.trim()) ? 'Email không hợp lệ.' : '';
+
+function EmailInput({ value, onChange, error }: { value: string; onChange: (value: string) => void; error: string }) {
+  return (
+    <>
+      <input
+        className={cn(inputClass, error && 'border-rose-500! border-2!')}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        type="email"
+        inputMode="email"
+        autoComplete="off"
+        aria-required="true"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? 'landlord-email-error' : undefined}
+        placeholder="ten@example.com"
+      />
+      {error && <span id="landlord-email-error" role="alert" className="mt-1 block apple-callout font-semibold text-rose-600">{error}</span>}
+    </>
+  );
+}
+
 function Field({ label, hint, children, className }: { label: string; hint?: string; children: React.ReactNode; className?: string }) {
   return (
     <label className={cn('block min-w-0', className)}>
@@ -931,22 +1008,29 @@ function LandlordDialog({ onClose, onCreated }: { onClose: () => void; onCreated
   const [form, setForm] = useState({ fullName: '', phone: '', password: '', email: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [emailError, setEmailError] = useState('');
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [key]: e.target.value });
 
   const submit = async (e?: React.FormEvent) => {
     e?.preventDefault();
     const problem = phoneProblem(form.phone);
     if (problem) return setError(problem);
+    const badEmail = emailProblem(form.email);
+    setEmailError(badEmail);
+    if (badEmail) return setError('');
     setBusy(true);
     setError('');
-    const data = await send('/api/dev/landlords', 'POST', { ...form, phone: normalizeVnPhone(form.phone) });
+    const data = await send('/api/dev/landlords', 'POST', { ...form, email: form.email.trim(), phone: normalizeVnPhone(form.phone) });
     setBusy(false);
-    if (!data.success) return setError(data.error || 'Chưa tạo được chủ trọ.');
+    if (!data.success) {
+      if (data.errorCode === 'EMAIL_REQUIRED' || data.errorCode === 'EMAIL_INVALID') return setEmailError(data.error || 'Email không hợp lệ.');
+      return setError(data.error || 'Chưa tạo được chủ trọ.');
+    }
     onCreated(form.fullName.trim());
   };
 
   return (
-    <Dialog
+    <EditorPage
       title="Chủ trọ mới"
       subtitle="Tài khoản Chủ trọ. Chủ trọ đăng nhập bằng số điện thoại này."
       onClose={onClose}
@@ -971,13 +1055,13 @@ function LandlordDialog({ onClose, onCreated }: { onClose: () => void; onCreated
         <Field label="Mật khẩu ban đầu">
           <input className={inputClass} value={form.password} onChange={set('password')} autoComplete="new-password" />
         </Field>
-        <Field label="Email (tuỳ chọn)" className="sm:col-span-2">
-          <input className={inputClass} value={form.email} onChange={set('email')} type="email" inputMode="email" autoComplete="off" />
+        <Field label="Email" className="sm:col-span-2">
+          <EmailInput value={form.email} onChange={(v) => { setForm({ ...form, email: v }); if (emailError) setEmailError(''); }} error={emailError} />
         </Field>
         {error && <p role="alert" className="sm:col-span-2 apple-callout font-semibold text-rose-600">{error}</p>}
         <button type="submit" hidden />
       </form>
-    </Dialog>
+    </EditorPage>
   );
 }
 
@@ -1038,6 +1122,7 @@ function LandlordEditDialog({ landlord, onClose, onChanged, onOpenDelete }: { la
   const [form, setForm] = useState({ fullName: landlord.full_name, phone: landlord.phone, email: landlord.email ?? '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [emailError, setEmailError] = useState('');
   const [newPassword, setNewPassword] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [confirm, setConfirm] = useState<'reset' | 'delete' | null>(null);
@@ -1049,11 +1134,17 @@ function LandlordEditDialog({ landlord, onClose, onChanged, onOpenDelete }: { la
     e?.preventDefault();
     const problem = phoneProblem(form.phone);
     if (problem) return setError(problem);
+    const badEmail = emailProblem(form.email);
+    setEmailError(badEmail);
+    if (badEmail) return setError('');
     setBusy(true);
     setError('');
-    const data = await send(base, 'PATCH', { ...form, phone: normalizeVnPhone(form.phone) });
+    const data = await send(base, 'PATCH', { ...form, email: form.email.trim(), phone: normalizeVnPhone(form.phone) });
     setBusy(false);
-    if (!data.success) return setError(data.error || 'Chưa lưu được.');
+    if (!data.success) {
+      if (data.errorCode === 'EMAIL_REQUIRED' || data.errorCode === 'EMAIL_INVALID') return setEmailError(data.error || 'Email không hợp lệ.');
+      return setError(data.error || 'Chưa lưu được.');
+    }
     onChanged(`Đã cập nhật ${form.fullName.trim()}.`);
   };
 
@@ -1080,7 +1171,7 @@ function LandlordEditDialog({ landlord, onClose, onChanged, onOpenDelete }: { la
   };
 
   return (
-    <Dialog
+    <EditorPage
       title="Sửa chủ trọ"
       subtitle={landlord.full_name}
       onClose={onClose}
@@ -1102,8 +1193,8 @@ function LandlordEditDialog({ landlord, onClose, onChanged, onOpenDelete }: { la
           <input className={cn(inputClass, 'font-num')} value={form.phone} onChange={set('phone')} inputMode="tel" autoComplete="off" />
           <PhoneHint value={form.phone} />
         </Field>
-        <Field label="Email (tuỳ chọn)">
-          <input className={inputClass} value={form.email} onChange={set('email')} type="email" inputMode="email" autoComplete="off" />
+        <Field label="Email">
+          <EmailInput value={form.email} onChange={(v) => { setForm({ ...form, email: v }); if (emailError) setEmailError(''); }} error={emailError} />
         </Field>
         <button type="submit" hidden />
       </form>
@@ -1156,7 +1247,7 @@ function LandlordEditDialog({ landlord, onClose, onChanged, onOpenDelete }: { la
       </div>
 
       {error && <p role="alert" className="mt-4 apple-callout font-semibold text-rose-600">{error}</p>}
-    </Dialog>
+    </EditorPage>
   );
 }
 
@@ -1323,7 +1414,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
   const isLast = step === STEPS.length - 1;
 
   return (
-    <Dialog
+    <EditorPage
       title="Căn trọ mới"
       subtitle={`Cho chủ trọ ${landlord.full_name}`}
       onClose={onClose}
@@ -1500,7 +1591,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
       )}
 
       {error && <p role="alert" className="mt-4 apple-callout font-semibold text-rose-600">{error}</p>}
-    </Dialog>
+    </EditorPage>
   );
 }
 
@@ -1569,6 +1660,7 @@ function ModulePicker({ catalog, value, onChange, rooms }: { catalog: ServiceMod
       <p className="mt-3 border-t border-black/[0.06] pt-3 apple-callout kit-text-secondary font-num dark:border-white/[0.08]">
         Phí: {rooms} phòng × {money(each)} = <b className="kit-text-primary">{money(rooms * each)}/tháng</b>
       </p>
+      <p className="mt-3 apple-callout kit-text-secondary">Muốn thêm tiện ích nào, vui lòng liên hệ qua email để được hỗ trợ và báo giá.</p>
     </div>
   );
 }
@@ -1964,7 +2056,7 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
   const topFloorEmpty = floors > 1 && !rooms.some((r) => r.floor === floors);
 
   return (
-    <Dialog
+    <EditorPage
       title="Sửa căn trọ"
       subtitle={house ? `${house.name} · ${house.abbreviation}` : 'Đang tải…'}
       onClose={onClose}
@@ -2140,7 +2232,7 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
           </div>
         </div>
       )}
-    </Dialog>
+    </EditorPage>
   );
 }
 

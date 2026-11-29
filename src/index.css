@@ -426,3 +426,7 @@
     backdrop-filter: none !important;
   }
 }
+
+/* Developer pages: one flat background, no wallpaper. Panels keep the app's own surfaces. */
+.dev-flat { background: #f2f2f4; }
+.dark .dev-flat { background: #0e0e10; }
