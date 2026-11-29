@@ -34,6 +34,13 @@ function temporaryPassword(length = 8) {
   return [...bytes].map((b) => alphabet[b % alphabet.length]).join('');
 }
 
+/** A landlord's email is required (invoices and support go there) and must look like an address. */
+function landlordEmailProblem(email: string): { code: 'EMAIL_REQUIRED' | 'EMAIL_INVALID'; error: string } | null {
+  if (!email) return { code: 'EMAIL_REQUIRED', error: 'Vui lòng nhập email của chủ trọ.' };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { code: 'EMAIL_INVALID', error: 'Email không hợp lệ.' };
+  return null;
+}
+
 export function registerPeople(app: Hono<App>): void {
   // -------------------------------------------------------------------------
   // Staff accounts. Chủ trọ creates and locks Ban Quản Lý Trọ for their own houses.
@@ -240,7 +247,8 @@ export function registerPeople(app: Hono<App>): void {
     const email = String(body.email ?? '').trim();
     if (!fullName || !isLocalPhone(phone)) return fail(c, 400, 'LANDLORD_INVALID', 'Vui lòng nhập họ tên và số điện thoại 10 số.');
     if (!password) return fail(c, 400, 'PASSWORD_REQUIRED', 'Vui lòng nhập mật khẩu ban đầu.');
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(c, 400, 'EMAIL_INVALID', 'Email không hợp lệ.');
+    const emailProblem = landlordEmailProblem(email);
+    if (emailProblem) return fail(c, 400, emailProblem.code, emailProblem.error);
     if (await phoneTaken(c.env.DB, phone)) return fail(c, 400, 'PHONE_TAKEN', PHONE_TAKEN);
 
     const created = await c.env.DB.prepare(
@@ -284,8 +292,10 @@ export function registerPeople(app: Hono<App>): void {
     }
     if (body.email !== undefined) {
       const email = String(body.email).trim();
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(c, 400, 'EMAIL_INVALID', 'Email không hợp lệ.');
-      sets.push('email = ?'); values.push(email || null);
+      // Email is required: an edit may change it but never clear it.
+      const emailProblem = landlordEmailProblem(email);
+      if (emailProblem) return fail(c, 400, emailProblem.code, emailProblem.error);
+      sets.push('email = ?'); values.push(email);
     }
     if (!sets.length) return fail(c, 400, 'NOTHING_TO_CHANGE', 'Không có gì để cập nhật.');
 

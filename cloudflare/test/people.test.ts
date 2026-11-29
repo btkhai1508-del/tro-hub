@@ -62,7 +62,7 @@ describe.each(BACKENDS)('cư dân, staff, chủ trọ (%s)', (backend) => {
   });
 
   it('số của cư dân (đã sang kho) không tạo được chủ trọ hay staff', async () => {
-    const land = await api('/api/dev/landlords', json({ fullName: 'Chủ mới', phone: PHONES.residentTk, password: 'abcdef' }, dev));
+    const land = await api('/api/dev/landlords', json({ fullName: 'Chủ mới', phone: PHONES.residentTk, password: 'abcdef', email: 'chu@example.com' }, dev));
     expect(land.status).toBe(400);
     expect(await land.json()).toMatchObject({ errorCode: 'PHONE_TAKEN', error: 'Số điện thoại này đã có tài khoản.' });
     const staff = await api('/api/staff', json({ fullName: 'QL', phone: PHONES.residentTk, password: 'abcdef', role: 'manager', houseIds: ['TRUNG_KIM'] }, owner));
@@ -91,8 +91,38 @@ describe.each(BACKENDS)('cư dân, staff, chủ trọ (%s)', (backend) => {
     expect(h(1, 'TRUNG_KIM').resident_count).toBe(2);
   });
 
+  it('email chủ trọ bắt buộc: tạo thiếu/sai bị từ chối, sửa không xoá trống được', async () => {
+    const base = { fullName: 'Chủ email', phone: '0966666666', password: 'abcdef' };
+    const missing = await api('/api/dev/landlords', json(base, dev));
+    expect(missing.status).toBe(400);
+    expect(await missing.json()).toMatchObject({ success: false, errorCode: 'EMAIL_REQUIRED' });
+    const blank = await api('/api/dev/landlords', json({ ...base, email: '   ' }, dev));
+    expect(await blank.json()).toMatchObject({ success: false, errorCode: 'EMAIL_REQUIRED' });
+    const bad = await api('/api/dev/landlords', json({ ...base, email: 'khong-phai-email' }, dev));
+    expect(bad.status).toBe(400);
+    expect(await bad.json()).toMatchObject({ success: false, errorCode: 'EMAIL_INVALID' });
+    expect(await e.DB.prepare(`SELECT 1 FROM staff WHERE phone = ?`).bind(base.phone).first()).toBeNull();
+
+    const ok = await api('/api/dev/landlords', json({ ...base, email: ' chu.email@example.com ' }, dev));
+    expect(ok.status).toBe(200);
+    const { id } = (await ok.json()) as { id: number };
+    const email = async () => (await e.DB.prepare(`SELECT email FROM staff WHERE id = ?`).bind(id).first<{ email: string | null }>())!.email;
+    expect(await email()).toBe('chu.email@example.com');
+
+    const clear = await api(`/api/dev/landlords/${id}`, withMethod('PATCH', { email: '' }), dev);
+    expect(clear.status).toBe(400);
+    expect(await clear.json()).toMatchObject({ success: false, errorCode: 'EMAIL_REQUIRED' });
+    const wrong = await api(`/api/dev/landlords/${id}`, withMethod('PATCH', { email: 'a@b' }), dev);
+    expect(await wrong.json()).toMatchObject({ success: false, errorCode: 'EMAIL_INVALID' });
+    expect(await email()).toBe('chu.email@example.com');
+    // Other fields still change without sending the email; a new valid email is saved.
+    expect((await api(`/api/dev/landlords/${id}`, withMethod('PATCH', { fullName: 'Chủ đổi tên' }), dev)).status).toBe(200);
+    expect((await api(`/api/dev/landlords/${id}`, withMethod('PATCH', { email: 'moi@example.com' }), dev)).status).toBe(200);
+    expect(await email()).toBe('moi@example.com');
+  });
+
   it('tạo chủ trọ: có dòng tenant_storage theo new_owner_backend; xoá chủ trọ không còn căn', async () => {
-    const res = await api('/api/dev/landlords', json({ fullName: 'Chủ mới', phone: '0933333333', password: 'abcdef' }, dev));
+    const res = await api('/api/dev/landlords', json({ fullName: 'Chủ mới', phone: '0933333333', password: 'abcdef', email: 'chumoi@example.com' }, dev));
     const { id } = (await res.json()) as { id: number };
     const row = await e.DB.prepare(`SELECT backend FROM tenant_storage WHERE owner_id = ?`).bind(id).first<{ backend: string }>();
     expect(row!.backend).toBe('d1');
@@ -106,7 +136,7 @@ describe.each(BACKENDS)('cư dân, staff, chủ trọ (%s)', (backend) => {
 
   it('new_owner_backend=do: chủ trọ mới tạo căn → dữ liệu chỉ nằm trong kho owner:<id>, D1 không có dòng', async () => {
     await e.DB.prepare(`INSERT INTO settings (key, value) VALUES ('new_owner_backend', 'do') ON CONFLICT (key) DO UPDATE SET value = 'do'`).run();
-    const res = await api('/api/dev/landlords', json({ fullName: 'Chủ riêng', phone: '0944444444', password: 'abcdef' }, dev));
+    const res = await api('/api/dev/landlords', json({ fullName: 'Chủ riêng', phone: '0944444444', password: 'abcdef', email: 'churieng@example.com' }, dev));
     const { id } = (await res.json()) as { id: number };
     expect((await e.DB.prepare(`SELECT backend FROM tenant_storage WHERE owner_id = ?`).bind(id).first<{ backend: string }>())!.backend).toBe('do');
     const made = await api(`/api/dev/landlords/${id}/houses`, json(NEW_HOUSE, dev));

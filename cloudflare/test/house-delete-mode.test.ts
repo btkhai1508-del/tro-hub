@@ -145,7 +145,7 @@ describe.each(BACKENDS)('chế độ xoá căn [%s]', (backend) => {
 
   it('chuỗi đầy đủ: chủ trọ + căn có phòng/cư dân/hoá đơn/thu tiền → xoá ngay căn → xoá chủ trọ → không còn gì', async () => {
     await setMode('immediate');
-    const land = (await (await api('/api/dev/landlords', send('POST', { fullName: 'Chủ thử', phone: '0955555555', password: 'abcdef' }, dev))).json()) as { id: number };
+    const land = (await (await api('/api/dev/landlords', send('POST', { fullName: 'Chủ thử', phone: '0955555555', password: 'abcdef', email: 'chuthu@example.com' }, dev))).json()) as { id: number };
     const made = (await (await api(`/api/dev/landlords/${land.id}/houses`, send('POST', NEW_HOUSE, dev))).json()) as { id: string };
     const houseId = made.id;
     const store = await tenantOfOwner(e, land.id);
