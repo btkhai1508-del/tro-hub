@@ -29,9 +29,7 @@ export function FullPageLoading({ show }: { show: boolean }) {
       aria-busy={show}
       className={`full-page-loading fixed inset-0 z-[60] flex items-center justify-center bg-white/55 backdrop-blur-[1px] dark:bg-neutral-950/55 motion-reduce:transition-none ${visible ? 'opacity-100 duration-[160ms]' : 'opacity-0 duration-[220ms]'} transition-opacity ease-out`}
     >
-      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/90 text-neutral-900 shadow-lg dark:bg-neutral-800/90 dark:text-white">
-        <span aria-hidden="true" className="ui-spinner h-7 w-7 motion-reduce:[animation-duration:1.6s]" />
-      </span>
+      <span aria-hidden="true" className="ui-spinner h-9 w-9 text-neutral-900 dark:text-white motion-reduce:[animation-duration:1.6s]" />
       <span className="sr-only">Đang tải dữ liệu…</span>
     </div>
   );
