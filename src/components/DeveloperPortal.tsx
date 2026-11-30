@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Building2, Check, KeyRound, Landmark, Search, Link2, RefreshCw, Unplug, Copy, LogOut, Loader2, Pencil, Plus, QrCode, RotateCcw, Settings, Trash2, UserPlus, X, Zap } from 'lucide-react';
 import { ChevronDown, ChevronLeft, ChevronRight, Lock, Unlock, Download, Tags } from './LineIcons';
 import { vietQrUrl } from '../lib/paymentPortal';
@@ -88,6 +88,10 @@ export function DeveloperPortal() {
   const [sepay, setSepay] = useState<SepayOverview | null>(null);
   const [sepayFor, setSepayFor] = useState<Landlord | null>(null);
   const [deleteLandlordId, setDeleteLandlordId] = useState<number | null>(null);
+  const [deleteHouse, setDeleteHouse] = useState<House | null>(null);
+  const { pathname } = useLocation();
+  // Delete boxes sit outside the routes: leaving the page (back button, link) must close them.
+  useEffect(() => { setDeleteLandlordId(null); setDeleteHouse(null); }, [pathname]);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [tab, setTab] = useState<'landlords' | 'billing' | 'storage'>('landlords');
   const [query, setQuery] = useState('');
@@ -291,7 +295,7 @@ export function DeveloperPortal() {
                 {l.houses.length > 0 && (
                   <ul className="space-y-3">
                     {l.houses.map((h) => (
-                      <li key={h.id} className="flex items-start gap-2.5">
+                      <li key={h.id} className="flex flex-wrap items-start gap-2.5 sm:flex-nowrap">
                         <Building2 size={16} className="mt-0.5 shrink-0 kit-text-secondary" />
                         <div className="min-w-0 flex-1">
                           <p className="apple-body font-medium kit-text-primary">
@@ -309,7 +313,7 @@ export function DeveloperPortal() {
                           )}
                         </div>
                         {h.delete_after ? (
-                          <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                          <div className="flex w-full shrink-0 flex-wrap justify-end gap-2 sm:w-auto">
                             <button type="button" onClick={() => backup(h)} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
                               <Download size={14} /> Sao lưu
                             </button>
@@ -318,9 +322,12 @@ export function DeveloperPortal() {
                             </button>
                           </div>
                         ) : (
-                          <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                          <div className="flex w-full shrink-0 flex-wrap justify-end gap-2 sm:w-auto">
                             <button type="button" onClick={() => navigate(`/developer/can/${encodeURIComponent(h.id)}`)} aria-label={`Sửa căn ${h.name}`} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
                               <Pencil size={14} /> Sửa
+                            </button>
+                            <button type="button" onClick={() => setDeleteHouse(h)} aria-label={`Xoá căn ${h.name}`} className={deleteBtn}>
+                              <Trash2 size={14} /> Xoá
                             </button>
                           </div>
                         )}
@@ -385,10 +392,16 @@ export function DeveloperPortal() {
       {deleteLandlord && (
         <LandlordDeleteDialog
           landlord={deleteLandlord}
-          onClose={() => { setDeleteLandlordId(null); load(); }}
-          onHouseDeleted={(name, when) => { setNotice({ ok: true, text: houseDeletedText(name, when) }); load(); }}
+          onClose={() => setDeleteLandlordId(null)}
           onDeleted={(text) => { setDeleteLandlordId(null); backToList(text); }}
           onLock={toggleLock}
+        />
+      )}
+      {deleteHouse && (
+        <HouseDeleteDialog
+          house={deleteHouse}
+          onClose={() => setDeleteHouse(null)}
+          onDone={(name, when) => { setDeleteHouse(null); setNotice({ ok: true, text: houseDeletedText(name, when) }); load(); }}
         />
       )}
       {passwordOpen && (
@@ -1232,7 +1245,7 @@ function LandlordEditDialog({ landlord, onClose, onChanged, onOpenDelete }: { la
         <p className="apple-callout kit-text-secondary">
           {canDelete
             ? 'Chỉ xoá được chủ trọ tạo nhầm: chưa có căn và chưa có hoá đơn phí. Không hoàn tác được.'
-            : `Chủ trọ đang có ${landlord.houses.length} căn nên chưa xoá được. Hãy xoá từng căn trước; khi không còn căn nào mới xoá được chủ trọ. Muốn ngừng dịch vụ, hãy bấm Khoá.`}
+            : `Chủ trọ đang có ${landlord.houses.length} căn nên chưa xoá được. Hãy xoá từng căn ở danh sách (nút Xoá cạnh nút Sửa của căn); khi không còn căn nào mới xoá được chủ trọ. Muốn ngừng dịch vụ, hãy bấm Khoá.`}
         </p>
         {!canDelete && (
           <button type="button" disabled={busy} onClick={() => onOpenDelete(landlord)} aria-label={`Mở hộp xoá chủ trọ ${landlord.full_name}`} className={deleteBtn}>
@@ -1844,39 +1857,21 @@ function HouseDeleteDialog({ house, onClose, onDone }: { house: Pick<House, 'id'
 const deleteBtn = 'min-h-11 shrink-0 rounded-2xl border border-rose-500/50 px-3 text-sm font-semibold text-rose-600 inline-flex items-center gap-1.5 transition-colors hover:bg-rose-500/10 disabled:opacity-50 dark:text-rose-400';
 
 /**
- * "Xoá chủ trọ" box: explains what blocks the delete, lets the Developer delete the landlord's houses one by one
- * (same call and wording as the house editor) and stays open so the landlord delete is available right after.
+ * "Xoá chủ trọ" box: deletes only the landlord. Houses are deleted from the list (Xoá beside each house's Sửa);
+ * while the landlord still has houses this box only lists them and explains why the delete is blocked.
  */
-function LandlordDeleteDialog({ landlord, onClose, onHouseDeleted, onDeleted, onLock }: {
+function LandlordDeleteDialog({ landlord, onClose, onDeleted, onLock }: {
   landlord: Landlord;
   onClose: () => void;
-  onHouseDeleted: (name: string, deleteAfter: string | null) => void;
   onDeleted: (text: string) => void;
   onLock: (l: Landlord) => void;
 }) {
-  const mode = useHouseDeleteMode();
-  const [houseDel, setHouseDel] = useState<House | null>(null);
   const [armed, setArmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [info, setInfo] = useState('');
   const pending = landlord.houses.filter((h) => h.delete_after);
   const live = landlord.houses.filter((h) => !h.delete_after);
   const latest = pending.map((h) => h.delete_after as string).sort().pop();
-
-  if (houseDel) {
-    return (
-      <HouseDeleteDialog
-        house={houseDel}
-        onClose={() => setHouseDel(null)}
-        onDone={(name, when) => {
-          setHouseDel(null);
-          setInfo(when ? `${name} đã chuyển sang chờ xoá, xoá hẳn lúc ${d1Time(when)}.` : `Đã xoá hẳn ${name}.`);
-          onHouseDeleted(name, when);
-        }}
-      />
-    );
-  }
 
   const remove = async () => {
     if (!armed) return setArmed(true);
@@ -1903,7 +1898,7 @@ function LandlordDeleteDialog({ landlord, onClose, onHouseDeleted, onDeleted, on
         {hasHouses ? (
           <>
             <p className="apple-callout kit-text-secondary">
-              {landlord.full_name} còn <b>{landlord.houses.length} căn</b> nên chưa xoá được. Hãy xoá từng căn bên dưới; khi không còn căn nào, bạn xoá được chủ trọ.
+              {landlord.full_name} còn <b>{landlord.houses.length} căn</b> nên chưa xoá được chủ trọ. Hãy xoá từng căn ở danh sách (nút Xoá cạnh nút Sửa của căn); khi không còn căn nào, bạn xoá được chủ trọ ở đây.
             </p>
             <ul className="space-y-2">
               {landlord.houses.map((h) => (
@@ -1914,19 +1909,9 @@ function LandlordDeleteDialog({ landlord, onClose, onHouseDeleted, onDeleted, on
                     <p className="text-[13px] leading-[18px] kit-text-secondary font-num">{h.room_count} phòng · {h.resident_count} người ở</p>
                     {h.delete_after && <p className="text-[13px] leading-[18px] font-semibold text-rose-600">Chờ xoá · xoá hẳn lúc {d1Time(h.delete_after)}</p>}
                   </div>
-                  {!h.delete_after && (
-                    <button type="button" onClick={() => setHouseDel(h)} aria-label={`Xoá căn ${h.name}`} className={deleteBtn}>
-                      <Trash2 size={14} /> Xoá căn
-                    </button>
-                  )}
                 </li>
               ))}
             </ul>
-            <p className="apple-callout kit-text-secondary">
-              {mode.immediate
-                ? 'Xoá căn: Xoá ngay, không hoàn tác. Căn bị xoá hẳn tức thì nên xoá xong căn cuối là xoá được chủ trọ ngay.'
-                : `Xoá căn: chuyển sang chờ xoá ${mode.days} ngày. Sau ${mode.days} ngày căn bị xoá hẳn mới xoá được chủ trọ.`}
-            </p>
             {live.length === 0 && pending.length > 0 && (
               <p className="apple-callout font-semibold text-amber-700 dark:text-amber-300">
                 Tất cả các căn đang chờ xoá{latest ? `; căn cuối bị xoá hẳn lúc ${d1Time(latest)}` : ''}. Sau đó mới xoá được chủ trọ.
@@ -1949,7 +1934,6 @@ function LandlordDeleteDialog({ landlord, onClose, onHouseDeleted, onDeleted, on
             </button>
           </>
         )}
-        {info && <p role="status" className="apple-callout font-semibold text-emerald-700 dark:text-emerald-300">{info}</p>}
         {error && <p role="alert" className="apple-callout font-semibold text-rose-600">{error}</p>}
         {(error || hasHouses) && landlord.status === 'active' && (
           <p className="apple-callout kit-text-secondary">
