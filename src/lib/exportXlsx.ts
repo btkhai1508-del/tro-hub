@@ -18,7 +18,7 @@ export function sheetCells(section: ReportSection): any[][] {
   for (const r of section.rows) {
     data.push(cols.map((c) => {
       const v = r[c.key];
-      if (c.kind === 'text') return { value: v === null || v === '' ? null : String(v), ...BORDER };
+      if (c.kind === 'text') return { value: v === null || v === '' ? null : String(v), wrap: true, alignVertical: 'top' as const, ...BORDER };
       return v === null ? { value: null, ...BORDER } : { value: Number(v), type: Number, format: c.kind === 'money' ? '#,##0' : '#,##0.##', align: 'right' as const, ...BORDER };
     }));
   }

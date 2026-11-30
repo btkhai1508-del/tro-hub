@@ -1962,6 +1962,32 @@ export function AdminPortal() {
     lastPickedKey.current = k;
     return next;
   });
+  // Desktop Hoá đơn rows: right-click opens a small menu; resting the cursor on a row for a moment shows its fee details.
+  const [rowPop, setRowPop] = useState<{ x: number; y: number; item: any; kind: 'menu' | 'hover' } | null>(null);
+  const hoverTimer = useRef<number | undefined>(undefined);
+  const cursorAt = useRef({ x: 0, y: 0 });
+  const clearHover = () => { window.clearTimeout(hoverTimer.current); setRowPop(p => (p?.kind === 'hover' ? null : p)); };
+  const rowPopHandlers = (item: any) => ({
+    onContextMenu: (e: React.MouseEvent) => { e.preventDefault(); window.clearTimeout(hoverTimer.current); setRowPop({ x: e.clientX, y: e.clientY, item, kind: 'menu' }); },
+    onMouseMove: (e: React.MouseEvent) => {
+      cursorAt.current = { x: e.clientX, y: e.clientY };
+      if (rowPop?.kind === 'menu') return;
+      window.clearTimeout(hoverTimer.current);
+      setRowPop(p => (p?.kind === 'hover' ? null : p));
+      hoverTimer.current = window.setTimeout(() => setRowPop({ ...cursorAt.current, item, kind: 'hover' }), 800);
+    },
+    onMouseLeave: clearHover,
+  });
+  useEffect(() => {
+    if (rowPop?.kind !== 'menu') return;
+    const close = () => setRowPop(null);
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    window.addEventListener('click', close);
+    window.addEventListener('scroll', close, true);
+    window.addEventListener('keydown', key);
+    return () => { window.removeEventListener('click', close); window.removeEventListener('scroll', close, true); window.removeEventListener('keydown', key); };
+  }, [rowPop?.kind]);
+
   const toggleAllPicked = () => setPickedBilling(allPicked ? new Set() : new Set(visibleBilling.map(billingKey)));
 
   const contractRooms = roomsList.filter((r: any) => houseFromRoom(r.room).key === contractHouse);
@@ -2575,6 +2601,25 @@ export function AdminPortal() {
               <span>Đăng xuất</span>
             </button>
           </div>
+        )}
+
+        {rowPop && activeMenu === 'billing' && createPortal(
+          rowPop.kind === 'menu' ? (
+            <div role="menu" style={{ left: Math.min(rowPop.x, window.innerWidth - 220), top: Math.min(rowPop.y, window.innerHeight - 110) }} className="fixed z-[95] w-52 rounded-2xl border border-neutral-200 bg-white p-1.5 text-sm font-semibold shadow-xl dark:border-neutral-700 dark:bg-neutral-900" onClick={(e) => e.stopPropagation()}>
+              <button role="menuitem" type="button" className="flex min-h-10 w-full cursor-pointer items-center rounded-xl px-3 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800" onClick={() => { const it = rowPop.item; setRowPop(null); openBillingInvoice(it); }}>Xem chi tiết hoá đơn</button>
+              {selectionOn && <button role="menuitem" type="button" className="flex min-h-10 w-full cursor-pointer items-center rounded-xl px-3 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800" onClick={() => { const it = rowPop.item; setRowPop(null); togglePicked(it); }}>{pickedBilling.has(billingKey(rowPop.item)) ? 'Bỏ chọn phòng' : 'Chọn phòng'}</button>}
+            </div>
+          ) : (
+            <div role="tooltip" style={{ left: Math.min(rowPop.x + 14, window.innerWidth - 270), top: Math.min(rowPop.y + 14, window.innerHeight - 250) }} className="pointer-events-none fixed z-[95] w-64 rounded-2xl border border-neutral-200 bg-white p-3 text-xs shadow-xl dark:border-neutral-700 dark:bg-neutral-900">
+              <p className="mb-2 font-bold text-neutral-900 dark:text-white">Phòng {rowPop.item.roomName || rowPop.item.room}{rowPop.item.name ? ` · ${rowPop.item.name}` : ''}</p>
+              {([['Tiền phòng', rowPop.item.tienPhong], ['Điện', rowPop.item.tienDien], ['Nước', rowPop.item.tienNuoc], ['Rác', rowPop.item.tienRac], ['Net', rowPop.item.tienNet], ['Xe', rowPop.item.tienXe]] as [string, number][]).filter(([, v]) => v).map(([label, v]) => (
+                <div key={label} className="flex justify-between py-0.5 text-neutral-700 dark:text-neutral-200"><span>{label}</span><span className="tabular-nums">{fmt(v)} đ</span></div>
+              ))}
+              <div className="mt-1 flex justify-between border-t border-neutral-200 pt-1.5 font-bold text-neutral-900 dark:border-neutral-700 dark:text-white"><span>Tổng cộng</span><span className="tabular-nums">{fmt(rowPop.item.tongTien)} đ</span></div>
+              <p className="mt-1.5 text-neutral-500 dark:text-neutral-400">{rowPop.item.paymentStatus === 'paid' ? `Đã đóng${rowPop.item.paidAt ? ` ngày ${paidDay(rowPop.item.paidAt)}` : ''}` : rowPop.item.draft ? 'Chưa tạo hoá đơn' : 'Chưa đóng'}</p>
+            </div>
+          ),
+          document.body
         )}
 
         {prepNotice && createPortal(
@@ -3255,7 +3300,7 @@ export function AdminPortal() {
                     {visibleBilling.map(item => {
                       const isPaid = item.paymentStatus === 'paid';
                       return (
-                        <tr key={`${item.houseId || ''}|${item.room}`} onMouseDown={(e) => { if (e.shiftKey) e.preventDefault(); }} onClick={(e) => (selectionOn ? togglePicked(item, e.shiftKey) : openBillingInvoice(item))} className="hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40 transition-colors font-apple cursor-pointer">
+                        <tr key={`${item.houseId || ''}|${item.room}`} {...rowPopHandlers(item)} onMouseDown={(e) => { if (e.shiftKey) e.preventDefault(); }} onClick={(e) => (selectionOn ? togglePicked(item, e.shiftKey) : openBillingInvoice(item))} className="hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40 transition-colors font-apple cursor-pointer">
                           <td className="p-4 font-semibold text-neutral-900 dark:text-white font-apple whitespace-nowrap">{selectionOn && <input type="checkbox" checked={pickedBilling.has(billingKey(item))} onChange={(e) => togglePicked(item, (e.nativeEvent as MouseEvent).shiftKey === true)} onClick={(e) => e.stopPropagation()} aria-label={`Chọn phòng ${item.room}`} className="mr-3 h-4 w-4 cursor-pointer align-middle" />}<span className="inline-block w-14 text-center"><button type="button" onClick={(e) => { e.stopPropagation(); openBillingInvoice(item); }} aria-label={`Xem hoá đơn phòng ${item.roomName || item.room}`} className="underline underline-offset-2 hover:text-neutral-600 dark:hover:text-neutral-300 cursor-pointer">{item.room}</button></span></td>
                           {workerMode && <td className="p-2 align-middle font-apple" onClick={(e) => e.stopPropagation()}><div className="flex items-center justify-center"><InvoiceQrThumb url={linkOf(item)} room={item.room} onCopied={copiedLinkToast} /></div></td>}
                           <td className="whitespace-nowrap tabular-nums p-4 font-apple font-semibold">{fmt(item.tienPhong)} đ</td>

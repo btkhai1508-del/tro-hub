@@ -59,7 +59,7 @@ export function buildReportRows(rooms: any[]): ReportRow[] {
       const hasMeter = !r.missingMeters || num(r.dienMoi) || num(r.nuocMoi);
       return {
         room: String(r.roomName ?? r.room ?? ''),
-        tenant: (r.occupants ?? []).map((o: any) => o?.name).filter(Boolean).join(', '),
+        tenant: (r.occupants ?? []).map((o: any) => o?.name).filter(Boolean).join('\n'),
         dienCu: hasMeter ? num(r.dienCu) : null, dienMoi: hasMeter ? num(r.dienMoi) : null, dienUsed: hasMeter ? num(r.dienUsed) : null,
         tienDien: has ? num(r.tienDien) : null,
         nuocCu: hasMeter ? num(r.nuocCu) : null, nuocMoi: hasMeter ? num(r.nuocMoi) : null, nuocUsed: hasMeter ? num(r.nuocUsed) : null,

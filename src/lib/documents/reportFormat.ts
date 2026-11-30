@@ -54,7 +54,10 @@ export function buildReportDocument(m: Measurer, sections: ReportDocSection[], f
     const rows = section.rows;
     const bottom = pageH - MARGIN - ROW_H;
     rows.forEach((r) => {
-      if (y + ROW_H > bottom) {
+      // Each resident of a room on its own line inside the cell.
+      const names = r.tenant ? r.tenant.split('\n') : [''];
+      const h = ROW_H + (names.length - 1) * 8;
+      if (y + h > bottom) {
         closeColumns(tableTop, y);
         w.addPage();
         y = MARGIN;
@@ -64,9 +67,10 @@ export function buildReportDocument(m: Measurer, sections: ReportDocSection[], f
       REPORT_COLUMNS.forEach((c, i) => {
         const v = r[c.key];
         if (v === null || v === '') return;
-        cell(i, y + 10.5, c.kind === 'text' ? String(v) : fmt(Number(v)));
+        if (c.key === 'tenant') names.forEach((n, k) => cell(i, y + 10.5 + k * 8, n));
+        else cell(i, y + 10.5, c.kind === 'text' ? String(v) : fmt(Number(v)));
       });
-      y += ROW_H;
+      y += h;
       w.line(MARGIN, y, MARGIN + inner, y, 0.3);
     });
     const totals = reportTotals(rows);

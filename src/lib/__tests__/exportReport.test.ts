@@ -14,7 +14,7 @@ test('rows copy the Worker figures, sorted naturally, vacant rooms dropped', () 
   const r = rows[2];
   assert.equal(r.tong, 3325000);
   assert.equal(r.dienUsed, 50);
-  assert.equal(r.tenant, 'An, Bình');
+  assert.equal(r.tenant, 'An\nBình');
   assert.equal(r.status, 'Đã thanh toán');
   assert.equal(r.paidAt, '05/11/2026');
 });
