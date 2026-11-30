@@ -74,6 +74,7 @@ import { Background } from './Background';
 import { useSidebarLabels } from '../lib/useSidebarLabels';
 import { AccountDeleteDialog, AccountDeleteMode } from './AccountDeleteDialog';
 import { PaymentPortalSettings } from './PaymentPortalSettings';
+import { ExportFilePanel } from './ExportFilePanel';
 import { ManagerAccounts } from './ManagerAccounts';
 import { ADMIN_ROOM, createAccountOnWorker, useAccountTargets, useEnabledModules } from '../lib/workerAccounts';
 import { useWorkerViewer } from '../lib/paymentPortal';
@@ -317,7 +318,7 @@ export function AdminPortal() {
     return () => { live = false; };
   }, []);
   const [activeMenu, setActiveMenu] = useState<
-    'dashboard' | 'rooms' | 'roomDetail' | 'billing' | 'contract' | 'invoices' | 'meter' | 'config' | 'declaration' | 'utilities' | 'createNotification' | 'laundry' | 'accountManagement' | 'paymentPortal'
+    'dashboard' | 'rooms' | 'roomDetail' | 'billing' | 'contract' | 'invoices' | 'meter' | 'config' | 'declaration' | 'utilities' | 'createNotification' | 'laundry' | 'accountManagement' | 'paymentPortal' | 'exportFile'
   >('dashboard');
   // Chủ trọ sets each house's bank account in "Thông tin thanh toán" and creates Ban Quản Lý Trọ.
   const workerViewer = useWorkerViewer();
@@ -1857,7 +1858,8 @@ export function AdminPortal() {
     createNotification: { title: 'Thông báo cư dân', description: 'Soạn nội dung và chọn người nhận.' },
     laundry: { title: 'Quản lý giặt sấy', description: 'Kiểm tra máy, giá dịch vụ và lịch đặt chỗ.' },
     accountManagement: { title: 'Quản lý tài khoản', description: 'Xét duyệt yêu cầu đăng ký và tạo tài khoản mới cho cư dân.' },
-    paymentPortal: { title: 'Thông tin thanh toán', description: 'Ngân hàng và số tài khoản nhận tiền phòng của từng nhà.' }
+    paymentPortal: { title: 'Thông tin thanh toán', description: 'Ngân hàng và số tài khoản nhận tiền phòng của từng nhà.' },
+    exportFile: { title: 'Xuất file', description: 'Tải bảng điện nước và hoá đơn theo tháng (Excel hoặc PDF).' }
   };
   const roomDetailTitle = (() => {
     const name = currentRoomData?.roomName || selectedRoomId;
@@ -2097,7 +2099,7 @@ export function AdminPortal() {
                 const Icon = item.icon;
                 const isActive = activeMenu === item.key ||
                   (item.key === 'rooms' && activeMenu === 'roomDetail' && roomDetailFrom === 'rooms') || (item.key === 'billing' && (activeMenu === 'invoices' || (activeMenu === 'roomDetail' && roomDetailFrom === 'invoices'))) ||
-                  (item.key === 'utilities' && ['meter', 'contract', 'declaration', 'config', 'createNotification', 'laundry', 'accountManagement', 'paymentPortal'].includes(activeMenu));
+                  (item.key === 'utilities' && ['meter', 'contract', 'declaration', 'config', 'createNotification', 'laundry', 'accountManagement', 'paymentPortal', 'exportFile'].includes(activeMenu));
                 return (
 
                   <button
@@ -2487,8 +2489,9 @@ export function AdminPortal() {
               { key: 'contract', label: 'Hợp đồng & CT01', icon: IconContract3D },
               { key: 'declaration', label: 'Kỳ kê khai', icon: IconCalendar3D },
               { key: 'config', label: 'Đơn giá dịch vụ', icon: IconSettings3D },
-              { key: 'laundry', label: 'Giặt Sấy 24/7', icon: IconLaundry3D }
-            ].filter(item => !enabledModules || enabledModules.has(item.key)).map(item => {
+              { key: 'laundry', label: 'Giặt Sấy 24/7', icon: IconLaundry3D },
+              ...(workerMode ? [{ key: 'exportFile', label: 'Xuất file', icon: IconContract3D }] : [])
+            ].filter(item => item.key === 'exportFile' || !enabledModules || enabledModules.has(item.key)).map(item => {
               const Icon = item.icon;
               return (
                 <button
@@ -4317,6 +4320,10 @@ export function AdminPortal() {
         {/* =========================================================================
             11. ACCOUNT MANAGEMENT TAB (QUẢN LÝ TÀI KHOẢN)
            ========================================================================= */}
+        {activeMenu === 'exportFile' && workerMode && (
+          <ExportFilePanel onBack={() => { playSound('click'); setActiveMenu('utilities'); }} />
+        )}
+
         {activeMenu === 'paymentPortal' && (
           <PaymentPortalSettings
             onBack={() => {
@@ -4916,7 +4923,7 @@ export function AdminPortal() {
             { key: 'billing', icon: NavIcons.Receipt, label: 'Hoá đơn' },
             { key: 'utilities', icon: NavIcons.LayoutGrid, label: 'Tiện ích' }
           ].map(({ key, icon: Icon, label }) => {
-            const isActive = activeMenu === key || (key === 'rooms' && activeMenu === 'roomDetail' && roomDetailFrom === 'rooms') || (key === 'billing' && (activeMenu === 'invoices' || (activeMenu === 'roomDetail' && roomDetailFrom === 'invoices'))) || (key === 'utilities' && ['meter', 'contract', 'declaration', 'config', 'createNotification', 'laundry', 'accountManagement', 'paymentPortal'].includes(activeMenu));
+            const isActive = activeMenu === key || (key === 'rooms' && activeMenu === 'roomDetail' && roomDetailFrom === 'rooms') || (key === 'billing' && (activeMenu === 'invoices' || (activeMenu === 'roomDetail' && roomDetailFrom === 'invoices'))) || (key === 'utilities' && ['meter', 'contract', 'declaration', 'config', 'createNotification', 'laundry', 'accountManagement', 'paymentPortal', 'exportFile'].includes(activeMenu));
             return <button type="button" key={key} aria-current={isActive ? 'page' : undefined} onClick={() => { playSound('click'); setActiveMenu(key as any); }} className={cn('kit-nav-item kit-admin-dock-item', isActive && 'kit-nav-active')}>
               <Icon size={21} /><span>{label}</span>
             </button>;
