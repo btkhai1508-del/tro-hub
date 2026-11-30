@@ -2238,7 +2238,7 @@ export function AdminPortal() {
                   <button
                     type="button"
                     onClick={toggleTheme}
-                    className="soft-surface h-10 px-2 rounded-2xl relative overflow-hidden flex items-center justify-center gap-1.5 text-xs font-bold text-neutral-700 dark:text-neutral-200 hover:text-neutral-900 dark:hover:text-white transition-all cursor-pointer group"
+                    className="soft-surface h-11 px-2 rounded-2xl relative overflow-hidden flex items-center justify-center gap-2 text-sm font-bold text-neutral-700 dark:text-neutral-200 hover:text-neutral-900 dark:hover:text-white transition-all cursor-pointer group"
                     title={`Chế độ màn hình: ${mode === 'light' ? 'Chế độ Sáng' : mode === 'dark' ? 'Chế độ Tối' : 'Tự động'}`}
                   >
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/80 dark:via-white/10 to-transparent" />
@@ -2249,7 +2249,7 @@ export function AdminPortal() {
                     ) : (
                       <IconClock3D size={18} className="shrink-0" />
                     )}
-                    <span className="truncate text-[11px] font-bold">
+                    <span className="truncate text-[13px] font-bold">
                       {mode === 'light' ? 'Chế độ sáng' : mode === 'dark' ? 'Chế độ tối' : 'Tự động'}
                     </span>
                   </button>
