@@ -75,6 +75,8 @@ import { useSidebarLabels } from '../lib/useSidebarLabels';
 import { AccountDeleteDialog, AccountDeleteMode } from './AccountDeleteDialog';
 import { PaymentPortalSettings } from './PaymentPortalSettings';
 import { ExportFilePanel } from './ExportFilePanel';
+import { mergePaidRooms, rowsSignature } from '../lib/declarationRows';
+import { paidDay } from '../lib/utils';
 import { ManagerAccounts } from './ManagerAccounts';
 import { ADMIN_ROOM, createAccountOnWorker, useAccountTargets, useEnabledModules } from '../lib/workerAccounts';
 import { useWorkerViewer } from '../lib/paymentPortal';
@@ -513,6 +515,9 @@ export function AdminPortal() {
   const [saveDeclarationSuccess, setSaveDeclarationSuccess] = useState(false);
   const [saveDeclarationError, setSaveDeclarationError] = useState('');
   const declarationRequest = useRef(0);
+  const declarationSavedSig = useRef('');
+  const declarationSaving = useRef(false);
+  const declarationSavePending = useRef(false);
   const [invoiceRoom, setInvoiceRoom] = useState('');
   const [invoiceHouse, setInvoiceHouse] = useState('');
   const [invoiceFromBilling, setInvoiceFromBilling] = useState(false);
@@ -1261,7 +1266,8 @@ export function AdminPortal() {
       if (request !== declarationRequest.current) return;
       const rows = roomsList
         .filter(r => houseFromRoom(r.room).key === houseKey && r.paymentStatus === 'paid')
-        .map(r => ({ room: r.room, date: '', person: `${r.name || r.nguoi1} (${r.room})`, amount: r.tongTien || 0 }));
+        .map(r => ({ room: r.room, date: paidDay(r.paidAt), person: r.name || r.nguoi1 || '', amount: r.tongTien || 0 }));
+      declarationSavedSig.current = rowsSignature(rows, '');
       setDeclarationRows(rows);
       setDeclarationData({ month, houseKey, rows });
       setDeclarationSigDate('');
@@ -1279,9 +1285,26 @@ export function AdminPortal() {
         if (request !== declarationRequest.current) return;
         setIsLoading(false);
         if (d.success && d.declaration) {
-          setDeclarationData(d.declaration);
-          setDeclarationRows(d.declaration.rows || []);
-          setDeclarationSigDate(d.declaration.sigDate || '');
+          const sig = d.declaration.sigDate || '';
+          const finish = (rows: any[]) => {
+            if (request !== declarationRequest.current) return;
+            declarationSavedSig.current = rowsSignature(rows, sig);
+            setDeclarationData(d.declaration);
+            setDeclarationRows(rows);
+            setDeclarationSigDate(sig);
+            setSaveDeclarationError('');
+          };
+          if (getSource() === 'worker') {
+            // Worker mode: the paid rooms come from the Worker (date and tenant of the payment), saved edits stay.
+            fetchWorkerRooms(month).then(rr => {
+              const paid = (rr?.success ? rr.rooms : roomsList)
+                .filter((r: any) => houseFromRoom(r.room).key === houseKey && r.paymentStatus === 'paid')
+                .map((r: any) => ({ room: r.room, name: r.name || r.nguoi1 || '', paidAt: r.paidAt, amount: r.tongTien || 0 }));
+              finish(mergePaidRooms(d.declaration.rows || [], paid));
+            });
+          } else {
+            finish(d.declaration.rows || []);
+          }
         } else {
           fallbackDeclarationData();
         }
@@ -1291,28 +1314,39 @@ export function AdminPortal() {
       });
   };
 
+  // The book saves itself when a cell is left or Enter is pressed, and only when something changed since the last save.
   const saveDeclaration = async () => {
-    playSound('click');
+    if (declarationSaving.current) { declarationSavePending.current = true; return; }
+    const rows = declarationRows;
+    const sigDate = declarationSigDate;
+    const signature = rowsSignature(rows, sigDate);
+    if (signature === declarationSavedSig.current) return;
+    declarationSaving.current = true;
     setSaveDeclarationError('');
+    setSaveDeclarationSuccess(false);
     try {
       const res = await apiFetch('/api/admin/declaration', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          month: selectedMonth,
-          houseKey: declarationHouse,
-          rows: declarationRows,
-          sigDate: declarationSigDate
-        })
+        body: JSON.stringify({ month: selectedMonth, houseKey: declarationHouse, rows, sigDate })
       });
-      const data = await res.json();
-      if (!data.success) throw new Error(data.error || 'save failed');
-      playSound('success');
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) throw new Error(data?.error || 'save failed');
+      declarationSavedSig.current = signature;
       setSaveDeclarationSuccess(true);
-      setTimeout(() => setSaveDeclarationSuccess(false), 3000);
+      setTimeout(() => setSaveDeclarationSuccess(false), 2500);
     } catch (e) {
-      setSaveDeclarationError('Chưa lưu được sổ kê khai. Vui lòng kiểm tra mạng và thử lại.');
+      setSaveDeclarationError('Chưa lưu được sổ kê khai. Vui lòng kiểm tra mạng, sổ sẽ tự lưu lại khi anh/chị sửa tiếp.');
+    } finally {
+      declarationSaving.current = false;
+      if (declarationSavePending.current) { declarationSavePending.current = false; setTimeout(() => saveDeclarationRef.current(), 0); }
     }
+  };
+  const saveDeclarationRef = useRef(saveDeclaration);
+  saveDeclarationRef.current = saveDeclaration;
+  const autoSaveProps = {
+    onBlur: () => { void saveDeclaration(); },
+    onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => { if (e.key === 'Enter') { e.currentTarget.blur(); } },
   };
 
   const saveConfig = async () => {
@@ -1853,7 +1887,7 @@ export function AdminPortal() {
     meter: { title: 'Chỉ số điện nước', description: 'Nhập chỉ số từng phòng theo kỳ tháng.' },
     contract: { title: 'Hồ sơ cư trú', description: 'Tờ khai CT01 và hợp đồng thuê phòng.' },
     invoices: { title: 'Hoá đơn phòng', description: 'Xem, in hoặc lưu PDF hoá đơn của từng phòng theo kỳ tháng.' },
-    declaration: { title: 'Kê khai doanh thu', description: 'Sổ doanh thu theo hộ kinh doanh và kỳ tháng.' },
+    declaration: { title: 'Lịch sử thanh toán / Kỳ kê khai', description: 'Phòng đã thanh toán trong tháng và sổ doanh thu theo hộ kinh doanh.' },
     config: { title: 'Đơn giá dịch vụ', description: 'Điều chỉnh đơn giá đang áp dụng trong tháng.' },
     createNotification: { title: 'Thông báo cư dân', description: 'Soạn nội dung và chọn người nhận.' },
     laundry: { title: 'Quản lý giặt sấy', description: 'Kiểm tra máy, giá dịch vụ và lịch đặt chỗ.' },
@@ -2487,7 +2521,7 @@ export function AdminPortal() {
               { key: 'createNotification', label: 'Tạo thông báo', icon: IconNotification3D },
               { key: 'meter', label: 'Điện nước', icon: IconMeter3D },
               { key: 'contract', label: 'Hợp đồng & CT01', icon: IconContract3D },
-              { key: 'declaration', label: 'Kỳ kê khai', icon: IconCalendar3D },
+              { key: 'declaration', label: 'Lịch sử thanh toán / Kỳ kê khai', icon: IconCalendar3D },
               { key: 'config', label: 'Đơn giá dịch vụ', icon: IconSettings3D },
               { key: 'laundry', label: 'Giặt Sấy 24/7', icon: IconLaundry3D },
               ...(workerMode ? [{ key: 'exportFile', label: 'Xuất file', icon: IconContract3D }] : [])
@@ -3649,7 +3683,7 @@ export function AdminPortal() {
 
               <div className="flex items-center gap-2 text-xs font-semibold text-neutral-600 dark:text-neutral-300">
                 <BookOpen size={15} className="text-neutral-600 dark:text-neutral-300" />
-                <span>Kỳ kê khai doanh thu (S1a-HKD)</span>
+                <span>Lịch sử thanh toán / Kỳ kê khai (S1a-HKD)</span>
               </div>
             </div>
 
@@ -3672,13 +3706,7 @@ export function AdminPortal() {
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <button
-                  onClick={saveDeclaration}
-                  className="py-2.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 cursor-pointer shadow-xs"
-                >
-                  <Save size={15} />
-                  <span>Lưu sổ kê khai</span>
-                </button>
+                {saveDeclarationSuccess && <span role="status" className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Đã lưu</span>}
                 <DocumentActions doc={declarationDoc} downloadLabel="Lưu PDF" />
               </div>
             </div>
@@ -3689,11 +3717,6 @@ export function AdminPortal() {
               </div>
             )}
 
-            {saveDeclarationSuccess && (
-              <div className="p-3 bg-emerald-100 border border-emerald-300 text-emerald-800 rounded-2xl text-xs font-bold text-center">
-                ✅ Đã lưu sổ doanh thu kỳ kê khai thành công!
-              </div>
-            )}
 
             {/* Mẫu S1a-HKD Container */}
             <div
@@ -3743,7 +3766,7 @@ export function AdminPortal() {
                             updated[idx].date = e.target.value;
                             setDeclarationRows(updated);
                           }}
-                          placeholder="DD/MM/YYYY"
+                          placeholder="DD/MM/YYYY" {...autoSaveProps}
                           className="w-full text-center bg-transparent border-none outline-none text-xs sm:text-sm"
                         />
                       </td>
@@ -3756,7 +3779,7 @@ export function AdminPortal() {
                             updated[idx].person = e.target.value;
                             setDeclarationRows(updated);
                           }}
-                          placeholder="Nhập tên người thuê hoặc số phòng..."
+                          placeholder="Nhập tên người thuê..." {...autoSaveProps}
                           className="w-full bg-transparent border-none outline-none text-xs sm:text-sm"
                         />
                       </td>
@@ -3769,7 +3792,7 @@ export function AdminPortal() {
                             updated[idx].amount = Number(e.target.value) || 0;
                             setDeclarationRows(updated);
                           }}
-                          placeholder="0"
+                          placeholder="0" {...autoSaveProps}
                           className="w-full text-right bg-transparent border-none outline-none text-xs sm:text-sm font-bold"
                         />
                       </td>
@@ -3795,7 +3818,7 @@ export function AdminPortal() {
                     type="text"
                     value={declarationSigDate}
                     onChange={e => setDeclarationSigDate(e.target.value)}
-                    placeholder="Ngày ... tháng ... năm ..."
+                    placeholder="Ngày ... tháng ... năm ..." {...autoSaveProps}
                     className="w-full text-center italic bg-transparent border-none outline-none"
                   />
                   <p className="font-bold uppercase text-[11px] sm:text-xs">

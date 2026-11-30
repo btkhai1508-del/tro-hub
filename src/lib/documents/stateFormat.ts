@@ -7,6 +7,7 @@ import type { Invoice } from '../../context/AppContext';
 import type { HouseInfo } from '../houses';
 import { A4, BuiltDocument, citizenId, Measurer, PageWriter, t, f } from './engine';
 import { paidDay, paidMoment } from '../utils';
+import { stripRoom } from '../declarationRows';
 export { paidDay, paidMoment };
 
 const MM = 72 / 25.4;
@@ -303,7 +304,7 @@ export interface DeclarationDocData {
   sigDate?: string;
 }
 
-/** Sổ doanh thu mẫu S1a-HKD: columns A (ngày tháng), B (diễn giải) and 1 (số tiền). */
+/** Sổ doanh thu mẫu S1a-HKD: ngày tháng, diễn giải (tên người thuê, không số phòng) và số tiền; ô trống để điền tay. */
 export function buildDeclaration(m: Measurer, data: DeclarationDocData): BuiltDocument {
   const w = new PageWriter(m);
   const { house, month } = data;
@@ -342,9 +343,6 @@ export function buildDeclaration(m: Measurer, data: DeclarationDocData): BuiltDo
     ['Ngày tháng', 'Diễn giải', 'Số tiền (VNĐ)'].forEach((label, i) => w.center((cols[i] + cols[i + 1]) / 2, top + 14, label, T, 'bold'));
     top += rowH;
     w.line(LEFT, top, RIGHT, top, 0.5);
-    ['A', 'B', '1'].forEach((label, i) => w.center((cols[i] + cols[i + 1]) / 2, top + 14, label, T));
-    top += rowH;
-    w.line(LEFT, top, RIGHT, top, 0.5);
   };
   const newPage = () => {
     closeTable();
@@ -358,15 +356,15 @@ export function buildDeclaration(m: Measurer, data: DeclarationDocData): BuiltDo
   const blanks = Math.max(0, 8 - rows.length);
   [...rows, ...Array.from({ length: blanks }, () => ({} as DeclarationRow))].forEach(row => {
     if (top + rowH > BOTTOM) newPage();
-    if (row.date) w.center((cols[0] + cols[1]) / 2, top + 14, row.date, T);
-    if (row.person) w.text(cols[1] + 4, top + 14, row.person, T);
-    if (row.amount) w.rightText(cols[3] - 4, top + 14, fmt(Number(row.amount)), T);
+    w.center((cols[0] + cols[1]) / 2, top + 14, row.date || '… / … /', T);
+    if (row.person) w.text(cols[1] + 4, top + 14, stripRoom(row.person), T);
+    w.rightText(cols[3] - 4, top + 14, row.amount ? `${fmt(Number(row.amount))} đ` : '… đ', T);
     top += rowH;
     w.line(LEFT, top, RIGHT, top, 0.5);
   });
   if (top + rowH > lastBottom) newPage();
   w.center((cols[0] + cols[2]) / 2, top + 14, 'Tổng cộng', T, 'bold');
-  w.rightText(cols[3] - 4, top + 14, fmt(total), T, 'bold');
+  w.rightText(cols[3] - 4, top + 14, `${fmt(total)} đ`, T, 'bold');
   top += rowH;
   w.line(LEFT, top, RIGHT, top, 0.5);
   closeTable();
