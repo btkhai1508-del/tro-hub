@@ -72,7 +72,7 @@ export function buildReportDocument(m: Measurer, sections: ReportDocSection[], f
     const totals = reportTotals(rows);
     if (y + ROW_H > bottom + ROW_H) { closeColumns(tableTop, y); w.addPage(); y = MARGIN; tableTop = y; }
     w.fill(MARGIN, y, inner, ROW_H, 242);
-    cell(0, y + 10.5, 'Tổng cộng', true);
+    w.text(xs[0] + 2, y + 10.5, 'Tổng cộng', SIZE, 'bold');
     REPORT_COLUMNS.forEach((c, i) => { const v = totals[c.key]; if (v !== undefined) cell(i, y + 10.5, fmt(v), true); });
     y += ROW_H;
     w.line(MARGIN, y, MARGIN + inner, y, 0.6);
