@@ -1944,10 +1944,23 @@ export function AdminPortal() {
   const visibleBilling = billingList.filter(filterAdminRows);
   const selectionOn = workerMode && isWorkerStaff;
   useEffect(() => { setCollectionFilter('all'); }, [activeMenu]);
-  useEffect(() => { setPickedBilling(new Set()); }, [selectedMonth, houseFilter]);
+  useEffect(() => { setPickedBilling(new Set()); lastPickedKey.current = null; }, [selectedMonth, houseFilter]);
   const pickedRows = visibleBilling.filter(item => pickedBilling.has(billingKey(item)));
   const allPicked = visibleBilling.length > 0 && pickedRows.length === visibleBilling.length;
-  const togglePicked = (item: any) => setPickedBilling(prev => { const next = new Set(prev); const k = billingKey(item); if (next.has(k)) next.delete(k); else next.add(k); return next; });
+  // Like Gmail: Shift+click ticks (or unticks) every row between the last clicked one and this one, in the order shown.
+  const lastPickedKey = useRef<string | null>(null);
+  const togglePicked = (item: any, shift = false) => setPickedBilling(prev => {
+    const next = new Set(prev);
+    const k = billingKey(item);
+    const makeOn = !next.has(k);
+    const keys = visibleBilling.map(billingKey);
+    const from = shift && lastPickedKey.current ? keys.indexOf(lastPickedKey.current) : -1;
+    const to = keys.indexOf(k);
+    const range = from >= 0 && to >= 0 ? keys.slice(Math.min(from, to), Math.max(from, to) + 1) : [k];
+    range.forEach(key => (makeOn ? next.add(key) : next.delete(key)));
+    lastPickedKey.current = k;
+    return next;
+  });
   const toggleAllPicked = () => setPickedBilling(allPicked ? new Set() : new Set(visibleBilling.map(billingKey)));
 
   const contractRooms = roomsList.filter((r: any) => houseFromRoom(r.room).key === contractHouse);
@@ -3153,7 +3166,7 @@ export function AdminPortal() {
                     {/* Header: tick box, room and QR on the left, payment state on the right. The whole card opens the room invoice. */}
                     <div className="flex items-center justify-between gap-2 border-b border-neutral-100 dark:border-neutral-800 pb-2.5 font-apple">
                       <div className="flex items-center gap-3 min-w-0">
-                      {selectionOn && <input type="checkbox" checked={pickedBilling.has(billingKey(item))} onChange={() => togglePicked(item)} onClick={(e) => e.stopPropagation()} aria-label={`Chọn phòng ${item.room}`} className="h-5 w-5 shrink-0 cursor-pointer" />}
+                      {selectionOn && <input type="checkbox" checked={pickedBilling.has(billingKey(item))} onChange={(e) => togglePicked(item, (e.nativeEvent as MouseEvent).shiftKey === true)} onClick={(e) => e.stopPropagation()} aria-label={`Chọn phòng ${item.room}`} className="h-5 w-5 shrink-0 cursor-pointer" />}
                       <button type="button" onClick={(e) => { e.stopPropagation(); openBillingInvoice(item); }} aria-label={`Xem hoá đơn phòng ${item.roomName || item.room}`} className="min-h-11 shrink-0 cursor-pointer font-apple">
                         <span className="px-3.5 py-1.5 rounded-xl bg-neutral-900 dark:bg-neutral-600 text-white font-bold text-base font-apple">
                           {item.room}
@@ -3241,8 +3254,8 @@ export function AdminPortal() {
                     {visibleBilling.map(item => {
                       const isPaid = item.paymentStatus === 'paid';
                       return (
-                        <tr key={`${item.houseId || ''}|${item.room}`} onClick={() => (selectionOn ? togglePicked(item) : openBillingInvoice(item))} className="hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40 transition-colors font-apple cursor-pointer">
-                          <td className="p-4 font-semibold text-neutral-900 dark:text-white font-apple whitespace-nowrap">{selectionOn && <input type="checkbox" checked={pickedBilling.has(billingKey(item))} onChange={() => togglePicked(item)} onClick={(e) => e.stopPropagation()} aria-label={`Chọn phòng ${item.room}`} className="mr-3 h-4 w-4 cursor-pointer align-middle" />}<span className="inline-block w-14 text-center"><button type="button" onClick={(e) => { e.stopPropagation(); openBillingInvoice(item); }} aria-label={`Xem hoá đơn phòng ${item.roomName || item.room}`} className="underline underline-offset-2 hover:text-neutral-600 dark:hover:text-neutral-300 cursor-pointer">{item.room}</button></span></td>
+                        <tr key={`${item.houseId || ''}|${item.room}`} onMouseDown={(e) => { if (e.shiftKey) e.preventDefault(); }} onClick={(e) => (selectionOn ? togglePicked(item, e.shiftKey) : openBillingInvoice(item))} className="hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40 transition-colors font-apple cursor-pointer">
+                          <td className="p-4 font-semibold text-neutral-900 dark:text-white font-apple whitespace-nowrap">{selectionOn && <input type="checkbox" checked={pickedBilling.has(billingKey(item))} onChange={(e) => togglePicked(item, (e.nativeEvent as MouseEvent).shiftKey === true)} onClick={(e) => e.stopPropagation()} aria-label={`Chọn phòng ${item.room}`} className="mr-3 h-4 w-4 cursor-pointer align-middle" />}<span className="inline-block w-14 text-center"><button type="button" onClick={(e) => { e.stopPropagation(); openBillingInvoice(item); }} aria-label={`Xem hoá đơn phòng ${item.roomName || item.room}`} className="underline underline-offset-2 hover:text-neutral-600 dark:hover:text-neutral-300 cursor-pointer">{item.room}</button></span></td>
                           {workerMode && <td className="p-2 align-middle font-apple" onClick={(e) => e.stopPropagation()}><div className="flex items-center justify-center"><InvoiceQrThumb url={linkOf(item)} room={item.room} onCopied={copiedLinkToast} /></div></td>}
                           <td className="whitespace-nowrap tabular-nums p-4 font-apple font-semibold">{fmt(item.tienPhong)} đ</td>
                           <td className="whitespace-nowrap tabular-nums p-4 font-apple font-semibold text-neutral-800 dark:text-neutral-200">{fmt(item.tienDien)} đ</td>
