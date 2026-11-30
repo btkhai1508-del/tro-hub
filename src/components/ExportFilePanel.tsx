@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft } from './LineIcons';
-import { IconContract3D } from './Icons3D';
+import { IconExport3D } from './Icons3D';
 import { useAdminHouses, workerCall } from './admin/workerAdmin';
 import { buildReportRows, monthsBetween, reportFileName, sheetName, type ReportRow } from '../lib/exportReport';
 import { getVnMonthStr } from '../lib/utils';
@@ -9,8 +9,28 @@ const fieldClass =
   'w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-neutral-500';
 const labelClass = 'text-[11px] font-bold text-neutral-600 uppercase block mb-1.5 dark:text-neutral-300';
 
-const toInput = (m: string) => `${m.slice(3, 7)}-${m.slice(0, 2)}`;
-const fromInput = (v: string) => (/^\d{4}-\d{2}$/.test(v) ? `${v.slice(5, 7)}/${v.slice(0, 4)}` : '');
+/** Month picker as two lists (Tháng / Năm), value 'MM/YYYY'; later than the current month cannot be picked. */
+function MonthPick({ label, value, max, onChange }: { label: string; value: string; max: string; onChange: (v: string) => void }) {
+  const [mm, yyyy] = value.split('/');
+  const maxM = Number(max.slice(0, 2));
+  const maxY = Number(max.slice(3, 7));
+  const years = Array.from({ length: 5 }, (_, i) => maxY - 4 + i);
+  const months = Array.from({ length: Number(yyyy) === maxY ? maxM : 12 }, (_, i) => String(i + 1).padStart(2, '0'));
+  const set = (m: string, y: string) => onChange(`${Number(y) === maxY && Number(m) > maxM ? String(maxM).padStart(2, '0') : m}/${y}`);
+  return (
+    <div>
+      <span className={labelClass}>{label}</span>
+      <div className="grid grid-cols-2 gap-2">
+        <select aria-label={`${label}: tháng`} className={fieldClass} value={mm} onChange={(e) => set(e.target.value, yyyy)}>
+          {months.map((m) => <option key={m} value={m}>Tháng {m}</option>)}
+        </select>
+        <select aria-label={`${label}: năm`} className={fieldClass} value={yyyy} onChange={(e) => set(mm, e.target.value)}>
+          {years.map((y) => <option key={y} value={y}>{y}</option>)}
+        </select>
+      </div>
+    </div>
+  );
+}
 
 function save(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -78,7 +98,7 @@ export function ExportFilePanel({ onBack }: { onBack: () => void }) {
           <span>Quay lại</span>
         </button>
         <div className="flex items-center gap-2 text-xs font-semibold text-neutral-700 dark:text-neutral-200">
-          <IconContract3D size={22} />
+          <IconExport3D size={22} />
           <span>Xuất file</span>
         </div>
       </div>
@@ -86,7 +106,7 @@ export function ExportFilePanel({ onBack }: { onBack: () => void }) {
       <div className="soft-surface p-5 sm:p-8 space-y-6">
         <div className="border-b border-neutral-200 dark:border-neutral-800 pb-4">
           <h2 className="type-h2 font-bold text-neutral-900 dark:text-white flex items-center gap-3">
-            <IconContract3D size={44} />
+            <IconExport3D size={44} />
             <span>Xuất file</span>
           </h2>
           <p className="text-xs sm:text-sm text-neutral-700 dark:text-neutral-200 mt-1">
@@ -106,14 +126,8 @@ export function ExportFilePanel({ onBack }: { onBack: () => void }) {
               </select>
             </label>
           )}
-          <label>
-            <span className={labelClass}>Từ tháng</span>
-            <input type="month" className={fieldClass} value={toInput(from)} max={toInput(current)} onChange={(e) => fromInput(e.target.value) && setFrom(fromInput(e.target.value))} />
-          </label>
-          <label>
-            <span className={labelClass}>Đến tháng</span>
-            <input type="month" className={fieldClass} value={toInput(to)} max={toInput(current)} onChange={(e) => fromInput(e.target.value) && setTo(fromInput(e.target.value))} />
-          </label>
+          <MonthPick label="Từ tháng" value={from} max={current} onChange={setFrom} />
+          <MonthPick label="Đến tháng" value={to} max={current} onChange={setTo} />
         </div>
 
         <fieldset>

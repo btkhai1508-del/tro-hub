@@ -101,7 +101,8 @@ import {
   IconAlert3D,
   IconClock3D,
   IconLaundry3D,
-  IconDryer3D
+  IconDryer3D,
+  IconExport3D,
 } from './Icons3D';
 import { AppleSwitch, AppleCheckbox } from './AppleControls';
 import { createWriteGuard } from '../lib/writeGuard';
@@ -2537,7 +2538,7 @@ export function AdminPortal() {
               { key: 'declaration', label: 'Lịch sử thanh toán / Kỳ kê khai', icon: IconCalendar3D },
               { key: 'config', label: 'Đơn giá dịch vụ', icon: IconSettings3D },
               { key: 'laundry', label: 'Giặt Sấy 24/7', icon: IconLaundry3D },
-              ...(workerMode ? [{ key: 'exportFile', label: 'Xuất file', icon: IconContract3D }] : [])
+              ...(workerMode ? [{ key: 'exportFile', label: 'Xuất file', icon: IconExport3D }] : [])
             ].filter(item => item.key === 'exportFile' || !enabledModules || enabledModules.has(item.key)).map(item => {
               const Icon = item.icon;
               return (
