@@ -3780,46 +3780,24 @@ export function AdminPortal() {
             )}
 
 
-            {/* Mẫu S1a-HKD Container */}
-            <div
-              style={{ fontFamily: '"Times New Roman", Times, Georgia, serif' }}
-              className="administrative-document bg-white rounded-3xl p-8 sm:p-14 border border-neutral-200 shadow-sm max-w-4xl mx-auto text-neutral-900 leading-relaxed print:p-0 print:border-none print:shadow-none print:m-0"
-            >
-              <div className="flex justify-between items-start text-xs sm:text-sm mb-6 border-b border-neutral-200 pb-4">
-                <div>
-                  <p className="font-bold underline">{declarationData?.headerLeft3 || `HỘ, CÁ NHÂN KINH DOANH: ${HOUSES[declarationHouse].name}`}</p>
-                  <p>{declarationData?.headerLeft4 || `Địa chỉ: ${HOUSES[declarationHouse].address}`}</p>
-                  <p>{declarationData?.headerLeft5 || `Mã số thuế: ${HOUSES[declarationHouse].landlordCccd}`}</p>
-                </div>
-                <div className="text-right">
-                  <p className="font-bold">{declarationData?.headerRight3 || 'Mẫu số S1a-HKD'}</p>
-                  <p className="italic text-[11px] text-neutral-700">
-                    (Kèm theo Thông tư số 152/2025/TT-BTC ngày 31 tháng 12 năm 2025 của Bộ trưởng Bộ Tài chính)
-                  </p>
-                </div>
+            <div className="soft-card space-y-4 p-4 sm:p-6">
+              <div>
+                <h3 className="text-sm font-bold text-neutral-900 dark:text-white">Số liệu kê khai tháng {selectedMonth}</h3>
+                <p className="text-xs text-neutral-600 dark:text-neutral-300">Sửa ở đây, bản bên dưới giống hệt file PDF khi tải về. Sổ tự lưu khi rời ô hoặc nhấn Enter.</p>
               </div>
-
-              <div className="text-center my-6">
-                <h3 className="text-lg sm:text-xl font-bold uppercase">
-                  SỔ DOANH THU BÁN HÀNG HÓA, DỊCH VỤ
-                </h3>
-                <p className="text-xs sm:text-sm mt-1">{declarationData?.location}</p>
-                <p className="text-xs sm:text-sm font-bold mt-1">Kỳ kê khai: {selectedMonth}</p>
-              </div>
-
-              {/* Table */}
-              <table className="admin-declaration-table w-full border-collapse border border-neutral-800 text-xs sm:text-sm mb-6">
+              {/* Entry table: edits here, the sheet below is the PDF itself */}
+              <table className="admin-declaration-table w-full border-collapse border border-neutral-300 dark:border-neutral-700 text-xs sm:text-sm">
                 <thead>
-                  <tr className="bg-neutral-100 border-b border-neutral-800">
-                    <th className="border border-neutral-800 p-2 text-center w-28">Ngày tháng</th>
-                    <th className="border border-neutral-800 p-2 text-center">Diễn giải</th>
-                    <th className="border border-neutral-800 p-2 text-center w-36">Số tiền (VNĐ)</th>
+                  <tr className="bg-neutral-100 border-b border-neutral-300 dark:border-neutral-700">
+                    <th className="border border-neutral-300 dark:border-neutral-700 p-2 text-center w-28">Ngày tháng</th>
+                    <th className="border border-neutral-300 dark:border-neutral-700 p-2 text-center">Diễn giải</th>
+                    <th className="border border-neutral-300 dark:border-neutral-700 p-2 text-center w-36">Số tiền (VNĐ)</th>
                   </tr>
                 </thead>
                 <tbody>
                   {declarationRows.map((row, idx) => (
-                    <tr key={idx} className="border-b border-neutral-800">
-                      <td data-label="Ngày tháng" className="border border-neutral-800 p-2 text-center">
+                    <tr key={idx} className="border-b border-neutral-300 dark:border-neutral-700">
+                      <td data-label="Ngày tháng" className="border border-neutral-300 dark:border-neutral-700 p-2 text-center">
                         <input
                           type="text"
                           aria-label={'Ngày đóng dòng ' + (idx + 1)} inputMode="numeric" value={row.date || ''}
@@ -3832,7 +3810,7 @@ export function AdminPortal() {
                           className="w-full text-center bg-transparent border-none outline-none text-xs sm:text-sm"
                         />
                       </td>
-                      <td data-label="Người đóng / Phòng" className="border border-neutral-800 p-2">
+                      <td data-label="Người đóng / Phòng" className="border border-neutral-300 dark:border-neutral-700 p-2">
                         <input
                           type="text"
                           aria-label={'Người đóng hoặc phòng dòng ' + (idx + 1)} value={row.person || ''}
@@ -3845,7 +3823,7 @@ export function AdminPortal() {
                           className="w-full bg-transparent border-none outline-none text-xs sm:text-sm"
                         />
                       </td>
-                      <td data-label="Số tiền (VNĐ)" className="border border-neutral-800 p-2 text-right">
+                      <td data-label="Số tiền (VNĐ)" className="border border-neutral-300 dark:border-neutral-700 p-2 text-right">
                         <input
                           type="number"
                           aria-label={'Số tiền dòng ' + (idx + 1)} inputMode="numeric" value={row.amount || ''}
@@ -3862,35 +3840,30 @@ export function AdminPortal() {
                   ))}
                 </tbody>
                 <tfoot>
-                  <tr className="bg-neutral-50 font-bold border-t-2 border-neutral-800">
-                    <td colSpan={2} className="border border-neutral-800 p-2.5 text-right uppercase">
+                  <tr className="bg-neutral-50 font-bold border-t-2 border-neutral-300 dark:border-neutral-700">
+                    <td colSpan={2} className="border border-neutral-300 dark:border-neutral-700 p-2.5 text-right uppercase">
                       Tổng cộng doanh thu:
                     </td>
-                    <td className="whitespace-nowrap tabular-nums border border-neutral-800 p-2.5 text-right font-bold text-sm font-num">
+                    <td className="whitespace-nowrap tabular-nums border border-neutral-300 dark:border-neutral-700 p-2.5 text-right font-bold text-sm font-num">
                       {fmt(declarationRows.reduce((a, b) => a + (Number(b.amount) || 0), 0))} đ
                     </td>
                   </tr>
                 </tfoot>
               </table>
+              <label className="block">
+                <span className="mb-1.5 block text-[11px] font-bold uppercase text-neutral-600 dark:text-neutral-300">Ngày ký</span>
+                <input
+                  type="text"
+                  value={declarationSigDate}
+                  onChange={e => setDeclarationSigDate(e.target.value)}
+                  placeholder="Ngày ... tháng ... năm ..." {...autoSaveProps}
+                  className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-sm font-semibold text-neutral-900 outline-none focus:ring-2 focus:ring-neutral-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white sm:max-w-sm"
+                />
+              </label>
+            </div>
 
-              {/* Signatures */}
-              <div className="flex justify-end pt-6 text-xs sm:text-sm">
-                <div className="text-center space-y-1 w-72">
-                  <input
-                    type="text"
-                    value={declarationSigDate}
-                    onChange={e => setDeclarationSigDate(e.target.value)}
-                    placeholder="Ngày ... tháng ... năm ..." {...autoSaveProps}
-                    className="w-full text-center italic bg-transparent border-none outline-none"
-                  />
-                  <p className="font-bold uppercase text-[11px] sm:text-xs">
-                    NGƯỜI ĐẠI DIỆN HỘ KINH DOANH
-                  </p>
-                  <p className="text-[10px] italic text-neutral-700">(Ký ghi rõ họ tên)</p>
-                  <div className="h-16" />
-                  <p className="font-bold text-sm">{declarationData?.ownerName || HOUSES[declarationHouse].landlord}</p>
-                </div>
-              </div>
+            <div className="mx-auto w-full max-w-4xl">
+              <DocumentSheet doc={declarationDoc} />
             </div>
           </div>
         )}

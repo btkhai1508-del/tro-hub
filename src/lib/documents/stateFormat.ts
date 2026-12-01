@@ -326,7 +326,6 @@ export function buildDeclaration(m: Measurer, data: DeclarationDocData): BuiltDo
   y = Math.max(y, ry) + 16;
   w.center(cx, y, 'SỔ DOANH THU BÁN HÀNG HÓA, DỊCH VỤ', BODY, 'bold');
   y += LH;
-  y = w.flow([t(`Địa điểm kinh doanh: ${house.address}`)], { x: LEFT, right: RIGHT, y, lineHeight: LH, size: T, align: 'center' });
   w.center(cx, y, `Kỳ kê khai: Tháng ${mm} năm ${yyyy}`, T, 'bold');
   y += 12;
 
