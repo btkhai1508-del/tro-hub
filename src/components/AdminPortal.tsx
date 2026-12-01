@@ -1977,7 +1977,7 @@ export function AdminPortal() {
       if (rowPop?.kind === 'menu') return;
       window.clearTimeout(hoverTimer.current);
       setRowPop(p => (p?.kind === 'hover' ? null : p));
-      hoverTimer.current = window.setTimeout(() => setRowPop({ ...cursorAt.current, item, kind: 'hover' }), 800);
+      hoverTimer.current = window.setTimeout(() => setRowPop({ ...cursorAt.current, item, kind: 'hover' }), 8000);
     },
     onMouseLeave: clearHover,
   });
