@@ -221,7 +221,6 @@ export function DeveloperPortal() {
           <BillingCard />
         ) : tab === 'storage' ? (
           <>
-            <SourceCard />
             <DeveloperMfaCard />
             <HouseDeleteModeCard />
             <StorageCard />
@@ -500,87 +499,6 @@ function UsageBar({ label, value, text, limit }: { label: string; value: number;
         <div className={cn('h-full rounded-full', ratio >= 0.7 ? 'bg-amber-500' : 'bg-emerald-500')} style={{ width: `${Math.max(ratio * 100, value > 0 ? 1.5 : 0)}%` }} />
       </div>
     </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Nguồn dữ liệu: which side owns invoices (Google Sheet or Worker), the export queue, and the switch
-
-interface SourceOverview { source?: 'sheet' | 'worker'; exportQueue?: { pending: number; failed: { id: number; kind: string; lastError: string }[] } }
-
-function SourceCard() {
-  const [data, setData] = useState<SourceOverview | null>(null);
-  const [notice, setNotice] = useState<Notice>(null);
-  const [busy, setBusy] = useState(false);
-
-  const load = useCallback(async () => {
-    const d = await send<SourceOverview>('/api/dev/storage', 'GET');
-    if (!d.success) return setNotice({ ok: false, text: d.error || 'Chưa tải được nguồn dữ liệu.' });
-    setData(d);
-  }, []);
-  useEffect(() => { load(); }, [load]);
-
-  const toWorker = data?.source !== 'worker';
-  const failed = data?.exportQueue?.failed ?? [];
-
-  const requeue = async () => {
-    setBusy(true);
-    const d = await send<{ requeued: number }>('/api/dev/export-queue/requeue', 'POST');
-    setBusy(false);
-    setNotice(d.success ? { ok: true, text: `Đã đưa ${d.requeued} dòng lỗi vào hàng đợi để thử lại.` } : { ok: false, text: d.error || 'Chưa thử lại được.' });
-    load();
-  };
-
-  const flip = async (acknowledgeFailed = false) => {
-    if (!acknowledgeFailed) {
-      const ok = window.confirm(toWorker
-        ? 'Chuyển sang Worker làm nguồn chính? Google Sheet sẽ chỉ còn nhận dữ liệu một chiều, và hệ thống sẽ đọc Sheet lần cuối ngay bây giờ.'
-        : 'Quay lại dùng Google Sheet làm nguồn chính? Dữ liệu trên Sheet sẽ được đọc lại và có thể ghi đè số liệu nhập ở Worker.');
-      if (!ok) return;
-    }
-    setBusy(true);
-    const d = await send<{ source: string; workerOnlyResidents?: number; draftsCreated?: number; errorCode?: string }>('/api/dev/source', 'PUT', { source: toWorker ? 'worker' : 'sheet', ...(acknowledgeFailed && { acknowledgeFailed: true }) });
-    setBusy(false);
-    if (d.success) {
-      const n = d.workerOnlyResidents ?? 0;
-      const drafts = d.draftsCreated ?? 0;
-      setNotice({ ok: true, text: `Đã chuyển nguồn dữ liệu sang ${d.source === 'worker' ? 'Worker' : 'Google Sheet'}.${n > 0 ? ` Cảnh báo: ${n} cư dân chỉ có ở Worker, chưa có trên Sheet.` : ''}${drafts > 0 ? ` Đã tạo ${drafts} hoá đơn nháp cho tháng hiện tại.` : ''}` });
-    } else if (d.errorCode === 'EXPORT_FAILED') {
-      setNotice({ ok: false, text: d.error || 'Có dòng không chép được sang Google Sheet.' });
-      if (window.confirm(`${d.error ?? ''}\n\nBỏ qua các dòng lỗi và vẫn quay về Sheet? Số liệu các dòng đó sẽ không có trên Sheet.`)) return flip(true);
-    } else {
-      // EXPORT_PENDING, ZALO_NOT_CONFIGURED, SYNC_FAILED and the rest: the server's Vietnamese message says what to do.
-      setNotice({ ok: false, text: d.error || 'Chưa chuyển được nguồn dữ liệu.' });
-    }
-    load();
-  };
-
-  return (
-    <section className="liquid-panel mb-4 rounded-[28px] p-3 sm:p-4" aria-label="Nguồn dữ liệu">
-      <h2 className="apple-headline kit-text-primary px-1">Nguồn dữ liệu</h2>
-      {notice && <p role="status" className={cn('mt-2 rounded-2xl px-3 py-2 text-[13px] font-semibold', notice.ok ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/10 text-rose-700 dark:text-rose-300')}>{notice.text}</p>}
-      {data ? (
-        <div className="mt-3 space-y-3 px-1">
-          <p className="flex flex-wrap items-center gap-2 text-[13.5px] kit-text-primary">
-            Đang dùng: <Pill tone={toWorker ? 'gray' : 'green'}>{toWorker ? 'Google Sheet' : 'Worker'}</Pill>
-            <span className="kit-text-secondary">Hàng đợi chép sang Sheet: {data.exportQueue?.pending ?? 0} dòng chờ, {failed.length} dòng lỗi</span>
-          </p>
-          {failed.length > 0 && (
-            <ul className="space-y-1 rounded-2xl bg-black/[0.03] p-3 text-[12.5px] dark:bg-white/[0.05]">
-              {failed.map((f) => <li key={f.id} className="font-num kit-text-primary">#{f.id} {f.kind}: <span className="text-rose-600">{f.lastError || 'lỗi'}</span></li>)}
-            </ul>
-          )}
-          <div className="flex flex-wrap gap-2">
-            {failed.length > 0 && <button type="button" disabled={busy} onClick={requeue} className="soft-button min-h-11 px-3 text-sm font-semibold disabled:opacity-50">Thử lại</button>}
-            <button type="button" disabled={busy} onClick={() => flip()} className="soft-button min-h-11 px-3 text-sm font-semibold disabled:opacity-50">
-              {toWorker ? 'Chuyển sang Worker' : 'Quay lại Sheet'}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <p className="mt-2 px-1 text-[13px] kit-text-secondary">Đang tải…</p>
-      )}
-    </section>
   );
 }
 
@@ -1338,6 +1256,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
   const [province, setProvince] = useState('');
   const [ward, setWard] = useState('');
   const [detail, setDetail] = useState('');
+  const [legal, setLegal] = useState<LegalForm>({ business_line: DEFAULT_BUSINESS_LINE });
 
   // 2. Cấu trúc
   const [floors, setFloors] = useState(3);
@@ -1388,6 +1307,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
 
   const stepError = (): string => {
     if (step === 0 && (!name.trim() || !abbr.trim())) return 'Vui lòng nhập tên căn trọ và tên viết tắt.';
+    if (step === 0 && legal.tax_code?.trim() && !TAX_CODE_RE.test(legal.tax_code.trim())) return 'Mã số thuế gồm 10 số, 10 số kèm -XXX, hoặc 12 số.';
     if (step === 1 && (rooms.length === 0 || perFloor.some((n) => n < 1))) return 'Mỗi tầng cần ít nhất 1 phòng.';
     if (step === 1 && rooms.length > 500) return 'Một căn tối đa 500 phòng.';
     if (step === 2 && rooms.some((r) => !r.name.trim())) return 'Có phòng chưa có tên.';
@@ -1413,6 +1333,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
       floors,
       price: Number(String(price).replace(/\D/g, '')) || 0,
       modules: picked,
+      ...Object.fromEntries(LEGAL_KEYS.map((k) => [k, legal[k] ?? ''])),
       rooms: rooms.map(({ name, floor, capacity }) => ({ name, floor, capacity })),
     });
     setBusy(false);
@@ -1472,6 +1393,9 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
           <Field label="Số nhà, tên đường" className="sm:col-span-2">
             <input className={inputClass} value={detail} onChange={(e) => setDetail(e.target.value)} placeholder="116/32 Đường 17" autoComplete="off" />
           </Field>
+          <div className="sm:col-span-2 border-t border-black/10 pt-4 dark:border-white/10">
+            <LegalFields form={legal} onChange={setLegal} />
+          </div>
         </div>
       )}
 
@@ -1747,13 +1671,17 @@ function PriceDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
 // ---------------------------------------------------------------------------
 
 interface EditRoom { id: number; name: string; floor: number | null; capacity: number; occupants: number; pay_no: number | null }
-type EditHouse = { id: string; name: string; abbreviation: string; address_detail: string; ward: string; province: string; floors: number | null; modules: string[]; pay_no?: number | null } & Partial<Record<LegalKey, string | null>>
+type EditHouse = { id: string; name: string; abbreviation: string; address_detail: string; ward: string; province: string; floors: number | null; modules: string[]; pay_no?: number | null } & LegalForm
 
-const LEGAL_KEYS = ['business_name', 'tax_code', 'reg_cert_no', 'reg_cert_date', 'reg_cert_place', 'business_line', 'security_cert_no', 'security_cert_date', 'fire_doc_no', 'fire_doc_date', 'legal_note'] as const;
+const LEGAL_KEYS = ['business_name', 'tax_code', 'reg_cert_no', 'reg_cert_date', 'reg_cert_place', 'business_line', 'security_cert_no', 'security_cert_date', 'fire_doc_no', 'fire_doc_date'] as const;
 type LegalKey = (typeof LEGAL_KEYS)[number];
+type LegalForm = Partial<Record<LegalKey, string | null>>;
+/** Mã ngành VSIC 55203 (Quyết định 36/2025/QĐ-TTg): nhà trọ, phòng trọ. Điền sẵn khi chưa nhập. */
+const DEFAULT_BUSINESS_LINE = '55203 - Nhà trọ, phòng trọ và các cơ sở lưu trú ngắn ngày tương tự';
+const TAX_CODE_RE = /^(\d{10}(-\d{3})?|\d{12})$/;
 
 /** Hộ kinh doanh nhà trọ: giấy tờ pháp lý của căn. Chỉ Developer nhập; mã số thuế in lên sổ doanh thu (S1a-HKD). Không có CCCD. */
-function LegalFields({ form, onChange }: { form: EditHouse; onChange: (next: EditHouse) => void }) {
+function LegalFields<T extends LegalForm>({ form, onChange }: { form: T; onChange: (next: T) => void }) {
   const v = (k: LegalKey) => form[k] ?? '';
   const set = (k: LegalKey, value: string) => onChange({ ...form, [k]: value });
   return (
@@ -1765,7 +1693,7 @@ function LegalFields({ form, onChange }: { form: EditHouse; onChange: (next: Edi
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Tên hộ kinh doanh" className="sm:col-span-2"><input className={inputClass} value={v('business_name')} maxLength={120} onChange={(e) => set('business_name', e.target.value)} /></Field>
         <Field label="Mã số thuế / mã số hộ kinh doanh" hint="10 số, 10 số kèm -XXX, hoặc 12 số."><input className={cn(inputClass, 'font-num')} inputMode="numeric" value={v('tax_code')} maxLength={14} onChange={(e) => set('tax_code', e.target.value.replace(/[^\d-]/g, ''))} /></Field>
-        <Field label="Ngành nghề"><input className={inputClass} value={v('business_line')} maxLength={120} placeholder="Cho thuê nhà trọ" onChange={(e) => set('business_line', e.target.value)} /></Field>
+        <Field label="Ngành nghề" className="sm:col-span-2"><input className={inputClass} value={v('business_line')} maxLength={120} placeholder={DEFAULT_BUSINESS_LINE} onChange={(e) => set('business_line', e.target.value)} /></Field>
         <Field label="Số Giấy chứng nhận đăng ký hộ kinh doanh"><input className={inputClass} value={v('reg_cert_no')} maxLength={40} onChange={(e) => set('reg_cert_no', e.target.value)} /></Field>
         <Field label="Ngày cấp"><input className={inputClass} type="date" value={v('reg_cert_date')} onChange={(e) => set('reg_cert_date', e.target.value)} /></Field>
         <Field label="Nơi cấp" className="sm:col-span-2"><input className={inputClass} value={v('reg_cert_place')} maxLength={120} placeholder="UBND phường/xã…" onChange={(e) => set('reg_cert_place', e.target.value)} /></Field>
@@ -1773,7 +1701,6 @@ function LegalFields({ form, onChange }: { form: EditHouse; onChange: (next: Edi
         <Field label="Ngày cấp"><input className={inputClass} type="date" value={v('security_cert_date')} onChange={(e) => set('security_cert_date', e.target.value)} /></Field>
         <Field label="Giấy tờ phòng cháy chữa cháy (số văn bản)"><input className={inputClass} value={v('fire_doc_no')} maxLength={40} onChange={(e) => set('fire_doc_no', e.target.value)} /></Field>
         <Field label="Ngày"><input className={inputClass} type="date" value={v('fire_doc_date')} onChange={(e) => set('fire_doc_date', e.target.value)} /></Field>
-        <Field label="Ghi chú" className="sm:col-span-2"><textarea className={cn(inputClass, 'min-h-20')} value={v('legal_note')} maxLength={500} onChange={(e) => set('legal_note', e.target.value)} /></Field>
       </div>
     </div>
   );
@@ -1996,7 +1923,7 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
     if (!data.success) return setNotice({ ok: false, text: data.error || 'Chưa tải được căn trọ.' });
     const floors = data.house.floors ?? Math.max(1, ...data.rooms.map((r) => r.floor ?? 1));
     setHouse({ ...data.house, floors });
-    setForm((f) => f ?? { ...data.house, floors });
+    setForm((f) => f ?? { ...data.house, floors, business_line: data.house.business_line || DEFAULT_BUSINESS_LINE });
     setRooms(data.rooms);
   }, [houseId]);
 
