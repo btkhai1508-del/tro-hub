@@ -302,6 +302,9 @@ export interface DeclarationDocData {
   month: string;
   rows: DeclarationRow[];
   sigDate?: string;
+  /** Legal details entered by the Developer (worker mode). In worker mode an empty tax code prints a dotted blank; undefined (Sheet mode) keeps the old header. */
+  taxCode?: string;
+  businessName?: string;
 }
 
 /** Sổ doanh thu mẫu S1a-HKD: ngày tháng, diễn giải (tên người thuê, không số phòng) và số tiền; ô trống để điền tay. */
@@ -314,9 +317,9 @@ export function buildDeclaration(m: Measurer, data: DeclarationDocData): BuiltDo
   const rightCx = (split + 8 + RIGHT) / 2;
 
   let y = TOP + 12;
-  y = w.flow([t('HỘ, CÁ NHÂN KINH DOANH: ', 'bold'), t(house.name, 'bold')], { x: LEFT, right: split, y, lineHeight: 15, size: T });
+  y = w.flow([t('HỘ, CÁ NHÂN KINH DOANH: ', 'bold'), t(data.businessName || house.name, 'bold')], { x: LEFT, right: split, y, lineHeight: 15, size: T });
   y = w.flow([t(`Địa chỉ: ${house.address}`)], { x: LEFT, right: split, y, lineHeight: 15, size: T });
-  y = w.flow([t(`Mã số thuế: ${house.landlordCccd}`)], { x: LEFT, right: split, y, lineHeight: 15, size: T });
+  y = w.flow([t(`Mã số thuế: ${data.taxCode === undefined ? house.landlordCccd : data.taxCode || '...............'}`)], { x: LEFT, right: split, y, lineHeight: 15, size: T });
   let ry = TOP + 12;
   w.center(rightCx, ry, 'Mẫu số S1a-HKD', T, 'bold');
   ry += 15;

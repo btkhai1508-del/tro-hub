@@ -65,3 +65,17 @@ test('the Worker debt fills "còn nợ tháng trước" and the Tổng cộng (w
   assert.ok(all.includes('5.120.000 ₫'), 'Tổng cộng = debt + this month');
   assert.ok(!all.includes('99 ₫'));
 });
+
+import { buildDeclaration } from '../documents/stateFormat';
+
+test('declaration header: worker mode prints the entered tax code, or dots; Sheet mode keeps the old header; no address under the title', () => {
+  const base = { house: { ...house, landlordCccd: '079000111222' } as any, month: '11/2026', rows: [] };
+  const all = (data: any) => buildDeclaration(m, data).pages.flat().filter((op: any) => op.t === 'text').map((op: any) => op.s).join('\n');
+  assert.match(all({ ...base, taxCode: '8123456789-001', businessName: 'HKD Phong Lan' }), /8123456789-001/);
+  assert.match(all({ ...base, taxCode: '8123456789-001', businessName: 'HKD Phong Lan' }), /HKD Phong Lan/);
+  const empty = all({ ...base, taxCode: '' });
+  assert.ok(!empty.includes('079000111222'), 'an ID number is never printed as the tax code in worker mode');
+  assert.match(empty, /\.{5,}/);
+  assert.match(all(base), /079000111222/);
+  assert.ok(!/Địa điểm kinh doanh/.test(all(base)));
+});

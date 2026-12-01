@@ -1747,7 +1747,37 @@ function PriceDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
 // ---------------------------------------------------------------------------
 
 interface EditRoom { id: number; name: string; floor: number | null; capacity: number; occupants: number; pay_no: number | null }
-interface EditHouse { id: string; name: string; abbreviation: string; address_detail: string; ward: string; province: string; floors: number | null; modules: string[]; pay_no?: number | null }
+type EditHouse = { id: string; name: string; abbreviation: string; address_detail: string; ward: string; province: string; floors: number | null; modules: string[]; pay_no?: number | null } & Partial<Record<LegalKey, string | null>>
+
+const LEGAL_KEYS = ['business_name', 'tax_code', 'reg_cert_no', 'reg_cert_date', 'reg_cert_place', 'business_line', 'security_cert_no', 'security_cert_date', 'fire_doc_no', 'fire_doc_date', 'legal_note'] as const;
+type LegalKey = (typeof LEGAL_KEYS)[number];
+
+/** Hộ kinh doanh nhà trọ: giấy tờ pháp lý của căn. Chỉ Developer nhập; mã số thuế in lên sổ doanh thu (S1a-HKD). Không có CCCD. */
+function LegalFields({ form, onChange }: { form: EditHouse; onChange: (next: EditHouse) => void }) {
+  const v = (k: LegalKey) => form[k] ?? '';
+  const set = (k: LegalKey, value: string) => onChange({ ...form, [k]: value });
+  return (
+    <div className="space-y-3">
+      <div>
+        <p className="apple-headline kit-text-primary">Thông tin pháp lý (hộ kinh doanh)</p>
+        <p className="apple-callout kit-text-secondary">Mã số thuế cũng là mã số hộ kinh doanh. Để trống phần chưa có giấy tờ, nhập sau cũng được.</p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Tên hộ kinh doanh" className="sm:col-span-2"><input className={inputClass} value={v('business_name')} maxLength={120} onChange={(e) => set('business_name', e.target.value)} /></Field>
+        <Field label="Mã số thuế / mã số hộ kinh doanh" hint="10 số, 10 số kèm -XXX, hoặc 12 số."><input className={cn(inputClass, 'font-num')} inputMode="numeric" value={v('tax_code')} maxLength={14} onChange={(e) => set('tax_code', e.target.value.replace(/[^\d-]/g, ''))} /></Field>
+        <Field label="Ngành nghề"><input className={inputClass} value={v('business_line')} maxLength={120} placeholder="Cho thuê nhà trọ" onChange={(e) => set('business_line', e.target.value)} /></Field>
+        <Field label="Số Giấy chứng nhận đăng ký hộ kinh doanh"><input className={inputClass} value={v('reg_cert_no')} maxLength={40} onChange={(e) => set('reg_cert_no', e.target.value)} /></Field>
+        <Field label="Ngày cấp"><input className={inputClass} type="date" value={v('reg_cert_date')} onChange={(e) => set('reg_cert_date', e.target.value)} /></Field>
+        <Field label="Nơi cấp" className="sm:col-span-2"><input className={inputClass} value={v('reg_cert_place')} maxLength={120} placeholder="UBND phường/xã…" onChange={(e) => set('reg_cert_place', e.target.value)} /></Field>
+        <Field label="Giấy chứng nhận an ninh trật tự (số)"><input className={inputClass} value={v('security_cert_no')} maxLength={40} onChange={(e) => set('security_cert_no', e.target.value)} /></Field>
+        <Field label="Ngày cấp"><input className={inputClass} type="date" value={v('security_cert_date')} onChange={(e) => set('security_cert_date', e.target.value)} /></Field>
+        <Field label="Giấy tờ phòng cháy chữa cháy (số văn bản)"><input className={inputClass} value={v('fire_doc_no')} maxLength={40} onChange={(e) => set('fire_doc_no', e.target.value)} /></Field>
+        <Field label="Ngày"><input className={inputClass} type="date" value={v('fire_doc_date')} onChange={(e) => set('fire_doc_date', e.target.value)} /></Field>
+        <Field label="Ghi chú" className="sm:col-span-2"><textarea className={cn(inputClass, 'min-h-20')} value={v('legal_note')} maxLength={500} onChange={(e) => set('legal_note', e.target.value)} /></Field>
+      </div>
+    </div>
+  );
+}
 
 /** The next free name on a floor: after 101…105 comes 106; an empty floor 3 starts at 301. */
 function nextRoomName(floor: number, onFloor: string[], all: Set<string>): string {
@@ -2030,7 +2060,8 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
   const saveInfo = () => {
     if (!form) return;
     const { name, abbreviation, address_detail, ward, province, modules } = form;
-    run(base, 'PATCH', { name, abbreviation, address_detail, ward, province, modules }, 'Đã lưu thông tin và tiện ích.');
+    const legal = Object.fromEntries(LEGAL_KEYS.map((k) => [k, form[k] ?? '']));
+    run(base, 'PATCH', { name, abbreviation, address_detail, ward, province, modules, ...legal }, 'Đã lưu thông tin, giấy tờ pháp lý và tiện ích.');
   };
 
   const groups: { floor: number | null; label: string }[] = [
@@ -2093,6 +2124,9 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
             <Field label="Số nhà, tên đường" className="sm:col-span-2">
               <input className={inputClass} value={form.address_detail} onChange={(e) => setForm({ ...form, address_detail: e.target.value })} />
             </Field>
+          </div>
+          <div className="border-t border-black/[0.06] pt-4 dark:border-white/[0.08]">
+            <LegalFields form={form} onChange={setForm} />
           </div>
           <div className="border-t border-black/[0.06] pt-4 dark:border-white/[0.08]">
             <ModulePicker catalog={catalog} value={form.modules} onChange={(modules) => setForm({ ...form, modules })} rooms={rooms.length} />

@@ -514,6 +514,7 @@ export function AdminPortal() {
   // Declaration state
   const [declarationHouse, setDeclarationHouse] = useState<'TRUNG_KIM' | 'LVC'>('TRUNG_KIM');
   const [declarationData, setDeclarationData] = useState<any>(null);
+  const [declarationLegal, setDeclarationLegal] = useState<{ taxCode: string; businessName: string }>({ taxCode: '', businessName: '' });
   const [declarationRows, setDeclarationRows] = useState<any[]>([]);
   const [declarationSigDate, setDeclarationSigDate] = useState('');
   const [saveDeclarationSuccess, setSaveDeclarationSuccess] = useState(false);
@@ -2007,9 +2008,20 @@ export function AdminPortal() {
     `${contractDocType}|${contractHouse}|${JSON.stringify(contractTenants)}|${selectedContractRoom?.room || ''}`
   );
 
+  // Worker mode: the house's tax code and household-business name come from what the Developer entered (house id = declaration key).
+  useEffect(() => {
+    if (activeMenu !== 'declaration' || getSource() !== 'worker') return;
+    let live = true;
+    workerFetch('/api/houses').then(r => r.json()).then(d => {
+      if (!live) return;
+      const h = (d?.houses || []).find((x: any) => x.id === declarationHouse);
+      setDeclarationLegal({ taxCode: h?.tax_code || '', businessName: h?.business_name || '' });
+    }).catch(() => {});
+    return () => { live = false; };
+  }, [activeMenu, declarationHouse]);
   const { doc: declarationDoc } = useBuiltDocument(
-    m => buildDeclaration(m, { house: HOUSES[declarationHouse], month: selectedMonth, rows: declarationRows, sigDate: declarationSigDate }),
-    `${declarationHouse}|${selectedMonth}|${declarationSigDate}|${JSON.stringify(declarationRows)}`
+    m => buildDeclaration(m, { house: HOUSES[declarationHouse], month: selectedMonth, rows: declarationRows, sigDate: declarationSigDate, taxCode: workerMode ? declarationLegal.taxCode : undefined, businessName: workerMode ? declarationLegal.businessName : undefined }),
+    `${declarationHouse}|${selectedMonth}|${declarationSigDate}|${declarationLegal.taxCode}|${declarationLegal.businessName}|${JSON.stringify(declarationRows)}`
   );
 
   const selectedInvoiceRoom: any = roomsList.find((r: any) => r.room === invoiceRoom && (!invoiceHouse || r.houseId === invoiceHouse))
