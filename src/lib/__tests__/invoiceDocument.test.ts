@@ -70,7 +70,7 @@ import { buildDeclaration } from '../documents/stateFormat';
 
 test('declaration header: worker mode prints the entered tax code, or dots; Sheet mode keeps the old header; no address under the title', () => {
   const base = { house: { ...house, landlordCccd: '079000111222' } as any, month: '11/2026', rows: [] };
-  const all = (data: any) => buildDeclaration(m, data).pages.flat().filter((op: any) => op.t === 'text').map((op: any) => op.s).join('\n');
+  const all = (data: any) => buildDeclaration(m, data).pages.flat().filter((op: any) => op.t === 'text').map((op: any) => op.s).join(' ');
   assert.match(all({ ...base, taxCode: '8123456789-001', businessName: 'HKD Phong Lan' }), /8123456789-001/);
   assert.match(all({ ...base, taxCode: '8123456789-001', businessName: 'HKD Phong Lan' }), /HKD Phong Lan/);
   const empty = all({ ...base, taxCode: '' });
