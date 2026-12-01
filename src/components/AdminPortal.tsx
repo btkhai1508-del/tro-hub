@@ -133,6 +133,9 @@ const currentMonth = getCurrentMonthStr();
 // Houses of the signed-in admin do not change inside a session: read once per Worker session token.
 const workerHouseIds = createHouseIdCache();
 const ROOMS_FRESH_MS = 30000;
+/** 'MM/YYYY' months in calendar order (oldest first), so 12/2026 never lands before 11/2026. */
+export const sortMonths = (list: string[]): string[] => [...list].sort((a, b) => (a.slice(3) + a.slice(0, 2)).localeCompare(b.slice(3) + b.slice(0, 2)));
+
 export const DEFAULT_MONTH_TABS = Array.from(new Set([
   '03/2026',
   '04/2026',
@@ -740,18 +743,18 @@ export function AdminPortal() {
       })
       .then(data => {
         if (data.success && data.months?.length) {
-          const combined = Array.from(new Set([...DEFAULT_MONTH_TABS, ...data.months]));
+          const combined = sortMonths(Array.from(new Set([...DEFAULT_MONTH_TABS, ...data.months])));
           setMonths(combined);
         }
         if (getSource() === 'worker' && typeof data.defaultMonth === 'string' && /^\d{4}-\d{2}$/.test(data.defaultMonth) && !monthPickedByHand.current) {
           const dm = `${data.defaultMonth.slice(5, 7)}/${data.defaultMonth.slice(0, 4)}`;
-          setMonths(prev => prev.includes(dm) ? prev : [...prev, dm].sort((a, b) => (a.slice(3) + a.slice(0, 2)).localeCompare(b.slice(3) + b.slice(0, 2))));
+          setMonths(prev => prev.includes(dm) ? prev : sortMonths([...prev, dm]));
           setSelectedMonth(dm);
         }
       })
       .catch(() => {
         // Fallback: Preserves all 8 default monthly tabs from Google Sheet
-        setMonths(DEFAULT_MONTH_TABS);
+        setMonths(sortMonths(DEFAULT_MONTH_TABS));
       });
 
     loadPaymentGateStatus(selectedMonth);
@@ -760,7 +763,7 @@ export function AdminPortal() {
   /** A month picked on a screen (Điện nước): kept in the month list so the header arrows still move from it. */
   const pickMonthByHand = (m: string) => {
     monthPickedByHand.current = true;
-    setMonths(prev => prev.includes(m) ? prev : [...prev, m].sort((a, b) => (a.slice(3) + a.slice(0, 2)).localeCompare(b.slice(3) + b.slice(0, 2))));
+    setMonths(prev => prev.includes(m) ? prev : sortMonths([...prev, m]));
     setSelectedMonth(m);
     playSound('click');
   };
