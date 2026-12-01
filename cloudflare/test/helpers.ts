@@ -205,3 +205,10 @@ export function undo0029(sql: SqlStorage): void {
   sql.exec(`ALTER TABLE invoices DROP COLUMN people`);
   sql.exec(`ALTER TABLE invoices DROP COLUMN vehicles`);
 }
+
+/** Takes a store back to before migration 0031 (legal details of the household business). */
+export function undo0031(sql: SqlStorage): void {
+  for (const col of ['business_name', 'tax_code', 'reg_cert_no', 'reg_cert_date', 'reg_cert_place', 'business_line', 'security_cert_no', 'security_cert_date', 'fire_doc_no', 'fire_doc_date', 'legal_note']) {
+    sql.exec(`ALTER TABLE houses DROP COLUMN ${col}`);
+  }
+}

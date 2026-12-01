@@ -20,6 +20,7 @@ import type { TenantDb, TenantStatement } from '../tenant/db.ts';
 import type { SqlValue } from '../tenant/schema.ts';
 import { vietQrBanks } from './integrations.ts';
 import { requireAuth } from './auth.ts';
+import { LEGAL_FIELDS, cleanLegal } from '../houseLegal.ts';
 
 const HOUSE_FIELDS = ['name', 'abbreviation', 'address_detail', 'ward', 'province', 'landlord_name', 'landlord_phone'] as const;
 const BANK_FIELDS = ['bank_name', 'bank_code', 'bank_account_no', 'bank_account_name'] as const;
@@ -256,7 +257,7 @@ export function registerHouses(app: Hono<App>): void {
       for (const part of chunks(owned)) {
         const { results } = await db
           .prepare(
-            `SELECT id, name, abbreviation, address_detail, ward, province, landlord_name, landlord_phone, status
+            `SELECT id, name, abbreviation, address_detail, ward, province, landlord_name, landlord_phone, status, business_name, tax_code
                FROM houses WHERE id IN (${part.map(() => '?').join(',')}) ORDER BY name`
           )
           .bind(...part)
@@ -520,15 +521,20 @@ export function registerHouses(app: Hono<App>): void {
     const dup = rooms.find((r) => (seen.has(r.name) ? true : (seen.add(r.name), false)));
     if (dup) return fail(c, 400, 'ROOMS_DUPLICATE', `Tên phòng ${dup.name} bị trùng.`);
 
+    const legal = cleanLegal(body);
+    if (!legal.ok) return fail(c, 400, legal.errorCode, legal.error);
+    const legalEntries = Object.entries(legal.values);
+    const legalCols = legalEntries.map(([k]) => `, ${k}`).join('');
+    const legalVals = legalEntries.map(([, v]) => v ?? '');
     const modules = JSON.stringify(cleanModules(body.modules, await moduleCatalog(c.env.DB)));
     const price = Math.max(0, Math.round(Number(body.price) || 0));
     const rates = (body.rates ?? {}) as Record<string, unknown>;
 
     await createHouse(c, owner.id, { id, name, modules }, (db, payNo) => [
       db.prepare(
-        `INSERT INTO houses (id, name, abbreviation, address_detail, ward, province, landlord_name, landlord_phone, floors, modules, owner_id, pay_no, default_room_price)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      ).bind(id, name, abbreviation, text('address_detail'), text('ward'), text('province'), owner.full_name, owner.phone, floors, modules, owner.id, payNo, price > 0 ? price : null),
+        `INSERT INTO houses (id, name, abbreviation, address_detail, ward, province, landlord_name, landlord_phone, floors, modules, owner_id, pay_no, default_room_price${legalCols})
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${legalCols.replace(/, \w+/g, ', ?')})`
+      ).bind(id, name, abbreviation, text('address_detail'), text('ward'), text('province'), owner.full_name, owner.phone, floors, modules, owner.id, payNo, price > 0 ? price : null, ...legalVals),
       db.prepare(`INSERT INTO house_rates (house_id, ${RATE_FIELDS.join(', ')}) VALUES (?, ${RATE_FIELDS.map(() => '?').join(', ')})`)
         .bind(id, ...RATE_FIELDS.map((f) => Math.max(0, Math.round(Number(rates[f]) || 0)))),
       ...rooms.map((r) =>
@@ -544,7 +550,7 @@ export function registerHouses(app: Hono<App>): void {
     const db = await tenantFor(c, houseId);
     await assignPayNumbers(c.env, db, houseId);
     const house = await db
-      .prepare(`SELECT id, name, abbreviation, address_detail, ward, province, floors, modules, owner_id, pay_no FROM houses WHERE id = ?`)
+      .prepare(`SELECT id, name, abbreviation, address_detail, ward, province, floors, modules, owner_id, pay_no, ${LEGAL_FIELDS.join(', ')} FROM houses WHERE id = ?`)
       .bind(houseId)
       .first<Record<string, any>>();
     if (!house) return fail(c, 404, 'HOUSE_NOT_FOUND', 'Không tìm thấy căn trọ.');
@@ -587,6 +593,9 @@ export function registerHouses(app: Hono<App>): void {
       if (above?.n) return fail(c, 400, 'FLOORS_HAVE_ROOMS', `Còn ${above.n} phòng ở các tầng trên ${floors}. Xoá hoặc chuyển các phòng đó trước.`);
       put('floors', floors);
     }
+    const legal = cleanLegal(body);
+    if (!legal.ok) return fail(c, 400, legal.errorCode, legal.error);
+    for (const [column, value] of Object.entries(legal.values)) put(column, value ?? '');
     if ('modules' in body) {
       const modules = JSON.stringify(cleanModules(body.modules, await moduleCatalog(c.env.DB)));
       put('modules', modules);

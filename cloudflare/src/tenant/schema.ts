@@ -367,4 +367,19 @@ CREATE TABLE IF NOT EXISTS registration_links (
 );
 CREATE INDEX IF NOT EXISTS registration_links_house ON registration_links(house_id, created_at);
 `,
+
+  // 0031: legal details of the household business (Developer only). Mirrors D1 migration 0031 (same statements).
+  `
+ALTER TABLE houses ADD COLUMN business_name TEXT;
+ALTER TABLE houses ADD COLUMN tax_code TEXT;
+ALTER TABLE houses ADD COLUMN reg_cert_no TEXT;
+ALTER TABLE houses ADD COLUMN reg_cert_date TEXT;
+ALTER TABLE houses ADD COLUMN reg_cert_place TEXT;
+ALTER TABLE houses ADD COLUMN business_line TEXT;
+ALTER TABLE houses ADD COLUMN security_cert_no TEXT;
+ALTER TABLE houses ADD COLUMN security_cert_date TEXT;
+ALTER TABLE houses ADD COLUMN fire_doc_no TEXT;
+ALTER TABLE houses ADD COLUMN fire_doc_date TEXT;
+ALTER TABLE houses ADD COLUMN legal_note TEXT;
+`,
 ];
