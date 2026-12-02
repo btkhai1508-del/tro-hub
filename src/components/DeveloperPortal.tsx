@@ -154,9 +154,8 @@ export function DeveloperPortal() {
 
   const listView = (
       <main className="relative z-10 mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:pt-10">
-        <header className="mb-5 flex items-start justify-between gap-3">
+        <header className="mb-5 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="apple-callout kit-text-secondary">Trọ Hub · Developer</p>
             <h1 className="apple-title1 font-bold kit-text-primary truncate">Cung cấp dịch vụ</h1>
           </div>
           <div className="flex shrink-0 gap-2">
@@ -963,7 +962,6 @@ function LandlordDialog({ onClose, onCreated }: { onClose: () => void; onCreated
   return (
     <EditorPage
       title="Chủ trọ mới"
-      subtitle="Tài khoản Chủ trọ. Chủ trọ đăng nhập bằng số điện thoại này."
       onClose={onClose}
       busy={busy}
       footer={
@@ -1120,7 +1118,7 @@ function LandlordEditDialog({ landlord, onClose, onChanged, onOpenDelete }: { la
         <Field label="Họ tên" className="sm:col-span-2">
           <input className={inputClass} value={form.fullName} onChange={set('fullName')} autoComplete="off" />
         </Field>
-        <Field label="Số điện thoại" hint="Dùng để đăng nhập">
+        <Field label="Số điện thoại">
           <input className={cn(inputClass, 'font-num')} value={form.phone} onChange={set('phone')} inputMode="tel" autoComplete="off" />
           <PhoneHint value={form.phone} />
         </Field>
@@ -1411,7 +1409,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
             <Field label="Số người tối đa / phòng">
               <input className={cn(inputClass, 'font-num')} type="number" min={1} max={20} value={capacity} onChange={(e) => setCapacity(clampInt(e.target.value, 1, 20))} />
             </Field>
-            <Field label="Giá thuê mặc định (đ/tháng)" hint="Có thể để trống, sửa sau.">
+            <Field label="Giá thuê mặc định (đ/tháng)">
               <input className={cn(inputClass, 'font-num')} inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, '') ? Number(e.target.value.replace(/\D/g, '')).toLocaleString('vi-VN') : '')} placeholder="3.000.000" />
             </Field>
           </div>
@@ -1463,8 +1461,6 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
               <span className="apple-body kit-text-primary">Tầng 1 là tầng trệt (G01, G02…), tầng 2 là lầu 1 (101…)</span>
             </label>
           )}
-
-          <p className="apple-callout kit-text-secondary">Bấm vào một phòng để đổi tên hoặc số người.</p>
 
           <div className="space-y-3">
             {perFloor.map((_, i) => {
@@ -1575,7 +1571,7 @@ function ModulePicker({ catalog, value, onChange, rooms }: { catalog: ServiceMod
   const each = perRoom(catalog, value);
   return (
     <div>
-      <p className="apple-callout font-medium kit-text-secondary">Tiện ích quản lý (mục Tiện ích của trang admin)</p>
+      <p className="apple-callout font-medium kit-text-secondary">Tiện ích quản lý</p>
       {catalog.length === 0 && <p className="mt-2 apple-callout kit-text-secondary">Đang tải bảng giá…</p>}
       <ul className="mt-2 divide-y divide-black/[0.06] dark:divide-white/[0.08]">
         {catalog.map((m) => {
@@ -1686,10 +1682,7 @@ function LegalFields<T extends LegalForm>({ form, onChange }: { form: T; onChang
   const set = (k: LegalKey, value: string) => onChange({ ...form, [k]: value });
   return (
     <div className="space-y-3">
-      <div>
-        <p className="apple-headline kit-text-primary">Thông tin pháp lý (hộ kinh doanh)</p>
-        <p className="apple-callout kit-text-secondary">Mã số thuế cũng là mã số hộ kinh doanh. Để trống phần chưa có giấy tờ, nhập sau cũng được.</p>
-      </div>
+      <p className="apple-headline kit-text-primary">Thông tin pháp lý (hộ kinh doanh)</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Tên hộ kinh doanh" className="sm:col-span-2"><input className={inputClass} value={v('business_name')} maxLength={120} onChange={(e) => set('business_name', e.target.value)} /></Field>
         <Field label="Mã số thuế / mã số hộ kinh doanh" hint="10 số, 10 số kèm -XXX, hoặc 12 số."><input className={cn(inputClass, 'font-num')} inputMode="numeric" value={v('tax_code')} maxLength={14} onChange={(e) => set('tax_code', e.target.value.replace(/[^\d-]/g, ''))} /></Field>
@@ -2043,7 +2036,7 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
             <Field label="Tên căn trọ" className="sm:col-span-2">
               <input className={inputClass} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </Field>
-            <Field label="Tên viết tắt" hint={`Mã căn ${form.id} giữ nguyên.`}>
+            <Field label="Tên viết tắt">
               <input className={cn(inputClass, 'uppercase')} value={form.abbreviation} maxLength={20} onChange={(e) => setForm({ ...form, abbreviation: e.target.value.toUpperCase() })} />
             </Field>
             <div className="hidden sm:block" />
@@ -2085,7 +2078,6 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
 
       {tab === 'rooms' && house && (
         <div className="space-y-3">
-          <p className="apple-callout kit-text-secondary">Bấm vào phòng để đổi tên, chuyển tầng, đổi số người hoặc xoá. Thay đổi được lưu ngay.</p>
           {house.pay_no != null && (
             <p className="apple-callout kit-text-secondary">
               Mã chuyển khoản tiền trọ: <b className="font-num kit-text-primary">{pad3(house.pay_no)}</b> (căn) + số phòng 3 số (ghi dưới mỗi phòng) + tháng năm.
@@ -2283,7 +2275,7 @@ function BillingCard() {
       </div>
 
       {data && data.invoices.length === 0 && (
-        <p className="mt-3 apple-callout kit-text-secondary">Chưa có hoá đơn tháng này. Phí lấy theo số phòng hiện tại × giá trong Bảng giá.</p>
+        <p className="mt-3 apple-callout kit-text-secondary">Chưa có hoá đơn tháng này.</p>
       )}
       <ul className="mt-2 divide-y divide-black/[0.06] dark:divide-white/[0.08]">
         {data?.invoices.map((inv) => (
@@ -2316,8 +2308,7 @@ function BillingCard() {
       {data && data.events.length > 0 && (
         <details className="mt-4 border-t border-black/[0.06] pt-4 dark:border-white/[0.08]">
           <summary className="cursor-pointer apple-headline kit-text-primary">Tiền về qua webhook SePay <span className="apple-callout font-normal kit-text-secondary">· {data.events.length} giao dịch gần nhất</span></summary>
-          <p className="mt-2 mb-2 text-[13px] leading-[18px] kit-text-secondary">Tiền trọ được nhận diện theo căn, phòng, tháng.</p>
-          <ul className="space-y-1.5">
+          <ul className="mt-2 space-y-1.5">
             {data.events.map((e) => (
               <li key={e.sepay_id} className="flex items-start justify-between gap-3 apple-callout">
                 <span className="min-w-0 kit-text-secondary">
@@ -2370,7 +2361,6 @@ function BillingCard() {
               <dt className="kit-text-secondary">Nội dung</dt><dd className="kit-text-primary font-num font-bold">{qrFor.code}</dd>
               <dt className="kit-text-secondary">Số tiền</dt><dd className="kit-text-primary font-num font-bold">{money(qrFor.amount - qrFor.received)}</dd>
             </dl>
-            <p className="text-[13px] leading-[18px] kit-text-secondary">Gửi QR này cho chủ trọ. Khi tiền về tài khoản, SePay gọi webhook và hoá đơn tự chuyển sang Đã thu.</p>
           </div>
         </Dialog>
       )}
@@ -2399,7 +2389,6 @@ function BillingSettingsDialog({ current, onClose, onSaved }: { current: Billing
   return (
     <Dialog
       title="Cài đặt thu phí SePay"
-      subtitle="Tài khoản của bạn (Developer) nhận phí dịch vụ từ chủ trọ."
       onClose={onClose}
       busy={busy}
       footer={

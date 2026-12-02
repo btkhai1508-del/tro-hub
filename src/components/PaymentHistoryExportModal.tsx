@@ -49,9 +49,6 @@ export function PaymentHistoryExportModal({ isOpen, onClose }: PaymentHistoryExp
               <h2 id="payment-history-dialog-title" className="text-base font-bold text-slate-900 dark:text-white">
                 Xuất Lịch Sử Thanh Toán (PDF)
               </h2>
-              <p className="text-xs text-slate-400">
-                Bảng kê thanh toán theo thể thức văn bản, khổ A4
-              </p>
             </div>
           </div>
 

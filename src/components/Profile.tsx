@@ -37,7 +37,7 @@ function ProfileSection({ icon: Icon, title, summary, editing, children }: { ico
     <details className="resident-disclosure liquid-panel px-4 py-2 sm:px-6" open={editing || isOpen} onToggle={event => { if (!editing) setIsOpen(event.currentTarget.open); }}>
       <summary className="resident-disclosure-summary min-h-16 gap-2.5 py-3">
         <span className="glass-icon h-9 w-9 icon-plate"><Icon size={44} /></span>
-        <span className="min-w-0 flex-1"><span className="kit-card-heading apple-title2 apple-strong block">{title}</span><span className="apple-callout kit-text-secondary mt-1 block break-words lg:hidden">{summary}</span></span>
+        <span className="min-w-0 flex-1"><span className="kit-card-heading apple-title2 apple-strong block">{title}</span>{summary && <span className="apple-callout kit-text-secondary mt-1 block break-words lg:hidden">{summary}</span>}</span>
         <ChevronRight size={20} className="resident-disclosure-chevron shrink-0" />
       </summary>
       <dl className="resident-detail-body grid grid-cols-1 gap-x-6 border-t border-[var(--separator)] pb-2 sm:grid-cols-2">{children}</dl>
@@ -211,7 +211,7 @@ export function Profile() {
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="order-2 space-y-3 lg:order-1 lg:space-y-5">
-          <ProfileSection icon={IconProfile3D} editing={isEditing} title="Thông tin cá nhân" summary={profile.phone || 'Họ tên, liên hệ và giấy tờ'}>
+          <ProfileSection icon={IconProfile3D} editing={isEditing} title="Thông tin cá nhân" summary={profile.phone || ''}>
             <ProfileField label="Họ và tên" value={profile.name} {...editable('name')} />
             <ProfileField label="Số điện thoại" value={profile.phone} {...editable('phone')} hint={getSource() === 'worker' ? <PhoneHint value={draft.phone} /> : undefined} />
             <ProfileField label="Email" value={profile.email} {...editable('email')} />
@@ -232,7 +232,7 @@ export function Profile() {
             <ProfileField label="Biển số xe" value={profile.vehicle.plateNumber} {...editable('plateNumber')} />
             <ProfileField label="Loại phương tiện" value={VEHICLE_TYPE} />
           </ProfileSection>
-          <ProfileSection icon={IconSupport3D} editing={isEditing} title="Liên hệ khẩn cấp" summary={profile.emergencyContact.name || 'Thêm người liên hệ khi cần'}>
+          <ProfileSection icon={IconSupport3D} editing={isEditing} title="Liên hệ khẩn cấp" summary={profile.emergencyContact.name || ''}>
             <ProfileField label="Họ và tên" value={profile.emergencyContact.name} {...editable('emergencyName')} />
             <ProfileField label="Mối quan hệ" value={profile.emergencyContact.relationship} {...editable('emergencyRelation')} />
             <ProfileField label="Số điện thoại" value={profile.emergencyContact.phone} {...editable('emergencyPhone')} />

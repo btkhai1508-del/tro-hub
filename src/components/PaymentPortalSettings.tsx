@@ -106,9 +106,6 @@ export function PaymentPortalSettings({ onBack }: { onBack: () => void }) {
             <IconQr3D size={44} />
             <span>Thông tin thanh toán</span>
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-700 dark:text-neutral-200 mt-1">
-            Chọn ngân hàng và số tài khoản nhận tiền phòng của từng nhà. Mã QR VietQR cho cư dân được tạo tự động.
-          </p>
         </div>
 
         {houses.length > 1 && (
@@ -197,9 +194,6 @@ export function PaymentPortalSettings({ onBack }: { onBack: () => void }) {
                 Chọn ngân hàng và nhập số tài khoản để xem mã QR
               </div>
             )}
-            <p className="text-[11px] text-neutral-600 dark:text-neutral-300 text-center max-w-[240px]">
-              Mã mẫu chưa có số tiền. Khi cư dân thanh toán, số tiền và nội dung chuyển khoản được thêm tự động.
-            </p>
           </div>
         </div>
       </div>

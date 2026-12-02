@@ -254,7 +254,6 @@ export function PaymentPage() {
       <div data-brand-target="anchor" className="w-full flex items-center justify-center p-4">
         <div className="soft-card max-w-md p-8 text-center space-y-4">
           <h1 className="apple-title2 font-semibold kit-text-primary">Chưa có hóa đơn để thanh toán</h1>
-          <p className="apple-body kit-text-secondary">Hóa đơn của bạn sẽ xuất hiện tại đây khi được phát hành.</p>
           <button type="button" onClick={() => navigate('/invoices')} className="primary-button px-4 py-2 apple-control inline-flex items-center gap-2">
             <ChevronLeft size={16} />
             <span>Quay lại</span>

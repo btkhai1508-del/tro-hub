@@ -129,7 +129,6 @@ export function RegisterLinkPage() {
             <form onSubmit={submit} aria-busy={busy} aria-describedby={error ? 'reg-link-error' : undefined} className="space-y-4">
               <div className="mb-2">
                 <h1 className="apple-large-title apple-strong kit-text-primary">Đăng ký cư dân</h1>
-                <p className="mt-2 apple-body kit-text-secondary">Chủ trọ sẽ duyệt tài khoản sau khi bạn gửi.</p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_auto]">

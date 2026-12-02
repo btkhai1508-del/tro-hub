@@ -31,7 +31,6 @@ export function InvoicesAndPayment() {
     <div className="kit-page mx-auto max-w-5xl pb-6">
       <header data-tutorial="invoices-header" className="kit-page-header">
         <div>
-          
           <h1 className="kit-page-title">Hoá đơn & Thanh toán</h1>
           <p className="kit-page-description">Quản lý chi phí</p>
         </div>
@@ -51,9 +50,9 @@ export function InvoicesAndPayment() {
               <span data-stage="amount" className="font-num text-[38px] leading-none font-semibold tracking-[-0.04em] sm:text-[40px]">{currency(totalUnpaidAmount)}</span>
               <span className="apple-title1 kit-text-secondary">₫</span>
             </div>
-            <p className="mt-3 apple-body kit-text-secondary">
-              {unpaidInvoices.length ? `${unpaidInvoices.length} hóa đơn đang chờ thanh toán` : invoices.length ? 'Bạn không có hóa đơn chưa thanh toán.' : 'Hóa đơn sẽ xuất hiện khi được phát hành.'}
-            </p>
+            {invoices.length > 0 && <p className="mt-3 apple-body kit-text-secondary">
+              {unpaidInvoices.length ? `${unpaidInvoices.length} hóa đơn đang chờ thanh toán` : 'Bạn không có hóa đơn chưa thanh toán.'}
+            </p>}
           </div>
           {currentUnpaidInvoice && (
             <div className="relative flex flex-col gap-2.5 sm:flex-row md:self-end">
@@ -78,7 +77,6 @@ export function InvoicesAndPayment() {
           <div className="flex flex-col items-center px-6 py-12 text-center">
             <span className="glass-icon mb-5 h-16 w-16 text-neutral-700 icon-plate"><IconWallet3D size={64} /></span>
             <h3 className="apple-title2 font-semibold kit-text-primary">Chưa có dữ liệu</h3>
-            <p className="mt-2 max-w-xs apple-body leading-relaxed kit-text-secondary">Khi có khoản phí mới, bạn có thể xem chi tiết và theo dõi thanh toán tại đây.</p>
           </div>
         ) : filteredInvoices.slice(0, visibleCount).map(invoice => (
           <article key={invoice.id} className="kit-list-row group flex flex-col gap-3 px-4 py-4 sm:px-6 md:flex-row md:items-center">

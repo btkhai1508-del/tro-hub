@@ -151,12 +151,12 @@ export const DEFAULT_MONTH_TABS = Array.from(new Set([
 function NavigationHome({ size = 20, className = '' }: { size?: number; className?: string }) { return <img src="/icons/home.svg" alt="" aria-hidden="true" width={size} height={size} className={className} />; }
 
 
-function AdminDisclosure({ title, description, className = '', children }: { title: string; description: string; className?: string; children: React.ReactNode }) {
+function AdminDisclosure({ title, className = '', children }: { title: string; className?: string; children: React.ReactNode }) {
   const [expanded, setExpanded] = useState(false);
   const contentId = React.useId();
   return <section className={cn('admin-disclosure', className)}>
     <button type="button" className="admin-disclosure-trigger" aria-expanded={expanded} aria-controls={contentId} onClick={() => setExpanded(value => !value)}>
-      <span><span className="apple-headline kit-text-primary block">{title}</span><span className="apple-callout kit-text-secondary block mt-1">{description}</span></span>
+      <span className="apple-headline kit-text-primary block">{title}</span>
       <ChevronDown size={22} className={cn('admin-disclosure-arrow', expanded && 'is-expanded')} />
     </button>
     <div id={contentId} className={cn('admin-disclosure-content', expanded && 'is-expanded')}>{children}</div>
@@ -191,7 +191,6 @@ function AdminEmptyState({ filtered, title }: { filtered: boolean; title: string
   return <div className="kit-data-surface rounded-[20px] px-5 py-8 text-center" role="status">
     <Search size={32} className="mx-auto mb-3" />
     <h2 className="apple-title2 kit-text-primary font-semibold">{filtered ? 'Không có kết quả phù hợp' : title}</h2>
-    <p className="apple-callout kit-text-secondary mt-2">{filtered ? 'Thử tên, số phòng hoặc trạng thái khác.' : 'Bạn có thể đổi kỳ tháng hoặc làm mới dữ liệu.'}</p>
   </div>;
 }
 
@@ -1883,22 +1882,22 @@ export function AdminPortal() {
   })();
 
 
-  const adminPageTitles: Record<string, { title: string; description: string }> = {
-    dashboard: { title: 'Tổng quan', description: 'Doanh thu và tình hình nhà trọ trong tháng.' },
-    rooms: { title: 'Phòng & khách thuê', description: 'Tìm phòng, xem cư dân và cập nhật thông tin.' },
-    roomDetail: { title: 'Chi tiết phòng', description: 'Thông tin cư dân, chỉ số và chi phí phòng.' },
-    billing: { title: 'Hoá đơn', description: '' },
-    utilities: { title: 'Công cụ quản lý', description: 'Chọn công việc bạn cần thực hiện.' },
-    meter: { title: 'Chỉ số điện nước', description: 'Nhập chỉ số từng phòng theo kỳ tháng.' },
-    contract: { title: 'Hồ sơ cư trú', description: 'Tờ khai CT01 và hợp đồng thuê phòng.' },
-    invoices: { title: 'Hoá đơn phòng', description: 'Xem, in hoặc lưu PDF hoá đơn của từng phòng theo kỳ tháng.' },
-    declaration: { title: 'Lịch sử thanh toán / Kỳ kê khai', description: 'Phòng đã thanh toán trong tháng và sổ doanh thu theo hộ kinh doanh.' },
-    config: { title: 'Đơn giá dịch vụ', description: 'Điều chỉnh đơn giá đang áp dụng trong tháng.' },
-    createNotification: { title: 'Thông báo cư dân', description: 'Soạn nội dung và chọn người nhận.' },
-    laundry: { title: 'Quản lý giặt sấy', description: 'Kiểm tra máy, giá dịch vụ và lịch đặt chỗ.' },
-    accountManagement: { title: 'Quản lý tài khoản', description: 'Xét duyệt yêu cầu đăng ký và tạo tài khoản mới cho cư dân.' },
-    paymentPortal: { title: 'Thông tin thanh toán', description: 'Ngân hàng và số tài khoản nhận tiền phòng của từng nhà.' },
-    exportFile: { title: 'Xuất file', description: 'Tải bảng điện nước và hoá đơn theo tháng (Excel hoặc PDF).' }
+  const adminPageTitles: Record<string, { title: string }> = {
+    dashboard: { title: 'Tổng quan' },
+    rooms: { title: 'Phòng & khách thuê' },
+    roomDetail: { title: 'Chi tiết phòng' },
+    billing: { title: 'Hoá đơn' },
+    utilities: { title: 'Công cụ quản lý' },
+    meter: { title: 'Chỉ số điện nước' },
+    contract: { title: 'Hồ sơ cư trú' },
+    invoices: { title: 'Hoá đơn phòng' },
+    declaration: { title: 'Lịch sử thanh toán / Kỳ kê khai' },
+    config: { title: 'Đơn giá dịch vụ' },
+    createNotification: { title: 'Thông báo cư dân' },
+    laundry: { title: 'Quản lý giặt sấy' },
+    accountManagement: { title: 'Quản lý tài khoản' },
+    paymentPortal: { title: 'Thông tin thanh toán' },
+    exportFile: { title: 'Xuất file' }
   };
   const roomDetailTitle = (() => {
     const name = currentRoomData?.roomName || selectedRoomId;
@@ -2448,7 +2447,6 @@ export function AdminPortal() {
         <header className="admin-page-header relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
           <div data-brand-target="anchor" className={cn(workerMode && isWorkerStaff && 'max-sm:pr-16')}>
             <div className="flex items-center gap-2 mb-1">
-              <span className="apple-callout kit-text-secondary">Không gian quản lý chủ trọ</span>
               <span className="admin-role-badge px-2 py-0.5 rounded-md font-bold text-[10px] tracking-wide uppercase font-num">
                 {isAdminTong ? 'Chủ trọ' : workerViewer?.role === 'manager' ? 'Ban Quản Lý Trọ' : 'Admin'}
               </span>
@@ -2458,9 +2456,6 @@ export function AdminPortal() {
                 {currentAdminPage.title}
               </h1>
             </div>
-            {currentAdminPage.description && <p className="apple-body kit-text-secondary mt-0.5">
-              {currentAdminPage.description}
-            </p>}
           </div>
 
           {/* Action Capsule: Month & Refresh - Only shown on mobile, moved to sidebar on desktop */}
@@ -2642,7 +2637,6 @@ export function AdminPortal() {
             <div role="dialog" aria-modal="true" aria-labelledby="prep-notice-title" data-testid="prep-banner" onClick={(e) => e.stopPropagation()}
               className="tahoe-dialog w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-xl dark:bg-neutral-900">
               <h2 id="prep-notice-title" className="apple-title3 font-semibold kit-text-primary">Đang chuẩn bị hoá đơn tháng {prepNotice}</h2>
-              <p className="mt-2 apple-body kit-text-secondary">Cư dân chưa thấy hoá đơn tháng này cho tới khi bạn bấm Tạo hoá đơn ở mục Hoá đơn.</p>
               <button type="button" autoFocus onClick={() => setPrepNotice(null)} className="primary-button mt-5 min-h-11 w-full px-4">Đã hiểu</button>
             </div>
           </div>,
@@ -2732,7 +2726,7 @@ export function AdminPortal() {
               </div>
 
               {/* Right KPI Mini Cards (4 cols) */}
-              <AdminDisclosure className="md:col-span-4" title="Điện nước & cư dân" description="Chỉ số sử dụng và thông tin đang lưu trú"><div className="admin-dashboard-metrics space-y-4 flex flex-col justify-between">
+              <AdminDisclosure className="md:col-span-4" title="Điện nước & cư dân"><div className="admin-dashboard-metrics space-y-4 flex flex-col justify-between">
 
                 {/* Electricity Card with 3D Icon */}
                 <div className="soft-card p-5 flex-1 flex flex-col justify-between">
@@ -2764,18 +2758,12 @@ export function AdminPortal() {
                 <div className="admin-people-card soft-card p-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <IconProfile3D size={38} className="shrink-0 drop-shadow-xs" />
-                    <div>
-                      <p className="text-xs font-bold text-neutral-800 dark:text-white">Cư dân: <span className="font-num">{dashboardData?.soNguoi ?? 0}</span></p>
-                      <p className="text-[10px] text-neutral-600 dark:text-neutral-300">Đang lưu trú</p>
-                    </div>
+                    <p className="text-xs font-bold text-neutral-800 dark:text-white">Cư dân: <span className="font-num">{dashboardData?.soNguoi ?? 0}</span></p>
                   </div>
 
                   <div className="flex items-center gap-3">
                     <IconLocation3D size={38} className="shrink-0 drop-shadow-xs" />
-                    <div>
-                      <p data-testid="dash-xe" className="text-xs font-bold text-neutral-800 dark:text-white">Xe máy: <span className="font-num">{dashboardData?.soXe ?? 0}</span></p>
-                      <p className="text-[10px] text-neutral-600 dark:text-neutral-300">Đăng ký giữ xe</p>
-                    </div>
+                    <p data-testid="dash-xe" className="text-xs font-bold text-neutral-800 dark:text-white">Xe máy: <span className="font-num">{dashboardData?.soXe ?? 0}</span></p>
                   </div>
                 </div>
 
@@ -2784,7 +2772,7 @@ export function AdminPortal() {
               {/* =========================================================================
                   LINE GRAPH (BIỂU ĐỒ ĐIỆN NƯỚC: 6 THÁNG GẦN NHẤT THIẾT KẾ CHUẨN HIỆN ĐẠI)
                  ========================================================================= */}
-              <AdminDisclosure className="md:col-span-12" title="Xu hướng điện nước" description="Mở biểu đồ và chọn kỳ tháng"><div className="soft-card p-5 sm:p-7 space-y-4">
+              <AdminDisclosure className="md:col-span-12" title="Xu hướng điện nước"><div className="soft-card p-5 sm:p-7 space-y-4">
                 <UsageBarCharts
                   data={dashboardData?.usageTrend || []}
                   selectedMonth={selectedMonth}
@@ -3793,10 +3781,7 @@ export function AdminPortal() {
 
 
             <div className="soft-card space-y-4 p-4 sm:p-6">
-              <div>
-                <h3 className="text-sm font-bold text-neutral-900 dark:text-white">Số liệu kê khai tháng {selectedMonth}</h3>
-                <p className="text-xs text-neutral-600 dark:text-neutral-300">Sửa ở đây, bản bên dưới giống hệt file PDF khi tải về. Sổ tự lưu khi rời ô hoặc nhấn Enter.</p>
-              </div>
+              <h3 className="text-sm font-bold text-neutral-900 dark:text-white">Số liệu kê khai tháng {selectedMonth}</h3>
               {/* Entry table: edits here, the sheet below is the PDF itself */}
               <table className="admin-declaration-table w-full border-collapse border border-neutral-300 dark:border-neutral-700 text-xs sm:text-sm">
                 <thead>
@@ -3909,9 +3894,6 @@ export function AdminPortal() {
                   <IconNotification3D size={44} />
                   <span>Tạo Thông Báo Mới</span>
                 </h2>
-                <p className="text-xs sm:text-sm text-neutral-700 dark:text-neutral-200 mt-1">
-                  Soạn nội dung và gửi thông báo, lời nhắc nhở hoặc tin quan trọng đến toàn bộ cư dân hoặc từng căn hộ.
-                </p>
               </div>
 
               {/* Success Notification Alert */}
@@ -4068,10 +4050,7 @@ export function AdminPortal() {
                           : "bg-white dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 text-neutral-700 dark:text-neutral-300"
                       )}
                     >
-                      <div>
-                        <div className="text-xs font-bold">Không (Mặc định)</div>
-                        <div className="text-[11px] text-neutral-700 dark:text-neutral-200 mt-0.5">Gửi ngay tức thì</div>
-                      </div>
+                      <div className="text-xs font-bold">Không (Mặc định)</div>
                       <div className={cn("w-4 h-4 rounded-full border flex items-center justify-center", notifScheduleMode === 'none' ? "border-neutral-900 bg-neutral-900 dark:border-white dark:bg-white" : "border-neutral-300 dark:border-neutral-600")}>
                         {notifScheduleMode === 'none' && <div className="w-1.5 h-1.5 bg-white dark:bg-neutral-900 rounded-full" />}
                       </div>
@@ -4090,10 +4069,7 @@ export function AdminPortal() {
                           : "bg-white dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 text-neutral-700 dark:text-neutral-300"
                       )}
                     >
-                      <div>
-                        <div className="text-xs font-bold">Đặt lịch hẹn gửi</div>
-                        <div className="text-[11px] text-neutral-700 dark:text-neutral-200 mt-0.5">Chọn ngày giờ phát thông báo</div>
-                      </div>
+                      <div className="text-xs font-bold">Đặt lịch hẹn gửi</div>
                       <div className={cn("w-4 h-4 rounded-full border flex items-center justify-center", notifScheduleMode === 'scheduled' ? "border-neutral-900 bg-neutral-900 dark:border-white dark:bg-white" : "border-neutral-300 dark:border-neutral-600")}>
                         {notifScheduleMode === 'scheduled' && <div className="w-1.5 h-1.5 bg-white dark:bg-neutral-900 rounded-full" />}
                       </div>
@@ -4433,9 +4409,6 @@ export function AdminPortal() {
                     <IconProfile3D size={44} />
                     <span>Quản Lý Tài Khoản</span>
                   </h2>
-                  <p className="text-xs sm:text-sm text-neutral-700 dark:text-neutral-200 mt-1">
-                    Xét duyệt tài khoản đăng ký của cư dân hoặc tạo tài khoản mới trực tiếp theo phòng.
-                  </p>
                 </div>
               </div>
 
@@ -4505,10 +4478,7 @@ export function AdminPortal() {
               {/* Sub-tab 1: Xét duyệt tài khoản */}
               {accountSubTab === 'approval' && (
                 <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="apple-callout kit-text-secondary">
-                      Bấm vào từng tài khoản để xem thông tin chi tiết trước khi xét duyệt. Sử dụng nút dấu tích (✓) để duyệt hoặc dấu (✕) để từ chối / hủy duyệt.
-                    </p>
+                  <div className="flex flex-wrap items-center justify-end gap-2">
                     <span className="apple-callout font-medium kit-text-secondary font-num">
                       Tổng cộng: {allAccounts.length} tài khoản
                     </span>
@@ -4519,7 +4489,6 @@ export function AdminPortal() {
                   {shownAccounts.length === 0 ? (
                     <div className="kit-data-surface rounded-2xl p-6 text-center">
                       <p className="apple-headline kit-text-primary">Chưa có yêu cầu tài khoản nào</p>
-                      <p className="mt-1 apple-callout kit-text-secondary">Các tài khoản đăng ký mới sẽ hiển thị tại đây để bạn xét duyệt.</p>
                     </div>
                   ) : (
                     <div className="space-y-2.5">
@@ -4893,12 +4862,9 @@ export function AdminPortal() {
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <IconProfile3D size={44} />
-                      <div>
-                        <span className="apple-callout kit-text-secondary">Thông tin đăng ký</span>
-                        <h3 id="account-detail-dialog-title" className="apple-title2 apple-strong kit-text-primary mt-0.5">
-                          {viewingAccount.name}
-                        </h3>
-                      </div>
+                      <h3 id="account-detail-dialog-title" className="apple-title2 apple-strong kit-text-primary">
+                        {viewingAccount.name}
+                      </h3>
                     </div>
                     <button
                       type="button"

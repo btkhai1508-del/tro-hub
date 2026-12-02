@@ -60,15 +60,12 @@ export function PaymentQrPortal({
 
         {/* 2-Column Grid Layout */}
         <div className="grid grid-cols-12 gap-8 items-center pt-1">
-          {/* Left Column: Title, Subtitles, Straight Square Pure QR Code */}
+          {/* Left Column: Title, Straight Square Pure QR Code */}
           <div className="col-span-6 flex flex-col items-center text-center">
             <div className="mb-3">
               <h2 className="apple-title1 font-semibold kit-text-primary">
                 QR Thanh toán
               </h2>
-              <p className="apple-body kit-text-secondary font-normal mt-1 leading-relaxed">
-                Quét mã để thanh toán tự động
-              </p>
             </div>
 
             {/* Sharp Straight Square Pure QR Container */}
@@ -203,14 +200,10 @@ export function PaymentQrPortal({
 
       {/* 2. MOBILE VIEW (under lg): Matches desktop layout identically */}
       <div className="liquid-panel lg:hidden w-full max-w-[400px] flex flex-col px-4 pt-3.5 pb-4 relative">
-        {/* Header Title & Subtitle */}
         <div className="w-full text-center mb-2.5">
           <h2 className="apple-title3 font-semibold kit-text-primary">
             QR Thanh toán
           </h2>
-          <p className="apple-footnote kit-text-secondary font-normal mt-0.5">
-            Quét mã để thanh toán tự động
-          </p>
         </div>
 
         {/* Straight Square Pure QR Container */}

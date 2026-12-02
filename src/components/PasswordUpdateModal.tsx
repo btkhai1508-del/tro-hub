@@ -105,16 +105,11 @@ export function PasswordUpdateModal({ isOpen, onClose, onSuccess }: PasswordUpda
         <form onSubmit={handleSubmit} className="kit-dialog-body p-5 sm:p-7 space-y-5 relative z-10">
 
           {/* Header */}
-          <div className="flex items-start gap-4">
+          <div className="flex items-center gap-4">
             <IconKey3D size={48} className="shrink-0" />
-            <div>
-              <h2 id="password-dialog-title" className="text-[20px] font-semibold tracking-tight text-neutral-900 dark:text-white">
-                Cập nhật mật khẩu
-              </h2>
-              <p className="text-xs text-neutral-700 dark:text-neutral-200 mt-1 leading-relaxed">
-                Bạn đang sử dụng mật khẩu mặc định. Bạn có muốn cập nhật mật khẩu mới để bảo mật tài khoản hơn không?
-              </p>
-            </div>
+            <h2 id="password-dialog-title" className="text-[20px] font-semibold tracking-tight text-neutral-900 dark:text-white">
+              Cập nhật mật khẩu
+            </h2>
           </div>
 
           {/* Alert Messages */}

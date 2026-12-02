@@ -51,9 +51,6 @@ export function ManagerAccounts() {
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-neutral-600 dark:text-neutral-300">
-        Tạo Ban Quản Lý Trọ ở mục <b>Tạo tài khoản mới</b>: chọn nhà, rồi chọn phòng <b>Admin (Ban Quản Lý Trọ)</b>. Ban Quản Lý Trọ quản lý nhà được giao, không đổi được ngân hàng nhận tiền và không tạo được tài khoản quản lý khác.
-      </p>
       {message && (
         <p role={message.ok ? 'status' : 'alert'} className={cn('text-xs font-semibold', message.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600')}>
           {message.text}

@@ -123,10 +123,7 @@ export function UsageBarCharts({ data, selectedMonth, onSelectMonth }: Props) {
   const rows = useMemo(() => sixMonths(data || [], selectedMonth), [data, selectedMonth]);
   return (
     <div className="space-y-3">
-      <div>
-        <h3 className="type-h3 font-bold text-neutral-900 dark:text-white">Điện nước 6 tháng gần nhất</h3>
-        <p className="text-xs text-neutral-600 dark:text-neutral-300">Chạm vào một cột để xem tháng đó.</p>
-      </div>
+      <h3 className="type-h3 font-bold text-neutral-900 dark:text-white">Điện nước 6 tháng gần nhất</h3>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <UsageChart title="Điện" unit="kWh" icon={<Zap size={16} />} barClass="bg-[#eb6834] dark:bg-[#d95926]"
           rows={rows} value={(r) => r.dien} money={(r) => r.tienDien} selectedMonth={selectedMonth} onSelectMonth={onSelectMonth} />

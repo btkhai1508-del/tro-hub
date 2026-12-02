@@ -219,9 +219,7 @@ export function LoginPage() {
             <h1 className="apple-large-title apple-strong kit-text-primary">
               {mode === 'register' ? 'Bắt đầu với Trọ-Hub' : mode === 'forgot' ? 'Lấy lại quyền truy cập' : mode === 'pending_approval' ? 'Chào mừng bạn' : 'Chào bạn trở lại.'}
             </h1>
-            <p className="mt-2 apple-body kit-text-secondary">
-              {mode === 'register' ? 'Tạo tài khoản để kết nối với nơi bạn đang sống.' : mode === 'forgot' ? 'Chúng mình sẽ giúp bạn trở lại không gian của mình.' : mode === 'pending_approval' ? 'Thông tin đăng ký của bạn đã được ghi nhận.' : 'Đăng nhập để xem hóa đơn và quản lý tiện ích.'}
-            </p>
+            {mode === 'pending_approval' && <p className="mt-2 apple-body kit-text-secondary">Thông tin đăng ký của bạn đã được ghi nhận.</p>}
           </div>
 
           {!online && (
@@ -496,7 +494,6 @@ export function LoginPage() {
                 <KeyRound aria-hidden="true" size={20} className="text-amber-600 dark:text-amber-300" />
                 <h3 className="apple-title2 apple-strong">Khôi phục mật khẩu tài khoản</h3>
               </div>
-              <p className="apple-callout kit-text-secondary">Nhập số điện thoại đã đăng ký với Ban Quản Lý Nhà Trọ Phong Lan. Chúng tôi sẽ gửi mã OTP đặt lại mật khẩu cho bạn.</p>
               <div>
                 <label htmlFor="forgot-phone" className="mb-2 block apple-headline kit-text-primary">Số điện thoại</label>
                 <input id="forgot-phone" type="tel" autoComplete="tel" value={forgotInput} onChange={(e) => setForgotInput(e.target.value)} className="kit-field min-h-12 w-full px-3.5 font-num" />

@@ -816,7 +816,6 @@ export function LaundryPage() {
                   <span className="liquid-eyebrow">DỊCH VỤ CƯ DÂN</span>
                 </div>
                 <h1 className="kit-page-title">Giặt sấy</h1>
-                <p className="kit-page-description">Chọn máy, quét mã và theo dõi chu kỳ ngay tại đây.</p>
               </div>
             </header>
 

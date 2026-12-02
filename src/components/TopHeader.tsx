@@ -140,9 +140,6 @@ export function TopHeader() {
                   <Bell size={31} strokeWidth={1.8} className="text-slate-700 dark:text-slate-200" />
                 </div>
                 <p className="apple-body font-bold text-slate-900 dark:text-white">Bạn đã cập nhật tất cả</p>
-                <p className="apple-callout mt-1 max-w-[240px] font-medium text-slate-600 dark:text-slate-300">
-                  Thông báo từ ban quản lý sẽ xuất hiện tại đây.
-                </p>
               </div>
             ) : (
               notifications.map(notif => {

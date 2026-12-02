@@ -109,9 +109,6 @@ export function ExportFilePanel({ onBack }: { onBack: () => void }) {
             <IconExport3D size={44} />
             <span>Xuất file</span>
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-700 dark:text-neutral-200 mt-1">
-            Tải bảng điện nước và hoá đơn theo tháng, số liệu giống các tab Hoá đơn và Điện nước. Không có CCCD hay mật khẩu.
-          </p>
         </div>
 
         {houseError && <p role="alert" className="text-xs font-bold text-rose-700">{houseError}</p>}

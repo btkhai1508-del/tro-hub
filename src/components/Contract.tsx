@@ -34,9 +34,7 @@ export function Contract() {
         <div className="resident-document-rail">
         <header data-tutorial="contract-header" className="kit-page-header home-stagger-1">
           <div className="min-w-0">
-            <p className="kit-page-kicker">Tài liệu cư trú</p>
             <h1 className="kit-page-title">Hợp đồng & cư trú</h1>
-            <p className="kit-page-description">Xem hợp đồng thuê phòng và tờ khai cư trú.</p>
           </div>
         </header>
 

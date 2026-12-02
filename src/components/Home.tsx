@@ -54,10 +54,10 @@ export function Home() {
               {currentInvoice ? <div className="flex items-baseline gap-2 text-neutral-950 dark:text-white">
                 <span data-stage="amount" className="apple-amount font-num">{(isUnpaid ? totalOwed : currentInvoice.total).toLocaleString('vi-VN')}</span>
                 <span className="apple-title2 font-normal kit-text-secondary">₫</span>
-              </div> : <h3 className="apple-title1 apple-strong kit-text-primary">Một nơi để theo dõi<br />mọi khoản phí.</h3>}
-              <p className="mt-3 flex flex-wrap items-center gap-1.5 apple-callout kit-text-secondary">
-                {currentInvoice ? <><Clock3 size={13} /> Hạn thanh toán: <span className="font-medium text-neutral-700 dark:text-neutral-200">{currentInvoice.dueDate || 'Chưa cập nhật'}</span></> : 'Hóa đơn sẽ xuất hiện tại đây khi được phát hành.'}
-              </p>
+              </div> : null}
+              {currentInvoice && <p className="mt-3 flex flex-wrap items-center gap-1.5 apple-callout kit-text-secondary">
+                <Clock3 size={13} /> Hạn thanh toán: <span className="font-medium text-neutral-700 dark:text-neutral-200">{currentInvoice.dueDate || 'Chưa cập nhật'}</span>
+              </p>}
             </div>
 
             <div data-tutorial="billing-pay-btn" className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 border-t border-neutral-900/[0.06] dark:border-white/[0.08] pt-5">
