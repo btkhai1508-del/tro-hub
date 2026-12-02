@@ -20,15 +20,18 @@ const ZALO_MINI_APP_ID = import.meta.env.VITE_ZALO_MINI_APP_ID || '3354263289394
 /** Extra query for an unreleased build, e.g. "env=TESTING&version=12"; empty opens the live Mini App. */
 const ZALO_LINK_QUERY = import.meta.env.VITE_ZALO_LINK_QUERY || '';
 
+/** VITE_CCCD_HANDOFF=zalo sends the phone to the Zalo Mini App again (off for now: the website handles it). */
+const HANDOFF_TO_ZALO = import.meta.env.VITE_CCCD_HANDOFF === 'zalo';
+
 /**
- * The phone opens the session in the Zalo Mini App, which goes straight to Zalo's own camera scanner,
- * far quicker on the dense CCCD code than a browser camera. A local dev page links to itself instead.
+ * The phone opens the scan session on this website (its browser camera). With HANDOFF_TO_ZALO it opens the
+ * Zalo Mini App instead, whose own scanner reads the dense CCCD code faster.
  */
 function handoffLink(id: string): string {
-  if (/localhost|127\.0\.0\.1/.test(window.location.hostname)) {
-    return `${window.location.origin}${window.location.pathname}#/cccd-scan/${encodeURIComponent(id)}`;
+  if (HANDOFF_TO_ZALO && !/localhost|127\.0\.0\.1/.test(window.location.hostname)) {
+    return `https://zalo.me/s/${ZALO_MINI_APP_ID}/?${ZALO_LINK_QUERY ? `${ZALO_LINK_QUERY}&` : ''}cccdScan=${encodeURIComponent(id)}`;
   }
-  return `https://zalo.me/s/${ZALO_MINI_APP_ID}/?${ZALO_LINK_QUERY ? `${ZALO_LINK_QUERY}&` : ''}cccdScan=${encodeURIComponent(id)}`;
+  return `${window.location.origin}${window.location.pathname}#/cccd-scan/${encodeURIComponent(id)}`;
 }
 
 const NOT_CCCD = 'Mã này không phải QR trên CCCD. Vui lòng thử lại.';
@@ -269,7 +272,7 @@ export function CccdQrScanner({ onClose, onResult, phoneHandoff = true, autoScan
             <h2 id="cccd-qr-title" className="apple-title2 kit-text-primary font-semibold">Quét QR CCCD</h2>
             <p className="apple-callout kit-text-secondary mt-1">
               {mode === 'zalo' ? 'Quét mã QR ở mặt trước CCCD, hoặc chọn ảnh CCCD có mã QR.'
-                : mode === 'phone' ? 'Quét CCCD bằng Zalo trên điện thoại, thông tin tự điền vào đây.'
+                : mode === 'phone' ? (HANDOFF_TO_ZALO ? 'Quét CCCD bằng Zalo trên điện thoại, thông tin tự điền vào đây.' : 'Quét CCCD bằng điện thoại, thông tin tự điền vào đây.')
                 : 'Đưa CCCD lại gần để mã QR nằm gọn trong ô vuông, giữ yên và tránh lóa.'}
             </p>
           </div>
@@ -292,13 +295,13 @@ export function CccdQrScanner({ onClose, onResult, phoneHandoff = true, autoScan
                 <button type="button" onClick={() => setHandoffRound(round => round + 1)} className="primary-button min-h-11 px-4">Tạo mã mới</button>
               </div>
             ) : handoffQr ? (
-              <img src={handoffQr} alt="Mã QR để mở camera Zalo trên điện thoại" className="aspect-square w-full max-w-[240px] rounded-2xl bg-white p-2" />
+              <img src={handoffQr} alt="Mã QR để mở trang quét CCCD trên điện thoại" className="aspect-square w-full max-w-[240px] rounded-2xl bg-white p-2" />
             ) : (
               <div role="status" className="flex aspect-square w-full max-w-[240px] items-center justify-center rounded-2xl bg-black/5 apple-callout kit-text-secondary dark:bg-white/5">Đang tạo mã...</div>
             )}
             <ol className="apple-callout kit-text-secondary mt-3 list-decimal space-y-1 pl-5 text-left">
-              <li>Dùng Zalo trên điện thoại quét mã này để mở app Trọ-Hub trong Zalo.</li>
-              <li>Trong app, bấm "Quét mã QR" và quét QR ở mặt trước CCCD (hoặc bấm "Tải ảnh CCCD lên").</li>
+              <li>{HANDOFF_TO_ZALO ? 'Dùng Zalo trên điện thoại quét mã này để mở app Trọ-Hub trong Zalo.' : 'Dùng camera điện thoại quét mã này để mở trang quét CCCD.'}</li>
+              <li>Trên điện thoại, quét QR ở mặt trước CCCD (hoặc tải ảnh CCCD lên).</li>
               <li>Thông tin tự điền vào hồ sơ trên máy tính, kiểm tra rồi bấm "Lưu thay đổi".</li>
             </ol>
           </div>
