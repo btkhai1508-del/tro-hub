@@ -142,7 +142,6 @@ export default function FeeSettings({ initialMonth }: { initialMonth?: string } 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <h3 className="type-h3 font-bold text-neutral-900 dark:text-white">Đơn giá dịch vụ</h3>
-          <p className="text-xs text-neutral-700 dark:text-neutral-200 mt-1">Giá điện, nước và dịch vụ lưu theo từng tháng; giá mới chỉ áp dụng cho hoá đơn nháp của tháng đang chọn.</p>
         </div>
       </div>
 
@@ -178,7 +177,6 @@ export default function FeeSettings({ initialMonth }: { initialMonth?: string } 
       <section className={sectionCls} aria-labelledby="fee-rent-head">
         <div>
           <h4 id="fee-rent-head" className={headCls}>Tiền phòng chung &amp; tiền cọc chung</h4>
-          <p className="text-xs text-neutral-600 dark:text-neutral-300 mt-0.5">Áp dụng cho cả nhà, không theo tháng. Hoá đơn đã đóng không bị đổi, giá mới tính từ hoá đơn kế tiếp.</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {moneyField('fee-rent', 'Tiền phòng chung', rent, setRent, { disabled: !loaded, placeholder: 'Chưa đặt' })}

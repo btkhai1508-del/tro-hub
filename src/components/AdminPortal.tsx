@@ -242,8 +242,7 @@ function WorkerNotifTargets({ houses, target, onTarget, picked, onPicked }: {
       </select>
       {target === 'CUSTOM' && (
         <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 space-y-4 duration-200">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-neutral-700 dark:text-neutral-200">Bấm chọn các phòng cần gửi thông báo:</span>
+          <div className="flex items-center justify-end">
             <button type="button" onClick={() => onPicked([])} className="text-[11px] font-bold text-neutral-600 hover:text-neutral-600 cursor-pointer dark:text-neutral-300">Bỏ chọn</button>
           </div>
           {houses.map((h) => (
@@ -3012,9 +3011,7 @@ export function AdminPortal() {
                       </div>
                     ))}
                   </div>
-                  {workerMode ? (
-                    <p className="mt-2 text-[11px] text-neutral-600 dark:text-neutral-300">Thêm hoặc bớt người ở trong Quản lý tài khoản.</p>
-                  ) : freeSlot !== undefined ? (
+                  {workerMode ? null : freeSlot !== undefined ? (
                     <button type="button" onClick={() => setOpenedSlots(prev => [...prev, freeSlot])} className="soft-button mt-2 min-h-11 w-full px-4 text-xs font-bold">
                       + Thêm người ở ({shownSlots.length}/{MAX_ROOM_OCCUPANTS})
                     </button>
@@ -3935,10 +3932,7 @@ export function AdminPortal() {
 
                   {notifTarget === 'CUSTOM' && (
                     <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 space-y-3 duration-200">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-neutral-700 dark:text-neutral-200">
-                          Bấm chọn các phòng cần gửi thông báo:
-                        </span>
+                      <div className="flex items-center justify-end">
                         <div className="flex items-center gap-2">
                           <button
                             type="button"

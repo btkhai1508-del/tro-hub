@@ -103,8 +103,7 @@ export function PaymentHistoryExportModal({ isOpen, onClose }: PaymentHistoryExp
         </div>
 
         {/* Modal Footer Controls */}
-        <div className="shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3 px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-white/95 dark:bg-[#101726]/95 backdrop-blur-md">
-          <p className="text-xs text-slate-400">Khổ in: <span className="font-bold text-slate-700 dark:text-slate-300">A4</span></p>
+        <div className="shrink-0 flex flex-col sm:flex-row items-center justify-end gap-3 px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-white/95 dark:bg-[#101726]/95 backdrop-blur-md">
           <DocumentActions doc={doc} downloadLabel="Tải tệp PDF về máy" />
         </div>
 
