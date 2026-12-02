@@ -13,14 +13,14 @@ function detectZaloMiniApp(): boolean {
   if (import.meta.env.VITE_FORCE_ZALO === 'true') return true;
 
   const host = window.location.hostname || '';
-  const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
 
+  // Only the Mini App hosting counts. Opening the website from a link in a Zalo chat runs it in Zalo's
+  // in-app browser, whose user agent also says "Zalo": that is still the normal website, and treating it
+  // as the Mini App made the Zalo SDK calls jump into the Mini App.
   return (
     host.endsWith('zdn.vn') ||           // h5.zdn.vn (Mini App hosting)
     host.endsWith('zadn.vn') ||
-    window.location.pathname.startsWith('/zapps/') ||
-    typeof window.ZJSBridge !== 'undefined' ||
-    /Zalo/i.test(ua)
+    window.location.pathname.startsWith('/zapps/')
   );
 }
 
