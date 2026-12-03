@@ -212,3 +212,8 @@ export function undo0031(sql: SqlStorage): void {
     sql.exec(`ALTER TABLE houses DROP COLUMN ${col}`);
   }
 }
+
+/** Takes a store back to before migration 0032 (resident must change password after a staff reset). */
+export function undo0032(sql: SqlStorage): void {
+  sql.exec(`ALTER TABLE residents DROP COLUMN must_change_password`);
+}

@@ -38,3 +38,17 @@ export function normalizePhone(input: string): string {
   if (digits.length === 9) digits = `0${digits}`;
   return digits;
 }
+
+/**
+ * A 6-digit temporary password for a resident whose password staff reset (read out or sent over Zalo).
+ * Each digit comes from crypto.getRandomValues, bytes 250-255 are drawn again so every digit is equally likely.
+ */
+export function temporaryPin(length = 6): string {
+  let out = '';
+  while (out.length < length) {
+    for (const b of crypto.getRandomValues(new Uint8Array(length))) {
+      if (b < 250 && out.length < length) out += String(b % 10);
+    }
+  }
+  return out;
+}

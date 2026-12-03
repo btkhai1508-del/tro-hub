@@ -182,7 +182,7 @@ describe('ownerRowsFromD1 and store digest', () => {
       id: 10000 + i, house_id: 'LVC', full_name: `Cư dân ${i}`, password_hash: 'p', phone: `09${String(i).padStart(8, '0')}`,
       gender: null, cccd_enc: null, cccd_last4: null, cccd_hash: null, email: null, dob: null, address_detail: null, ward: null,
       province: null, plate_number: null, vehicle_type: null, emergency_name: null, emergency_relation: null, emergency_phone: null,
-      status: 'approved', move_in_date: null, move_out_date: null, created_at: '2026-01-01', deleted_at: null, password_changed_at: null, room_id: null,
+      status: 'approved', move_in_date: null, move_out_date: null, created_at: '2026-01-01', deleted_at: null, password_changed_at: null, room_id: null, must_change_password: 0,
     }));
     expect(await stub.importRows('residents', rows)).toEqual({ ok: true, count: 200 });
     expect(await stub.digest('residents')).toEqual({ ok: true, count: 200, sha256: await digestRows(rows, ['id']) });

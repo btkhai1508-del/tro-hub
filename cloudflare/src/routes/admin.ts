@@ -8,7 +8,8 @@ import type { Context, Hono } from 'hono';
 import { ensureModule } from '../modules.ts';
 import { actorOf, audit, fail, staffOnly, type App } from '../app.ts';
 import { phoneTaken, PhoneTakenError, updateResidentIndex } from '../central/directory.ts';
-import { normalizePhone } from '../password.ts';
+import { hashPassword, normalizePhone, temporaryPin } from '../password.ts';
+import { unlockPhone } from '../loginLimit.ts';
 import { cccdColumns, CCCD_INVALID_MESSAGE, CCCD_TAKEN_MESSAGE, cleanCccd, isCccd, PHONE_INVALID_MESSAGE, storablePhone } from '../residentInput.ts';
 import { sheetLines } from '../billing/invoiceSheet.ts';
 import { assertCanRecompute, effectiveOld, ensureDraft, InvoiceFrozenError, InvoiceLockedError, issueMonth, previousReadings, recompute, recomputeDrafts } from '../billing/invoices.ts';
@@ -557,6 +558,37 @@ export function registerAdmin(app: Hono<App>): void {
     });
     const [detail] = row.room_id === null ? [] : await loadRooms(c, db, houseId, currentMonth(), row.room_id);
     return c.json({ success: true, message: 'Đã lưu thông tin cư dân.', data: detail ? await detailOf(db, detail) : null });
+  });
+
+  /**
+   * A resident forgot their password: Chủ trọ or the Ban Quản Lý Trọ of that house sets a random 6-digit temporary one.
+   * Only its hash is stored; it is returned once, in this response, to pass on to the resident. Every older session of
+   * the resident ends (password_changed_at), and the app makes them choose a new password at the next login.
+   */
+  app.post('/api/admin/residents/:residentId/reset-password', async (c) => {
+    const viewer = c.get('viewer');
+    if (viewer.kind !== 'staff' || viewer.role === 'developer') return fail(c, 403, 'STAFF_FORBIDDEN', 'Chỉ Chủ trọ hoặc Ban Quản Lý Trọ của nhà này đặt lại được mật khẩu cư dân.');
+    const body = await readBody(c);
+    const houseId = pickHouse(c, body.houseId);
+    if (houseId instanceof Response) return houseId;
+    const db = await tenantFor(c, houseId);
+    const residentId = Number(c.req.param('residentId'));
+    const row = Number.isInteger(residentId)
+      ? await db.prepare(`SELECT id, full_name, phone FROM residents WHERE id = ? AND house_id = ? AND deleted_at IS NULL AND status <> 'moved_out'`)
+        .bind(residentId, houseId).first<{ id: number; full_name: string; phone: string | null }>()
+      : null;
+    if (!row) return fail(c, 404, 'RESIDENT_NOT_FOUND', 'Không tìm thấy cư dân trong nhà này.');
+    if (!row.phone) return fail(c, 400, 'PHONE_REQUIRED', 'Cư dân chưa có số điện thoại đăng nhập.');
+
+    const password = temporaryPin();
+    await db.prepare(`UPDATE residents SET password_hash = ?, password_changed_at = ?, must_change_password = 1 WHERE id = ?`)
+      .bind(await hashPassword(password), Math.floor(Date.now() / 1000), row.id)
+      .run();
+    // A resident locked out by wrong guesses can sign in with the new password right away.
+    await unlockPhone(c.env.DB, normalizePhone(row.phone));
+    await audit(c, actorOf(viewer), 'resident_reset_password', houseId, `resident:${row.id}`);
+    c.header('Cache-Control', 'no-store');
+    return c.json({ success: true, name: row.full_name, password });
   });
 
   /**

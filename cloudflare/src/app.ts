@@ -33,7 +33,7 @@ export interface Env {
 
 /** Who is calling, read fresh from D1 on every request. */
 export type Viewer =
-  | { kind: 'resident'; id: number; name: string; phone: string | null; houseId: string; roomId: number | null; roomName: string | null }
+  | { kind: 'resident'; id: number; name: string; phone: string | null; houseId: string; roomId: number | null; roomName: string | null; mustChangePassword?: boolean }
   | { kind: 'staff'; id: number; name: string; phone: string; role: StaffRole; houseIds: string[] };
 
 export type StaffRole = 'developer' | 'owner' | 'manager';

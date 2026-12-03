@@ -13,7 +13,7 @@ import type { TenantDb } from '../tenant/db.ts';
 import { tenantOfOwner } from '../tenant/route.ts';
 import { ZaloError, zaloPhone } from '../zalo.ts';
 
-type ResidentRow = { id: number; full_name: string; phone: string | null; house_id: string; room_id: number | null; room_name: string | null };
+type ResidentRow = { id: number; full_name: string; phone: string | null; house_id: string; room_id: number | null; room_name: string | null; must_change_password: number };
 
 /**
  * Who the token belongs to, read fresh. issuedAt (the token's iat) must not be older than the
@@ -36,7 +36,7 @@ async function loadViewer(
     // else's landlord id finds nothing.
     const row = await (await tenantOfOwner(env, ownerId))
       .prepare(
-        `SELECT r.id, r.full_name, r.phone, r.house_id, r.room_id, rm.name AS room_name
+        `SELECT r.id, r.full_name, r.phone, r.house_id, r.room_id, rm.name AS room_name, r.must_change_password
            FROM residents r LEFT JOIN rooms rm ON rm.id = r.room_id
           WHERE r.id = ? AND r.status = 'approved' AND r.deleted_at IS NULL
             AND (r.password_changed_at IS NULL OR r.password_changed_at <= ?)`
@@ -44,7 +44,11 @@ async function loadViewer(
       .bind(sub, limit)
       .first<ResidentRow>();
     if (!row) return null;
-    return { kind, id: row.id, name: row.full_name, phone: row.phone, houseId: row.house_id, roomId: row.room_id, roomName: row.room_name };
+    // mustChangePassword: staff reset the password to a temporary one; the app asks for a new one before anything else.
+    return {
+      kind, id: row.id, name: row.full_name, phone: row.phone, houseId: row.house_id, roomId: row.room_id, roomName: row.room_name,
+      mustChangePassword: Boolean(row.must_change_password),
+    };
   }
 
   const staff = await db
@@ -118,7 +122,9 @@ async function signIn(c: Context<App>, account: Account, extra: Record<string, u
   await audit(c, actorOf(viewer), 'login', account.kind === 'resident' ? account.house_id : null, auditTarget);
   // Without TOTP_ENC_KEY the Developer signs in as before, with a warning (no self-lockout when deployed out of order).
   const warn = isDeveloper(viewer) ? { mfaUnavailable: true } : {};
-  return c.json({ success: true, token: await signToken(account.id, account.kind, c.env.JWT_SECRET, ownerId), viewer, ...warn, ...extra });
+  // A resident signing in with the temporary password staff gave them must choose a new one first.
+  const mustChange = viewer.kind === 'resident' && viewer.mustChangePassword ? { mustChangePassword: true } : {};
+  return c.json({ success: true, token: await signToken(account.id, account.kind, c.env.JWT_SECRET, ownerId), viewer, ...warn, ...mustChange, ...extra });
 }
 
 const needsMfa = (c: Context<App>, account: Account) => account.kind === 'staff' && account.role === 'developer' && totpConfigured(c.env);
@@ -391,8 +397,14 @@ export function registerAuth(app: Hono<App>) {
     if (!row || !(await verifyPassword(current, row.password_hash))) {
       return fail(c, 400, 'PASSWORD_WRONG', 'Mật khẩu hiện tại không đúng.');
     }
+    // The temporary password staff gave must not be kept as the "new" one.
+    if (viewer.kind === 'resident' && viewer.mustChangePassword && next === current) {
+      return fail(c, 400, 'PASSWORD_SAME', 'Mật khẩu mới phải khác mật khẩu tạm.');
+    }
     // Every other session of this account ends; this one continues with the fresh token returned here.
-    await db.prepare(`UPDATE ${table} SET password_hash = ?, password_changed_at = ? WHERE id = ?`)
+    // A resident's "must change password" mark (after a staff reset) is cleared by the same write.
+    const clearMark = viewer.kind === 'resident' ? ', must_change_password = 0' : '';
+    await db.prepare(`UPDATE ${table} SET password_hash = ?, password_changed_at = ?${clearMark} WHERE id = ?`)
       .bind(await hashPassword(next), Math.floor(Date.now() / 1000), viewer.id)
       .run();
     await audit(c, actorOf(viewer), 'change_password', viewer.kind === 'resident' ? viewer.houseId : null);

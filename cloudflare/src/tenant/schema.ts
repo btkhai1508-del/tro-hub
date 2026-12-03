@@ -382,4 +382,9 @@ ALTER TABLE houses ADD COLUMN fire_doc_no TEXT;
 ALTER TABLE houses ADD COLUMN fire_doc_date TEXT;
 ALTER TABLE houses ADD COLUMN legal_note TEXT;
 `,
+
+  // 0032: a resident whose password staff reset must change it at the next login. Mirrors D1 migration 0032.
+  `
+ALTER TABLE residents ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0;
+`,
 ];
