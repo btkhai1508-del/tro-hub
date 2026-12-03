@@ -130,7 +130,6 @@
 /* Grid Cards & Multi-Card Sections Cascade */
 .kit-page .grid > :where(.liquid-panel, .soft-card, .soft-surface, .kit-inset, .kit-data-surface),
 .admin-dashboard .grid > :where(.soft-surface, .soft-card, .liquid-panel, .admin-disclosure),
-.admin-dashboard-metrics > div,
 .kit-laundry-stats > div,
 .admin-utility-card,
 .admin-room-card,
@@ -142,7 +141,6 @@
 :where(
   .kit-page .grid,
   .admin-dashboard .grid,
-  .admin-dashboard-metrics,
   .kit-laundry-stats,
   .admin-workspace > .grid,
   #laundry-machine-results,
@@ -152,7 +150,6 @@
 :where(
   .kit-page .grid,
   .admin-dashboard .grid,
-  .admin-dashboard-metrics,
   .kit-laundry-stats,
   .admin-workspace > .grid,
   #laundry-machine-results,
@@ -162,7 +159,6 @@
 :where(
   .kit-page .grid,
   .admin-dashboard .grid,
-  .admin-dashboard-metrics,
   .kit-laundry-stats,
   .admin-workspace > .grid,
   #laundry-machine-results,
@@ -172,7 +168,6 @@
 :where(
   .kit-page .grid,
   .admin-dashboard .grid,
-  .admin-dashboard-metrics,
   .kit-laundry-stats,
   .admin-workspace > .grid,
   #laundry-machine-results,
@@ -356,7 +351,6 @@
   .kit-page :is(.liquid-panel, .soft-card, .soft-surface, .glass-card-3d, .apple-grouped-list, .kit-data-surface, .kit-reading-surface, .kit-form-surface):not(:is(.liquid-panel, .soft-card, .soft-surface, .glass-card-3d, .apple-grouped-list, .kit-data-surface, .kit-reading-surface, .kit-form-surface) *),
   .kit-page .grid > :where(.liquid-panel, .soft-card, .soft-surface, .kit-inset, .kit-data-surface),
   .admin-dashboard .grid > :where(.soft-surface, .soft-card, .liquid-panel, .admin-disclosure),
-  .admin-dashboard-metrics > div,
   .kit-laundry-stats > div,
   .admin-utility-card,
   .admin-room-card,
@@ -369,12 +363,12 @@
   .kit-page > :nth-child(3) { animation-delay: 100ms; }
   .kit-page > :nth-child(n+4) { animation-delay: 140ms; }
 
-  :where(.kit-page .grid, .admin-dashboard .grid, .admin-dashboard-metrics, .kit-laundry-stats, .admin-workspace > .grid, #laundry-machine-results, #admin-room-results) > :nth-child(1) { animation-delay: 30ms; }
-  :where(.kit-page .grid, .admin-dashboard .grid, .admin-dashboard-metrics, .kit-laundry-stats, .admin-workspace > .grid, #laundry-machine-results, #admin-room-results) > :nth-child(2) { animation-delay: 70ms; }
-  :where(.kit-page .grid, .admin-dashboard .grid, .admin-dashboard-metrics, .kit-laundry-stats, .admin-workspace > .grid, #laundry-machine-results, #admin-room-results) > :nth-child(3) { animation-delay: 110ms; }
-  :where(.kit-page .grid, .admin-dashboard .grid, .admin-dashboard-metrics, .kit-laundry-stats, .admin-workspace > .grid, #laundry-machine-results, #admin-room-results) > :nth-child(4) { animation-delay: 150ms; }
-  :where(.kit-page .grid, .admin-dashboard .grid, .admin-dashboard-metrics, .kit-laundry-stats, .admin-workspace > .grid, #laundry-machine-results, #admin-room-results) > :nth-child(5) { animation-delay: 190ms; }
-  :where(.kit-page .grid, .admin-dashboard .grid, .admin-dashboard-metrics, .kit-laundry-stats, .admin-workspace > .grid, #laundry-machine-results, #admin-room-results) > :nth-child(n+6) { animation-delay: 220ms; }
+  :where(.kit-page .grid, .admin-dashboard .grid, .kit-laundry-stats, .admin-workspace > .grid, #laundry-machine-results, #admin-room-results) > :nth-child(1) { animation-delay: 30ms; }
+  :where(.kit-page .grid, .admin-dashboard .grid, .kit-laundry-stats, .admin-workspace > .grid, #laundry-machine-results, #admin-room-results) > :nth-child(2) { animation-delay: 70ms; }
+  :where(.kit-page .grid, .admin-dashboard .grid, .kit-laundry-stats, .admin-workspace > .grid, #laundry-machine-results, #admin-room-results) > :nth-child(3) { animation-delay: 110ms; }
+  :where(.kit-page .grid, .admin-dashboard .grid, .kit-laundry-stats, .admin-workspace > .grid, #laundry-machine-results, #admin-room-results) > :nth-child(4) { animation-delay: 150ms; }
+  :where(.kit-page .grid, .admin-dashboard .grid, .kit-laundry-stats, .admin-workspace > .grid, #laundry-machine-results, #admin-room-results) > :nth-child(5) { animation-delay: 190ms; }
+  :where(.kit-page .grid, .admin-dashboard .grid, .kit-laundry-stats, .admin-workspace > .grid, #laundry-machine-results, #admin-room-results) > :nth-child(n+6) { animation-delay: 220ms; }
 
   .kit-list-row { animation: desk-row-enter 240ms var(--ease-glide) backwards; }
   .kit-list-row:nth-of-type(1) { animation-delay: 20ms; }
@@ -459,7 +453,6 @@
   :where(
     .kit-page .grid,
     .admin-dashboard .grid,
-    .admin-dashboard-metrics,
     .kit-laundry-stats,
     .admin-workspace > .grid,
     #laundry-machine-results,

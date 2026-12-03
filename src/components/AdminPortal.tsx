@@ -70,7 +70,8 @@ import { fetchPublicLink, useMonthLinks, usePaymentBlock } from '../lib/invoiceP
 import { InvoiceQrThumb } from './admin/InvoiceQrThumb';
 import { DocumentActions, DocumentSheet, useBuiltDocument } from './DocumentSheet';
 import { canonicalRoomId, pushUpdateToGoogleSheet } from '../services/googleSheetSyncService';
-import { UsageBarCharts } from './UsageBarCharts';
+import { ModernLineGraph } from './ModernLineGraph';
+import { DashboardCalendar } from './admin/DashboardCalendar';
 import { Background } from './Background';
 import { useSidebarLabels } from '../lib/useSidebarLabels';
 import { AccountDeleteDialog, AccountDeleteMode } from './AccountDeleteDialog';
@@ -2663,11 +2664,11 @@ export function AdminPortal() {
         {activeMenu === 'dashboard' && (
           <div className="space-y-4 sm:space-y-6 admin-dashboard">
             <div className="admin-dashboard-actions"><button type="button" onClick={() => setActiveMenu('rooms')} className="soft-button min-h-11 px-4"><Users size={20} />Phòng & khách</button></div>
-            {/* Grid 12 columns */}
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+            {/* One column below 1024px (Doanh thu, số liệu, lịch, biểu đồ); above: Doanh thu + biểu đồ left, số liệu + lịch right. */}
+            <div className="admin-dash-layout grid">
 
-              {/* Highlight Revenue Card (8 cols) */}
-              <div className="admin-revenue-card md:col-span-8 soft-surface p-6 sm:p-8 relative overflow-hidden group" data-testid="revenue-card"
+              {/* Highlight Revenue Card */}
+              <div className="admin-revenue-card admin-dash-revenue soft-surface p-6 sm:p-8 relative overflow-hidden group" data-testid="revenue-card"
                 onTouchStart={revenueScopes.length > 2 ? (e) => { const t = e.touches[0]; revenueSwipeRef.current = { x: t.clientX, y: t.clientY }; } : undefined}
                 onTouchEnd={revenueScopes.length > 2 ? (e) => {
                   const start = revenueSwipeRef.current; revenueSwipeRef.current = null;
@@ -2739,55 +2740,33 @@ export function AdminPortal() {
                 </div>
               </div>
 
-              {/* Right KPI Mini Cards (4 cols) */}
-              <AdminDisclosure className="md:col-span-4" title="Điện nước & cư dân"><div className="admin-dashboard-metrics space-y-4 flex flex-col justify-between">
-
-                {/* Electricity Card with 3D Icon */}
-                <div className="soft-card p-5 flex-1 flex flex-col justify-between">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-3">
-                      <IconElectricity3D size={42} className="shrink-0" />
-                      <div>
-                        <h3 className="type-h4 text-neutral-900 dark:text-white font-bold">Điện tiêu thụ</h3>
-                        <p data-testid="dash-dien" className="mt-0.5 whitespace-nowrap tabular-nums text-base font-bold text-neutral-900 dark:text-white font-num">{fmt(dashboardData?.dien ?? 0)} kWh</p>
-                      </div>
-                    </div>
+              {/* Điện, Nước, Cư dân, Xe máy in one card (2×2) */}
+              <AdminDisclosure className="admin-dash-stats" title="Điện nước & cư dân"><div data-testid="dash-stats" className="soft-card h-full p-2 sm:p-3">
+                <div className="admin-dash-stat-grid">
+                  <div className="admin-dash-stat">
+                    <IconElectricity3D size={36} className="shrink-0" />
+                    <div><h3 className="admin-dash-stat-label">Điện tiêu thụ</h3><p data-testid="dash-dien" className="admin-dash-stat-value font-num">{fmt(dashboardData?.dien ?? 0)} kWh</p></div>
+                  </div>
+                  <div className="admin-dash-stat">
+                    <IconWater3D size={36} className="shrink-0" />
+                    <div><h3 className="admin-dash-stat-label">Nước tiêu thụ</h3><p data-testid="dash-nuoc" className="admin-dash-stat-value font-num">{fmt(dashboardData?.nuoc ?? 0)} m³</p></div>
+                  </div>
+                  <div className="admin-dash-stat">
+                    <IconProfile3D size={36} className="shrink-0" />
+                    <div><h3 className="admin-dash-stat-label">Cư dân</h3><p data-testid="dash-nguoi" className="admin-dash-stat-value font-num">{dashboardData?.soNguoi ?? 0}</p></div>
+                  </div>
+                  <div className="admin-dash-stat">
+                    <IconLocation3D size={36} className="shrink-0" />
+                    <div><h3 className="admin-dash-stat-label">Xe máy</h3><p data-testid="dash-xe" className="admin-dash-stat-value font-num">{dashboardData?.soXe ?? 0}</p></div>
                   </div>
                 </div>
-
-                {/* Water Card with 3D Icon */}
-                <div className="soft-card p-5 flex-1 flex flex-col justify-between">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-3">
-                      <IconWater3D size={42} className="shrink-0" />
-                      <div>
-                        <h3 className="type-h4 text-neutral-900 dark:text-white font-bold">Nước tiêu thụ</h3>
-                        <p data-testid="dash-nuoc" className="mt-0.5 whitespace-nowrap tabular-nums text-base font-bold text-neutral-900 dark:text-white font-num">{fmt(dashboardData?.nuoc ?? 0)} m³</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Occupants & Bikes Card with 3D Icons */}
-                <div className="admin-people-card soft-card p-4 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <IconProfile3D size={38} className="shrink-0 drop-shadow-xs" />
-                    <p className="text-xs font-bold text-neutral-800 dark:text-white">Cư dân: <span className="font-num">{dashboardData?.soNguoi ?? 0}</span></p>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <IconLocation3D size={38} className="shrink-0 drop-shadow-xs" />
-                    <p data-testid="dash-xe" className="text-xs font-bold text-neutral-800 dark:text-white">Xe máy: <span className="font-num">{dashboardData?.soXe ?? 0}</span></p>
-                  </div>
-                </div>
-
               </div></AdminDisclosure>
 
-              {/* =========================================================================
-                  LINE GRAPH (BIỂU ĐỒ ĐIỆN NƯỚC: 6 THÁNG GẦN NHẤT THIẾT KẾ CHUẨN HIỆN ĐẠI)
-                 ========================================================================= */}
-              <AdminDisclosure className="md:col-span-12" title="Xu hướng điện nước"><div className="soft-card p-5 sm:p-7 space-y-4">
-                <UsageBarCharts
+              <DashboardCalendar className="admin-dash-calendar" />
+
+              {/* Usage trend: smooth line graph, same width as Doanh thu on desktop */}
+              <AdminDisclosure className="admin-dash-trend" title="Xu hướng điện nước"><div className="soft-card h-full p-5 sm:p-7 space-y-4">
+                <ModernLineGraph
                   data={dashboardData?.usageTrend || []}
                   selectedMonth={selectedMonth}
                   onSelectMonth={(m) => {
