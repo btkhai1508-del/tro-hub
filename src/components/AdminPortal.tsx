@@ -307,6 +307,16 @@ function useFadeSwap<T>(value: T, halfMs = 175): { shown: T; hidden: boolean } {
   return { shown, hidden };
 }
 
+/** "Ngày 5 tháng 12 năm 2026" (the declaration's signature line) <-> "2026-12-05" (a date input). */
+function sigDateToIso(text: string): string {
+  const m = /(\d{1,2})\D+(\d{1,2})\D+(\d{4})/.exec(text || '');
+  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';
+}
+function isoToSigDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return m ? `Ngày ${Number(m[3])} tháng ${Number(m[2])} năm ${m[1]}` : '';
+}
+
 export function AdminPortal() {
   const navigate = useNavigate();
   const { logoutUser, addNotification, registerResident, registeredAccounts, updateAccountStatus, forgetRegisteredAccount } = useApp();
@@ -3782,81 +3792,15 @@ export function AdminPortal() {
             )}
 
 
-            <div className="soft-card space-y-4 p-4 sm:p-6">
-              <h3 className="text-sm font-bold text-neutral-900 dark:text-white">Số liệu kê khai tháng {selectedMonth}</h3>
-              {/* Entry table: edits here, the sheet below is the PDF itself */}
-              <table className="admin-declaration-table w-full border-collapse border border-neutral-300 dark:border-neutral-700 text-xs sm:text-sm">
-                <thead>
-                  <tr className="bg-neutral-100 border-b border-neutral-300 dark:border-neutral-700">
-                    <th className="border border-neutral-300 dark:border-neutral-700 p-2 text-center w-28">Ngày tháng</th>
-                    <th className="border border-neutral-300 dark:border-neutral-700 p-2 text-center">Diễn giải</th>
-                    <th className="border border-neutral-300 dark:border-neutral-700 p-2 text-center w-36">Số tiền (VNĐ)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {declarationRows.map((row, idx) => (
-                    <tr key={idx} className="border-b border-neutral-300 dark:border-neutral-700">
-                      <td data-label="Ngày tháng" className="border border-neutral-300 dark:border-neutral-700 p-2 text-center">
-                        <input
-                          type="text"
-                          aria-label={'Ngày đóng dòng ' + (idx + 1)} inputMode="numeric" value={row.date || ''}
-                          onChange={e => {
-                            const updated = [...declarationRows];
-                            updated[idx].date = e.target.value;
-                            setDeclarationRows(updated);
-                          }}
-                          placeholder="DD/MM/YYYY" {...autoSaveProps}
-                          className="w-full text-center bg-transparent border-none outline-none text-xs sm:text-sm"
-                        />
-                      </td>
-                      <td data-label="Người đóng / Phòng" className="border border-neutral-300 dark:border-neutral-700 p-2">
-                        <input
-                          type="text"
-                          aria-label={'Người đóng hoặc phòng dòng ' + (idx + 1)} value={row.person || ''}
-                          onChange={e => {
-                            const updated = [...declarationRows];
-                            updated[idx].person = e.target.value;
-                            setDeclarationRows(updated);
-                          }}
-                          placeholder="Nhập tên người thuê..." {...autoSaveProps}
-                          className="w-full bg-transparent border-none outline-none text-xs sm:text-sm"
-                        />
-                      </td>
-                      <td data-label="Số tiền (VNĐ)" className="border border-neutral-300 dark:border-neutral-700 p-2 text-right">
-                        <input
-                          type="number"
-                          aria-label={'Số tiền dòng ' + (idx + 1)} inputMode="numeric" value={row.amount || ''}
-                          onChange={e => {
-                            const updated = [...declarationRows];
-                            updated[idx].amount = Number(e.target.value) || 0;
-                            setDeclarationRows(updated);
-                          }}
-                          placeholder="0" {...autoSaveProps}
-                          className="w-full text-right bg-transparent border-none outline-none text-xs sm:text-sm font-bold"
-                        />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr className="bg-neutral-50 font-bold border-t-2 border-neutral-300 dark:border-neutral-700">
-                    <td colSpan={2} className="border border-neutral-300 dark:border-neutral-700 p-2.5 text-right uppercase">
-                      Tổng cộng doanh thu:
-                    </td>
-                    <td className="whitespace-nowrap tabular-nums border border-neutral-300 dark:border-neutral-700 p-2.5 text-right font-bold text-sm font-num">
-                      {fmt(declarationRows.reduce((a, b) => a + (Number(b.amount) || 0), 0))} đ
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
+            <div className="soft-card p-4 sm:p-6">
               <label className="block">
                 <span className="mb-1.5 block text-[11px] font-bold uppercase text-neutral-600 dark:text-neutral-300">Ngày ký</span>
                 <input
-                  type="text"
-                  value={declarationSigDate}
-                  onChange={e => setDeclarationSigDate(e.target.value)}
-                  placeholder="Ngày ... tháng ... năm ..." {...autoSaveProps}
-                  className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-sm font-semibold text-neutral-900 outline-none focus:ring-2 focus:ring-neutral-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white sm:max-w-sm"
+                  type="date"
+                  value={sigDateToIso(declarationSigDate)}
+                  onChange={e => setDeclarationSigDate(isoToSigDate(e.target.value))}
+                  {...autoSaveProps}
+                  className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-sm font-semibold text-neutral-900 outline-none focus:ring-2 focus:ring-neutral-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white sm:max-w-xs"
                 />
               </label>
             </div>
