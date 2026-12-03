@@ -156,8 +156,8 @@ export function useContactPhone(houseId?: string): string {
   return phone;
 }
 
-/** Developer support address shown to Chủ trọ (set VITE_SUPPORT_EMAIL at build time). */
-export const SUPPORT_EMAIL: string = (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined)?.trim() || '';
+/** Developer support address shown to Chủ trọ (VITE_SUPPORT_EMAIL at build time overrides it). */
+export const SUPPORT_EMAIL: string = (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined)?.trim() || 'btkhai1508@gmail.com';
 
 export type SupportContact =
   | { kind: 'phone'; label: string; phone: string }
