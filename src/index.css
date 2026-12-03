@@ -237,19 +237,6 @@
 /* Exact artwork embedded in the supplied Materials light/dark SVGs. */
 .app-wallpaper { background: #ffffff; }
 .dark .app-wallpaper { background: #09090b; }
-.wallpaper-art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  filter: none;
-  user-select: none;
-  /* The artwork fades into the page colour: 50% in light mode, 70% in dark mode. */
-  opacity: 0.5;
-}
-.dark .wallpaper-art { opacity: 0.7; }
 .wallpaper-overlay {
   position: absolute;
   inset: 0;
@@ -264,16 +251,14 @@
 .dark .wallpaper-overlay:not(.wallpaper-overlay-login) { background: transparent; }
 /* Daily Unsplash photo (src/lib/useDailyBackground.ts): same opacity rule as the artwork (50% light / 70% dark),
    faded in only once loaded; the artwork fades out under it. Its average colour sits behind the image. */
-.wallpaper-art { transition: opacity 600ms ease; }
-.app-wallpaper .wallpaper-art.wallpaper-art-hidden { opacity: 0; }
 .wallpaper-photo {
   position: absolute;
   inset: 0;
   opacity: 0;
   transition: opacity 700ms ease;
 }
-.wallpaper-photo[data-active='true'] { opacity: 0.5; }
-.dark .wallpaper-photo[data-active='true'] { opacity: 0.7; }
+.wallpaper-photo[data-active='true'] { opacity: 0.8; }
+.dark .wallpaper-photo[data-active='true'] { opacity: 0.85; }
 .wallpaper-photo-img {
   position: absolute;
   inset: 0;
@@ -295,7 +280,7 @@
 .dark .wallpaper-photo-veil { background: rgba(0, 0, 0, 0.32); }
 .wallpaper-photo-veil[data-on='true'] { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
-  .wallpaper-art, .wallpaper-photo, .wallpaper-photo-veil { transition: none; }
+  .wallpaper-photo, .wallpaper-photo-veil { transition: none; }
 }
 .photo-credit {
   font-size: 11px;
