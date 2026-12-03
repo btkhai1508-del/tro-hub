@@ -204,3 +204,17 @@ describe.each(BACKENDS)('số liên hệ ban quản lý (%s)', (backend) => {
     expect(await contactOf(PHONES.residentLvc, 'LVC')).toBe('0999999999');
   });
 });
+
+describe.each(BACKENDS)('số liên hệ cho màn hình quản lý (%s)', (backend) => {
+  beforeEach(() => seedWorld(backend));
+
+  it('quản lý và chủ trọ đọc được số liên hệ; landlordPhone bỏ qua quản lý', async () => {
+    for (const phone of [PHONES.manager, PHONES.owner]) {
+      const res = await api('/api/houses/TRUNG_KIM/contact', {}, await login(phone));
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ phone: PHONES.manager, landlordPhone: PHONES.owner });
+    }
+    const lvc = await api('/api/houses/LVC/contact', {}, await login(PHONES.owner));
+    expect(await lvc.json()).toMatchObject({ phone: PHONES.owner, landlordPhone: PHONES.owner });
+  });
+});

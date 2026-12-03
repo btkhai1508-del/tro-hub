@@ -79,6 +79,7 @@ import { ExportFilePanel } from './ExportFilePanel';
 import { mergePaidRooms, rowsSignature } from '../lib/declarationRows';
 import { paidDay } from '../lib/utils';
 import { ManagerAccounts } from './ManagerAccounts';
+import { ContactFooter } from './ContactFooter';
 import { ResidentPasswordReset, type ResetTarget } from './admin/ResidentPasswordReset';
 import { ADMIN_ROOM, createAccountOnWorker, useAccountTargets, useEnabledModules } from '../lib/workerAccounts';
 import { useWorkerViewer } from '../lib/paymentPortal';
@@ -2442,7 +2443,7 @@ export function AdminPortal() {
           MAIN ADMIN WORKSPACE (Aligning with resident page layout & margin)
           ========================================================================= */}
       <main className={cn(
-        "admin-workspace flex-1 min-w-0 p-4 sm:p-6 md:p-7 pb-[calc(112px+env(safe-area-inset-bottom))] lg:pb-6 min-h-screen relative z-10 w-full max-w-[1260px] mx-auto ",
+        "admin-workspace dock-clear flex-1 min-w-0 p-4 sm:p-6 md:p-7 lg:pb-6 min-h-screen relative z-10 w-full max-w-[1260px] mx-auto ",
         isSidebarCollapsed ? "lg:ml-[137px]" : "lg:ml-[292px]"
       )}>
 
@@ -4963,6 +4964,7 @@ export function AdminPortal() {
           </div>
         )}
 
+        <ContactFooter houseId={selectedHouseId || undefined} />
       </main>
 
       {/* =========================================================================

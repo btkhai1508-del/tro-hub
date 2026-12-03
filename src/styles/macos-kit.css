@@ -364,3 +364,9 @@ aside[data-sidebar-labels="opening"] :is(.liquid-panel, #resident-sidebar-conten
 @media print {
   .kit-data-surface, .kit-reading-surface, .kit-form-surface { background: #fff; color: #171717; box-shadow: none; }
 }
+
+/* Pages under the floating bottom bar (phones): room for the bar, its safe area and 24px, so the contact footer ends above it.
+   --dock-clearance is measured from the bar itself (src/lib/useDockClearance.ts); the fallback is its usual height. */
+@media (max-width: 1023.98px) {
+  .dock-clear { padding-bottom: calc(var(--dock-clearance, calc(80px + env(safe-area-inset-bottom))) + 24px) !important; }
+}

@@ -11,6 +11,7 @@ export interface WorkerViewer {
   kind: 'resident' | 'staff';
   id: number;
   name: string;
+  phone?: string | null;
   role?: 'owner' | 'manager';
   houseId?: string;
   houseIds?: string[];
@@ -124,24 +125,34 @@ export function usePaymentPortal(): PaymentPortal {
 const CONTACT_KEY = 'tro-hub:contact-phone';
 export const DEFAULT_CONTACT_PHONE = '0902371800';
 
-/** Phone residents call: the house's Ban Quản Lý Trọ, else the landlord. Remembered so the login page can show it too. */
-export function useContactPhone(): string {
+/**
+ * Phone to call about a house: its Ban Quản Lý Trọ, else the landlord. A resident's is remembered so the
+ * login page can show it too. Staff see the contact of `houseId` (or their first house); a manager who is
+ * that contact sees the landlord's number instead.
+ */
+export function useContactPhone(houseId?: string): string {
   const [phone, setPhone] = useState<string>(() => {
     try { return localStorage.getItem(CONTACT_KEY) || DEFAULT_CONTACT_PHONE; } catch { return DEFAULT_CONTACT_PHONE; }
   });
   useEffect(() => {
     let alive = true;
     loadWorkerViewer()
-      .then((viewer) => (viewer?.kind === 'resident' && viewer.houseId ? workerFetch(`/api/houses/${encodeURIComponent(viewer.houseId)}/contact`) : null))
-      .then((res) => (res?.ok ? res.json() : null))
-      .then((data) => {
+      .then(async (viewer) => {
+        const house = viewer?.kind === 'resident' ? viewer.houseId : houseId || viewer?.houseIds?.[0];
+        if (!viewer || !house) return;
+        const res = await workerFetch(`/api/houses/${encodeURIComponent(house)}/contact`);
+        const data = res.ok ? await res.json() : null;
         if (!alive || !data?.success || !data.phone) return;
-        setPhone(data.phone);
-        try { localStorage.setItem(CONTACT_KEY, data.phone); } catch { /* private mode */ }
+        if (viewer.kind === 'resident') {
+          setPhone(data.phone);
+          try { localStorage.setItem(CONTACT_KEY, data.phone); } catch { /* private mode */ }
+        } else {
+          setPhone(data.phone === viewer.phone && data.landlordPhone ? data.landlordPhone : data.phone);
+        }
       })
       .catch(() => {});
     return () => { alive = false; };
-  }, []);
+  }, [houseId]);
   return phone;
 }
 
