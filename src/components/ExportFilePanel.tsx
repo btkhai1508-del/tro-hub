@@ -62,14 +62,28 @@ export function ExportFilePanel({ onBack }: { onBack: () => void }) {
     setBusy(true);
     setMessage(null);
     try {
-      const sections: { sheet: string; title: string; rows: ReportRow[] }[] = [];
-      const used = new Set<string>();
+      // Rows of every chosen house for every month.
+      const data = new Map<string, ReportRow[]>();
       for (const house of chosen) {
         for (const month of months) {
           const r = await workerCall<{ rooms: any[] }>(`/api/admin/rooms?month=${encodeURIComponent(month)}&houseId=${encodeURIComponent(house.id)}`);
           if (!r.ok) throw new Error(r.error || 'Chưa tải được dữ liệu.');
-          const title = `${house.name} - Tháng ${month}`;
-          sections.push({ sheet: sheetName(months.length > 1 ? `${house.name} ${month.replace('/', '-')}` : house.name, used), title, rows: buildReportRows(r.data?.rooms ?? []) });
+          data.set(`${house.id}|${month}`, buildReportRows(r.data?.rooms ?? []));
+        }
+      }
+      const used = new Set<string>();
+      const sections: { sheet: string; title: string; rows: ReportRow[]; groups?: { name: string; rows: ReportRow[] }[] }[] = [];
+      if (format === 'xlsx' && chosen.length > 1) {
+        // Excel: the houses share one sheet per month, each under its own heading.
+        for (const month of months) {
+          const groups = chosen.map((h) => ({ name: h.name, rows: data.get(`${h.id}|${month}`) ?? [] }));
+          sections.push({ sheet: sheetName(`Tháng ${month.replace('/', '-')}`, used), title: `Tất cả căn - Tháng ${month}`, rows: groups.flatMap((g) => g.rows), groups });
+        }
+      } else {
+        for (const house of chosen) {
+          for (const month of months) {
+            sections.push({ sheet: sheetName(months.length > 1 ? `${house.name} ${month.replace('/', '-')}` : house.name, used), title: `${house.name} - Tháng ${month}`, rows: data.get(`${house.id}|${month}`) ?? [] });
+          }
         }
       }
       const base = chosen.length === 1 ? chosen[0].name : 'tat-ca-can';

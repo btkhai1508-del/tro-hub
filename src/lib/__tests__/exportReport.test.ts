@@ -80,3 +80,15 @@ test('xlsx file reads back with the same figures as the report rows', async () =
   assert.equal(data[4][15], 3300000 + 3325000);
   assert.equal(data[3][17], '05/11/2026');
 });
+
+test('several houses share one sheet: heading and total per house, then the grand total', () => {
+  const a = build([{ room: '101', occupants: [{ name: 'A' }], invoiceId: 1, tongTien: 1000000 }]);
+  const b = build([{ room: '201', occupants: [{ name: 'B' }], invoiceId: 2, tongTien: 2500000 }]);
+  const cells = sheetCells({ sheet: 'Tháng 12-2026', title: 'Tất cả căn - Tháng 12/2026', rows: [...a, ...b], groups: [{ name: 'Nhà A', rows: a }, { name: 'Nhà B', rows: b }] });
+  const first = cells.map((r) => r[0]?.value ?? null);
+  assert.deepEqual(first, ['Tất cả căn - Tháng 12/2026', 'Phòng', 'Nhà A', '101', 'Tổng Nhà A', 'Nhà B', '201', 'Tổng Nhà B', 'Tổng cộng']);
+  const tong = REPORT_COLUMNS.findIndex((c) => c.key === 'tong');
+  assert.equal(cells[4][tong].value, 1000000);
+  assert.equal(cells[7][tong].value, 2500000);
+  assert.equal(cells[8][tong].value, 3500000);
+});
