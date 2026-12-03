@@ -90,6 +90,25 @@ describe.each(BACKENDS)('staff resets a resident password [%s]', (backend) => {
     expect(again.mustChangePassword).toBeUndefined();
   });
 
+  it('with a temporary password the API only allows the password change and who-am-I reads', async () => {
+    const id = await residentId(PHONES.residentTk);
+    const { password } = (await (await reset(id, 'TRUNG_KIM', await login(PHONES.owner))).json()) as { password: string };
+    const token = ((await (await api('/api/auth/login', json({ phone: PHONES.residentTk, password }))).json()) as { token: string }).token;
+    const auth = { headers: { Authorization: `Bearer ${token}` } };
+
+    expect((await api('/api/me', auth)).status).toBe(200);
+    expect((await api('/api/houses/TRUNG_KIM/contact', auth)).status).toBe(200);
+    const blocked = await api('/api/notifications', auth);
+    expect(blocked.status).toBe(403);
+    expect(await blocked.json()).toMatchObject({ success: false, errorCode: 'PASSWORD_CHANGE_REQUIRED' });
+    expect((await api('/api/profile/update', json({ fullName: 'X' }, token))).status).toBe(403);
+
+    const changed = await api('/api/auth/change-password', json({ currentPassword: password, newPassword: 'moimoi1' }), token);
+    expect(changed.status).toBe(200);
+    const fresh = ((await changed.json()) as { token: string }).token;
+    expect((await api('/api/notifications', { headers: { Authorization: `Bearer ${fresh}` } })).status).toBe(200);
+  });
+
   it('a manager resets a resident of their own house only', async () => {
     const manager = await login(PHONES.manager); // Ban Quản Lý Trọ of TRUNG_KIM only
     const tk = await residentId(PHONES.residentTk);

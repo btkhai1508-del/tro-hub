@@ -64,6 +64,13 @@ async function loadViewer(
   return { kind, id: staff.id, name: staff.full_name, phone: staff.phone, role: staff.role, houseIds: houses.results.map((h) => h.house_id) };
 }
 
+/** What a resident with a temporary password can still call: the password change and the reads the forced screen needs. */
+export function allowedBeforePasswordChange(method: string, path: string): boolean {
+  if (path === '/api/auth/change-password') return true;
+  if (method !== 'GET') return false;
+  return path === '/api/me' || path === '/api/me/avatar' || path === '/api/tenant/session' || /^\/api\/houses\/[^/]+\/contact$/.test(path);
+}
+
 export async function requireAuth(c: Context<App>, next: Next) {
   const token = c.req.header('Authorization')?.replace(/^Bearer\s+/i, '') ?? '';
   const payload = token ? await verifyToken(token, c.env.JWT_SECRET) : null;
@@ -72,6 +79,10 @@ export async function requireAuth(c: Context<App>, next: Next) {
   // A Developer session counts only once the 6-digit code was checked (sessions from before two-step login end here).
   if (isDeveloper(viewer) && totpConfigured(c.env) && payload.mfa !== 1) {
     return fail(c, 401, 'AUTH_MFA_REQUIRED', 'Vui lòng đăng nhập lại và nhập mã xác thực 6 số.');
+  }
+  // A resident signed in with a temporary password (staff reset it) may only read who they are and set a new password.
+  if (viewer.kind === 'resident' && viewer.mustChangePassword && !allowedBeforePasswordChange(c.req.method, new URL(c.req.url).pathname)) {
+    return fail(c, 403, 'PASSWORD_CHANGE_REQUIRED', 'Vui lòng đặt mật khẩu mới trước khi tiếp tục.');
   }
   c.set('viewer', viewer);
   await next();
