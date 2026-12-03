@@ -1,4 +1,4 @@
-import { formatPhoneSpaced, useContactPhone } from '../lib/paymentPortal';
+import { formatPhoneSpaced, useSupportContact } from '../lib/paymentPortal';
 import { useDockClearance } from '../lib/useDockClearance';
 
 /**
@@ -6,11 +6,19 @@ import { useDockClearance } from '../lib/useDockClearance';
  * Sits at the end of the scrolled content; the page's `.dock-clear` padding keeps it above the bar.
  */
 export function ContactFooter({ houseId }: { houseId?: string }) {
-  const phone = useContactPhone(houseId);
+  const contact = useSupportContact(houseId);
   useDockClearance();
+  if (!contact) return <div className="lg:hidden pt-6" aria-hidden="true" />;
   return (
     <footer className="lg:hidden px-4 pt-6 text-center apple-subheadline kit-text-secondary">
-      Liên hệ ban quản lý: <a href={`tel:${phone}`} className="font-semibold underline-offset-2 whitespace-nowrap font-num">{formatPhoneSpaced(phone)}</a> · <a href={`https://zalo.me/${phone}`} target="_blank" rel="noopener noreferrer" className="font-semibold underline-offset-2">Zalo</a>
+      {contact.label}:{' '}
+      {contact.kind === 'email' ? (
+        <a href={`mailto:${contact.email}`} className="font-semibold underline-offset-2 break-all select-all">{contact.email}</a>
+      ) : (
+        <>
+          <a href={`tel:${contact.phone}`} className="font-semibold underline-offset-2 whitespace-nowrap font-num">{formatPhoneSpaced(contact.phone)}</a> · <a href={`https://zalo.me/${contact.phone}`} target="_blank" rel="noopener noreferrer" className="font-semibold underline-offset-2">Zalo</a>
+        </>
+      )}
     </footer>
   );
 }

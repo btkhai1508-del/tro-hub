@@ -156,6 +156,33 @@ export function useContactPhone(houseId?: string): string {
   return phone;
 }
 
+/** Developer support address shown to Chủ trọ (set VITE_SUPPORT_EMAIL at build time). */
+export const SUPPORT_EMAIL: string = (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined)?.trim() || '';
+
+export type SupportContact =
+  | { kind: 'phone'; label: string; phone: string }
+  | { kind: 'email'; label: string; email: string }
+  | null;
+
+/**
+ * Who to contact, by role: a resident calls their Ban Quản Lý Trọ (else the Chủ trọ), a manager calls the
+ * Chủ trọ, and a Chủ trọ sends feedback to the developer by email.
+ */
+export function useSupportContact(houseId?: string): SupportContact {
+  const phone = useContactPhone(houseId);
+  const [role, setRole] = useState<'resident' | 'owner' | 'manager' | null>(null);
+  useEffect(() => {
+    let alive = true;
+    loadWorkerViewer()
+      .then((v) => { if (alive) setRole(v?.kind === 'resident' ? 'resident' : v?.role ?? null); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  if (role === 'owner') return SUPPORT_EMAIL ? { kind: 'email', label: 'Góp ý, hỗ trợ', email: SUPPORT_EMAIL } : null;
+  if (role === 'manager') return { kind: 'phone', label: 'Liên hệ chủ trọ', phone };
+  return { kind: 'phone', label: 'Liên hệ ban quản lý', phone };
+}
+
 export function formatPhoneSpaced(p: string): string {
   const d = p.replace(/\D/g, '');
   return d.length === 10 ? `${d.slice(0, 4)} ${d.slice(4, 7)} ${d.slice(7)}` : p;
