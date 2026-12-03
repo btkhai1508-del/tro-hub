@@ -21,6 +21,7 @@ import { registerSession } from './routes/session.ts';
 import { registerPublicInvoice } from './routes/publicInvoice.ts';
 import { registerAvatar } from './routes/avatar.ts';
 import { registerRegisterLinks } from './routes/registerLinks.ts';
+import { registerBackground } from './routes/background.ts';
 
 export { TenantStore } from './tenant/store.ts';
 
@@ -32,6 +33,7 @@ app.use('/api/*', (c, next) => {
 });
 
 registerAuth(app);
+registerBackground(app); // public: the login page shows the photo too
 
 app.use('/api/houses', requireAuth);
 app.use('/api/houses/*', requireAuth);

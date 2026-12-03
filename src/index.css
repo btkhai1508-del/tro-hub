@@ -262,6 +262,53 @@
 /* The app pages rely on the artwork opacity above instead of an extra veil (the login page keeps its veil). */
 .wallpaper-overlay:not(.wallpaper-overlay-login),
 .dark .wallpaper-overlay:not(.wallpaper-overlay-login) { background: transparent; }
+/* Daily Unsplash photo (src/lib/useDailyBackground.ts): same opacity rule as the artwork (50% light / 70% dark),
+   faded in only once loaded; the artwork fades out under it. Its average colour sits behind the image. */
+.wallpaper-art { transition: opacity 600ms ease; }
+.app-wallpaper .wallpaper-art.wallpaper-art-hidden { opacity: 0; }
+.wallpaper-photo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+.wallpaper-photo[data-active='true'] { opacity: 0.5; }
+.dark .wallpaper-photo[data-active='true'] { opacity: 0.7; }
+.wallpaper-photo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+}
+/* A photo has more contrast than the artwork: a light veil (light mode) or a dark one (dark mode) keeps text readable. */
+.wallpaper-photo-veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: rgba(255, 255, 255, 0.22);
+  transition: opacity 700ms ease;
+  pointer-events: none;
+}
+.dark .wallpaper-photo-veil { background: rgba(0, 0, 0, 0.32); }
+.wallpaper-photo-veil[data-on='true'] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .wallpaper-art, .wallpaper-photo, .wallpaper-photo-veil { transition: none; }
+}
+.photo-credit {
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--text-secondary, rgba(60, 60, 67, 0.72));
+  white-space: nowrap;
+}
+.photo-credit a { color: inherit; font-weight: 500; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 2px; }
+.photo-credit a:hover, .photo-credit a:focus-visible { text-decoration-color: currentColor; }
+.photo-credit.fixed, .photo-credit.absolute { text-shadow: 0 0 6px rgba(255, 255, 255, 0.85); }
+.dark .photo-credit.fixed, .dark .photo-credit.absolute { text-shadow: 0 0 6px rgba(0, 0, 0, 0.85); }
 @media (prefers-reduced-transparency: reduce) {
   .wallpaper-overlay, .wallpaper-overlay-login, .wallpaper-overlay:not(.wallpaper-overlay-login) { background: rgba(255, 255, 255, 0.85); }
   .dark .wallpaper-overlay, .dark .wallpaper-overlay-login, .dark .wallpaper-overlay:not(.wallpaper-overlay-login) { background: rgba(9, 9, 11, 0.85); }

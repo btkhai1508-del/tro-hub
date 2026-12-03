@@ -29,6 +29,8 @@ export interface Env {
   BANKHUB_ALLOW_LOCAL?: string; // '1': cho BANKHUB_BASE là http://localhost (chỉ khi chạy thử)
   PUBLIC_APP_ORIGIN?: string; // địa chỉ app cho link thanh toán công khai (/#/pay/<token>), mặc định https://tro-hub.onrender.com
   BANKHUB_IPN_KEY?: string; // Apikey SePay gửi kèm IPN và webhook Bank Hub (secret); không đặt = từ chối hết
+  UNSPLASH_ACCESS_KEY?: string; // (secret) Access Key ứng dụng Unsplash cho ảnh nền mỗi ngày; không đặt = app dùng ảnh nền có sẵn
+  UNSPLASH_BACKGROUND?: string; // (secret) tên khác của cùng khoá Unsplash (đã đặt trên Cloudflare dưới tên này)
 }
 
 /** Who is calling, read fresh from D1 on every request. */

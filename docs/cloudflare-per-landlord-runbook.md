@@ -192,3 +192,11 @@ Cài đặt `settings.house_delete_mode`, chỉ Developer đổi được (tab L
 - `immediate`: `POST /api/dev/houses/:houseId/delete` xoá hẳn ngay (cùng hàm `purgeHouse` với cron), trả `{success, deleted: true}`, audit `house_delete_now` kèm số phòng/cư dân/hoá đơn/thu tiền đã xoá. Không sao lưu, không hoàn tác. Chỉ dùng cho tài khoản thử nghiệm. Nếu kho của chủ trọ đang chuyển/khoá thì trả 409 `HOUSE_BUSY`, không xoá gì. Các căn đang chờ xoá từ trước không bị đụng, cron vẫn xử lý.
 
 Dọn tài khoản thử: bật `immediate`, xoá từng căn, rồi bấm "Xoá chủ trọ" (chủ trọ không còn căn và chưa có hoá đơn phí). Xong việc thì chuyển lại `grace`.
+
+## Ảnh nền Unsplash mỗi ngày
+
+`GET /api/background` (công khai, trang đăng nhập cũng dùng) trả `{ success, date, light, dark }`: kiểu ảnh nền Windows, một phong cảnh ban ngày cho giao diện sáng và phong cảnh đêm / chạng vạng cho giao diện tối (chọn theo độ sáng màu trung bình, bỏ ảnh có người hoặc chữ), chọn một lần mỗi ngày (giờ Việt Nam) rồi lưu ở `settings.unsplash_daily`. Ảnh tải thẳng từ images.unsplash.com, không chép vào repo; app hiện dòng "Ảnh: <tác giả> / Unsplash" theo quy định của Unsplash và Worker báo lượt dùng ảnh (`download_location`).
+
+- Bật: tạo ứng dụng trên unsplash.com/developers, lấy **Access Key**, rồi `npx wrangler secret put UNSPLASH_ACCESS_KEY` (không in giá trị ra). Worker cũng đọc khoá dưới tên `UNSPLASH_BACKGROUND` (tên đang đặt trên Cloudflare). Bản Demo cho 50 lượt/giờ, Worker chỉ gọi 2 lượt mỗi ngày (+ 2 lượt báo tải).
+- Không đặt khoá, Unsplash lỗi, hết lượt hoặc quá 4 giây: trả ảnh của ngày gần nhất đã lưu, chưa có thì `light/dark = null` và app giữ ảnh nền có sẵn. Lỗi thì thử lại sau 1 giờ.
+- Tắt: xoá secret (`UNSPLASH_ACCESS_KEY` / `UNSPLASH_BACKGROUND`) rồi xoá dòng `settings.unsplash_daily`.
