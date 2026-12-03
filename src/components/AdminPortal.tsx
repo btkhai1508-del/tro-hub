@@ -47,7 +47,8 @@ import {
   User,
   ArrowRight,
   ShieldAlert,
-  Pencil
+  Pencil,
+  KeyRound
 } from './AppIcons';
 import { useApp, RegisteredAccount } from '../context/AppContext';
 import { useTheme } from '../context/ThemeContext';
@@ -78,6 +79,7 @@ import { ExportFilePanel } from './ExportFilePanel';
 import { mergePaidRooms, rowsSignature } from '../lib/declarationRows';
 import { paidDay } from '../lib/utils';
 import { ManagerAccounts } from './ManagerAccounts';
+import { ResidentPasswordReset, type ResetTarget } from './admin/ResidentPasswordReset';
 import { ADMIN_ROOM, createAccountOnWorker, useAccountTargets, useEnabledModules } from '../lib/workerAccounts';
 import { useWorkerViewer } from '../lib/paymentPortal';
 import {
@@ -338,7 +340,9 @@ export function AdminPortal() {
   // Tạo tài khoản mới (worker staff): fill it in for the resident, or send them a link to fill in themselves.
   const [createMode, setCreateMode] = useState<'fill' | 'link'>('fill');
   const [viewingAccount, setViewingAccount] = useState<RegisteredAccount | null>(null);
-  const [sheetAccounts, setSheetAccounts] = useState<(RegisteredAccount & { isAdmin?: boolean })[]>([]);
+  const [sheetAccounts, setSheetAccounts] = useState<(RegisteredAccount & { isAdmin?: boolean; residentId?: number; houseId?: string })[]>([]);
+  // Đặt lại mật khẩu cư dân (worker mode): the resident being reset, while its dialog is open.
+  const [passwordReset, setPasswordReset] = useState<ResetTarget | null>(null);
   const [accountSearch, setAccountSearch] = useState('');
   const [accountDeletion, setAccountDeletion] = useState<{ account: RegisteredAccount; mode: AccountDeleteMode } | null>(null);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
@@ -896,7 +900,7 @@ export function AdminPortal() {
   }, [activeMenu]);
 
   // The sheet is the source of truth, newest requests first; accounts only on this device follow it.
-  const allAccounts = useMemo(() => {
+  const allAccounts = useMemo((): (RegisteredAccount & { isAdmin?: boolean; residentId?: number; houseId?: string })[] => {
     const digits = (phone: string) => phone.replace(/\D/g, '').slice(-9);
     const known = new Set(sheetAccounts.map(acc => digits(acc.phone)));
     const order = { pending: 0, rejected: 1, approved: 2 };
@@ -4489,6 +4493,8 @@ export function AdminPortal() {
                       {shownAccounts.map((acc) => {
                         const isApproved = acc.status === 'approved';
                         const isRejected = acc.status === 'rejected';
+                        const canReset = workerMode && isApproved && !acc.isAdmin && typeof acc.residentId === 'number' && Boolean(acc.houseId);
+                        const actionButton = "h-11 w-11 shrink-0 rounded-xl flex items-center justify-center border transition-all cursor-pointer";
                         return (
                           <div
                             key={acc.id}
@@ -4504,22 +4510,20 @@ export function AdminPortal() {
                                 setViewingAccount(acc);
                               }
                             }}
-                            className={cn("kit-data-surface rounded-[20px] p-4 flex items-center justify-between gap-3 hover:border-neutral-400/80 transition-all cursor-pointer group", acc.status === 'pending' && shownAccounts.filter(a => a.status === 'pending').slice(-1)[0]?.id === acc.id && shownAccounts.some(a => a.status !== 'pending') && "mb-4 border-b-2 border-amber-400/60")}
+                            className={cn("kit-data-surface rounded-[20px] p-3.5 sm:p-4 flex items-start lg:items-center gap-3 hover:border-neutral-400/80 transition-all cursor-pointer group", acc.status === 'pending' && shownAccounts.filter(a => a.status === 'pending').slice(-1)[0]?.id === acc.id && shownAccounts.some(a => a.status !== 'pending') && "mb-4 border-b-2 border-amber-400/60")}
                           >
-                            <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                            <div className="flex items-start gap-2.5 sm:gap-3 min-w-0 flex-1">
                               <div className="shrink-0">
-                                <IconProfile3D size={42} />
+                                <IconProfile3D size={36} />
                               </div>
-                              <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span className="px-2.5 py-0.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold text-xs font-num">
-                                    {acc.houseName ? `${acc.houseName} · ` : ''}Phòng {acc.roomNumber}
-                                  </span>
-                                  <span className="apple-body font-semibold kit-text-primary truncate">
+                              {/* Phone: one fact per line, none of them wrapping word by word. Wide screens: name, badge and room on one line. */}
+                              <div className="min-w-0 flex-1 space-y-1">
+                                <div className="flex flex-col items-start gap-1 lg:flex-row lg:items-center lg:gap-2">
+                                  <span className="max-w-full apple-body font-semibold kit-text-primary break-words line-clamp-2">
                                     {acc.name}
                                   </span>
                                   <span className={cn(
-                                    "text-[11px] font-semibold px-2.5 py-0.5 rounded-full",
+                                    "shrink-0 whitespace-nowrap text-[11px] font-semibold px-2 py-0.5 rounded-full",
                                     isApproved
                                       ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                                       : isRejected
@@ -4529,16 +4533,20 @@ export function AdminPortal() {
                                     {isApproved ? 'Đã xét duyệt' : isRejected ? 'Chưa xét duyệt' : 'Chờ xét duyệt'}
                                   </span>
                                 </div>
-                                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 apple-callout kit-text-secondary">
-                                  <span className="font-num">SĐT: {acc.phone}</span>
-                                  {acc.email && <span className="truncate">· {acc.email}</span>}
-                                  <span className="font-num">· Ngày tham gia: {acc.createdAt || 'Chưa có'}</span>
+                                <span className="inline-flex max-w-full items-center whitespace-nowrap px-2 py-0.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold text-xs font-num">
+                                  {acc.houseName && <span className="min-w-0 truncate">{acc.houseName}</span>}
+                                  {acc.roomNumber && <span className="shrink-0">{acc.houseName ? '\u00a0·\u00a0' : ''}<span className="sm:hidden">P.</span><span className="hidden sm:inline">Phòng </span>{acc.roomNumber}</span>}
+                                </span>
+                                <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-2 apple-callout kit-text-secondary">
+                                  <span className="whitespace-nowrap font-num">SĐT {acc.phone}</span>
+                                  {acc.email && <span className="hidden sm:block min-w-0 max-w-full truncate">{acc.email}</span>}
+                                  <span className="whitespace-nowrap font-num">Tham gia {acc.createdAt || 'chưa có'}</span>
                                 </div>
                               </div>
                             </div>
 
-                            {/* Right side Tick & X action buttons */}
-                            <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                            {/* Actions: a narrow column on the right on phones, a row on wider screens; delete is last, set apart. */}
+                            <div className="flex shrink-0 flex-col items-center gap-1.5 sm:flex-row sm:gap-2" onClick={(e) => e.stopPropagation()}>
                               <button
                                 type="button"
                                 onClick={() => {
@@ -4546,11 +4554,12 @@ export function AdminPortal() {
                                   setAccountStatus(acc, 'approved', `Đã duyệt tài khoản ${acc.name} (Phòng ${acc.roomNumber})`);
                                 }}
                                 aria-label={`Duyệt tài khoản ${acc.name}`}
+                                aria-pressed={isApproved}
                                 title="Xét duyệt tài khoản"
                                 className={cn(
-                                  "h-10 w-10 rounded-xl flex items-center justify-center border transition-all cursor-pointer",
+                                  actionButton,
                                   isApproved
-                                    ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
                                     : "bg-white dark:bg-neutral-800 text-emerald-600 dark:text-emerald-400 border-neutral-200 dark:border-neutral-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:border-emerald-300"
                                 )}
                               >
@@ -4564,9 +4573,10 @@ export function AdminPortal() {
                                   setAccountStatus(acc, 'rejected', `Đã đánh dấu chưa duyệt tài khoản ${acc.name}`);
                                 }}
                                 aria-label={`Từ chối hoặc hủy duyệt tài khoản ${acc.name}`}
+                                aria-pressed={isRejected}
                                 title="Chưa xét duyệt / Từ chối"
                                 className={cn(
-                                  "h-10 w-10 rounded-xl flex items-center justify-center border transition-all cursor-pointer",
+                                  actionButton,
                                   isRejected
                                     ? "bg-rose-600 text-white border-rose-600 shadow-xs"
                                     : "bg-white dark:bg-neutral-800 text-rose-600 dark:text-rose-400 border-neutral-200 dark:border-neutral-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:border-rose-300"
@@ -4574,7 +4584,7 @@ export function AdminPortal() {
                               >
                                 <X size={18} className="stroke-[2.5]" />
                               </button>
-                              {!(acc as any).isAdmin && (
+                              {!acc.isAdmin && (
                                 <>
                                   <button
                                     type="button"
@@ -4582,16 +4592,28 @@ export function AdminPortal() {
                                     disabled={!acc.roomNumber}
                                     aria-label={`Xoá người ở ${acc.name}`}
                                     title="Xoá người ở khỏi phòng"
-                                    className="h-10 w-10 rounded-xl flex items-center justify-center border bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 border-neutral-200 dark:border-neutral-700 disabled:opacity-40 cursor-pointer"
+                                    className={cn(actionButton, "bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 border-neutral-200 dark:border-neutral-700 disabled:opacity-40")}
                                   >
                                     <NavIcons.UserMinus size={18} />
                                   </button>
+                                  {canReset && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setPasswordReset({ residentId: acc.residentId as number, houseId: acc.houseId as string, name: acc.name })}
+                                      aria-label={`Đặt lại mật khẩu cho ${acc.name}`}
+                                      title="Đặt lại mật khẩu"
+                                      className={cn(actionButton, "bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 border-neutral-200 dark:border-neutral-700")}
+                                    >
+                                      <KeyRound size={18} />
+                                    </button>
+                                  )}
+                                  <span aria-hidden="true" className="h-px w-6 shrink-0 bg-neutral-200 dark:bg-neutral-700 sm:h-7 sm:w-px" />
                                   <button
                                     type="button"
                                     onClick={() => setAccountDeletion({ account: acc, mode: 'account' })}
                                     aria-label={`Xoá tài khoản ${acc.name}`}
                                     title="Xoá tài khoản"
-                                    className="h-10 w-10 rounded-xl flex items-center justify-center border bg-white dark:bg-neutral-800 text-rose-600 dark:text-rose-400 border-neutral-200 dark:border-neutral-700 cursor-pointer"
+                                    className={cn(actionButton, "bg-white dark:bg-neutral-800 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/60")}
                                   >
                                     <NavIcons.Trash2 size={18} />
                                   </button>
@@ -4831,6 +4853,7 @@ export function AdminPortal() {
             </div>
 
             {/* Modal xem chi tiết thông tin tài khoản trước khi xét duyệt */}
+            {passwordReset && <ResidentPasswordReset target={passwordReset} onClose={() => setPasswordReset(null)} />}
             {accountDeletion && (
               <AccountDeleteDialog
                 name={accountDeletion.account.name}
