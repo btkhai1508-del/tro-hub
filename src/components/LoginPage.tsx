@@ -9,7 +9,6 @@ import {
   ArrowRight, 
   CheckCircle2, 
   AlertCircle, 
-  KeyRound, 
   User, 
   Clock, 
   ShieldAlert, 
@@ -55,9 +54,6 @@ export function LoginPage() {
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-
-  // Reset password state
-  const [forgotInput, setForgotInput] = useState('');
 
   // Developer, step two of the login (6-digit code or its first-time setup).
   const [mfa, setMfa] = useState<{ mode: 'setup' | 'verify'; challenge: string } | null>(null);
@@ -217,7 +213,7 @@ export function LoginPage() {
         <div className="kit-login-body px-5 pb-7 pt-6 sm:px-7 sm:pb-8 sm:pt-7">
           <div className="kit-login-intro mb-6">
             <h1 className="apple-large-title apple-strong kit-text-primary">
-              {mode === 'register' ? 'Bắt đầu với Trọ-Hub' : mode === 'forgot' ? 'Lấy lại quyền truy cập' : mode === 'pending_approval' ? 'Chào mừng bạn' : 'Chào bạn trở lại.'}
+              {mode === 'register' ? 'Bắt đầu với Trọ-Hub' : mode === 'forgot' ? 'Quên mật khẩu' : mode === 'pending_approval' ? 'Chào mừng bạn' : 'Chào bạn trở lại.'}
             </h1>
             {mode === 'pending_approval' && <p className="mt-2 apple-body kit-text-secondary">Thông tin đăng ký của bạn đã được ghi nhận.</p>}
           </div>
@@ -490,25 +486,16 @@ export function LoginPage() {
 
           {mode === 'forgot' && (
             <div className="space-y-4">
-              <div className="flex items-center gap-2.5 text-neutral-800 dark:text-neutral-100">
-                <KeyRound aria-hidden="true" size={20} className="text-amber-600 dark:text-amber-300" />
-                <h3 className="apple-title2 apple-strong">Khôi phục mật khẩu tài khoản</h3>
-              </div>
-              <div>
-                <label htmlFor="forgot-phone" className="mb-2 block apple-headline kit-text-primary">Số điện thoại</label>
-                <input id="forgot-phone" type="tel" autoComplete="tel" value={forgotInput} onChange={(e) => setForgotInput(e.target.value)} className="kit-field min-h-12 w-full px-3.5 font-num" />
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setSuccessMsg('Đã gửi mã khôi phục tới số điện thoại của bạn. Vui lòng kiểm tra tin nhắn SMS.');
-                  setTimeout(() => setMode('login'), 2500);
-                }}
-                className="primary-button min-h-12 w-full px-4 apple-control"
-              >
-                Gửi mã xác nhận OTP
-              </button>
-              <button type="button" onClick={() => { setMode('login'); setErrorMsg(''); setSuccessMsg(''); }} className="soft-button min-h-11 w-full px-4 apple-control">Quay lại</button>
+              <p className="apple-body kit-text-primary">Liên hệ chủ trọ để đặt lại mật khẩu.</p>
+              <a href={`tel:${contactPhone}`} className="liquid-panel-subtle flex min-h-12 items-center justify-center gap-2 rounded-2xl px-4 apple-title3 apple-strong kit-text-primary font-num">
+                <Phone aria-hidden="true" size={18} className="shrink-0" />
+                <span>{formatPhoneSpaced(contactPhone)}</span>
+              </a>
+              <a href={`https://zalo.me/${contactPhone}`} target="_blank" rel="noopener noreferrer" className="soft-button min-h-12 w-full px-4 apple-control">
+                <img src="/brand/zalo-logo.png" alt="" className="h-5 w-5 shrink-0 object-contain" />
+                <span>Nhắn Zalo</span>
+              </a>
+              <button type="button" onClick={() => { setMode('login'); setErrorMsg(''); setSuccessMsg(''); }} className="primary-button min-h-12 w-full px-4 apple-control">Quay lại</button>
             </div>
           )}
         </div>

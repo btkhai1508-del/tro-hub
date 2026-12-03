@@ -17,6 +17,7 @@ export interface LoginResult {
 import { storage, STORAGE_KEYS } from '../lib/storage';
 import { apiFetch, workerFetch, setWorkerToken, ensureSource, getSource, UNAUTHORIZED_EVENT } from '../lib/api';
 import { isZaloMiniApp } from '../lib/platform';
+import { loadWorkerViewer } from '../lib/paymentPortal';
 import { events, EventName, closeLoading } from 'zmp-sdk/apis';
 import { getCurrentMonthStr, isSameMonth, paidDay } from '../lib/utils';
 import { avatarCacheKey, fetchAvatar, uploadAvatar } from '../lib/avatarSync';
@@ -243,6 +244,8 @@ interface AppContextType {
   updateAccountStatus: (id: string, status: 'pending' | 'approved' | 'rejected') => void;
   forgetRegisteredAccount: (phone: string) => void;
   updatePassword: (currentPass: string, newPass: string) => Promise<{ success: boolean; error?: string }>;
+  /** Resident signed in with a temporary password from staff: the change-password screen comes before anything else. */
+  mustChangePassword: boolean;
   logoutUser: () => void;
   fetchPaymentStatus: (roomNumber?: string) => Promise<any>;
 
@@ -690,6 +693,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return storage.getItem('ecostay_current_password') || '1';
   });
 
+  const [mustChangePassword, setMustChangePassword] = useState<boolean>(() => storage.getItem(STORAGE_KEYS.MUST_CHANGE_PASSWORD) === '1');
+  // The Worker is the judge: a reload (or another device's change) reads the mark from /api/me again.
+  useEffect(() => {
+    if (!isAuthenticated || !storage.getItem(STORAGE_KEYS.WORKER_TOKEN)) return;
+    let alive = true;
+    loadWorkerViewer().then((viewer) => {
+      if (!alive || viewer?.kind !== 'resident' || typeof viewer.mustChangePassword !== 'boolean') return;
+      setMustChangePassword(viewer.mustChangePassword);
+      if (viewer.mustChangePassword) storage.setItem(STORAGE_KEYS.MUST_CHANGE_PASSWORD, '1');
+      else storage.removeItem(STORAGE_KEYS.MUST_CHANGE_PASSWORD);
+    });
+    return () => { alive = false; };
+  }, [isAuthenticated]);
+
   const updatePassword = async (currentPass: string, newPass: string): Promise<{ success: boolean; error?: string }> => {
     const trimmedCur = currentPass.trim();
     const trimmedNew = newPass.trim();
@@ -714,6 +731,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     storage.setItem('ecostay_current_password', trimmedNew);
     setCurrentPassword(trimmedNew);
+    storage.removeItem(STORAGE_KEYS.MUST_CHANGE_PASSWORD);
+    setMustChangePassword(false);
 
     return { success: true };
   };
@@ -721,6 +740,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const logoutUser = useCallback(() => {
     setIsAuthenticated(false);
     authService.logout();
+    setMustChangePassword(false);
     setProfile(initialEmptyProfile);
     setInvoices([]);
     setIsTourGuideOpen(false);
@@ -774,6 +794,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setIsAuthenticated(true);
       setCurrentPassword(cleanPass);
       storage.setItem('ecostay_current_password', cleanPass);
+      setMustChangePassword(Boolean(res.mustChangePassword));
 
       const updatedProfile = { ...authService.mapToUserProfile(res.user, storage.getItem(avatarKey(res.user.phone)) || profile.avatar), isAdmin: isRoomAdmin, isDeveloper: Boolean(res.isDeveloper) };
       setProfile(updatedProfile);
@@ -1337,6 +1358,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         fetchPaymentStatus,
         currentPassword,
         updatePassword,
+        mustChangePassword,
         isSidebarCollapsed,
         setIsSidebarCollapsed,
         toggleSidebar,

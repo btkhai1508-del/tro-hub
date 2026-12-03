@@ -63,6 +63,8 @@ export interface AuthLoginResponse {
   /** Developer login, step two: 'setup' (first time) or 'verify' (6-digit code), with the challenge the Worker gave. */
   mfa?: 'setup' | 'verify';
   challenge?: string;
+  /** Resident signed in with the temporary password staff set: must choose a new one first. */
+  mustChangePassword?: boolean;
 }
 
 function sanitizeUser(rawUser: any, cleanPhone: string): AuthenticatedTenantUser {
@@ -197,7 +199,12 @@ export const authService = {
       if (workerData.mfaUnavailable) sessionStorage.setItem('trohub_mfa_unavailable', '1');
       else sessionStorage.removeItem('trohub_mfa_unavailable');
       const exchanged = await this.exchangeWorkerToken(workerData.token, cleanPhone);
-      if (exchanged) return exchanged;
+      if (exchanged) {
+        const mustChangePassword = exchanged.success && workerData.mustChangePassword === true;
+        if (mustChangePassword) storage.setItem(STORAGE_KEYS.MUST_CHANGE_PASSWORD, '1');
+        else storage.removeItem(STORAGE_KEYS.MUST_CHANGE_PASSWORD);
+        return { ...exchanged, mustChangePassword };
+      }
     } catch (err: any) {
       console.warn('[AuthService] Backend API unreachable, falling back to local/sheet check:', err);
     }
@@ -452,6 +459,7 @@ export const authService = {
     storage.removeItem(STORAGE_KEYS.AUTH);
     storage.removeItem(STORAGE_KEYS.USER_PHONE);
     storage.removeItem(STORAGE_KEYS.PROFILE_SYNCED);
+    storage.removeItem(STORAGE_KEYS.MUST_CHANGE_PASSWORD);
     try {
       storage.removeItem('ecostay_invoices');
       storage.removeItem('ecostay_payment_cache');

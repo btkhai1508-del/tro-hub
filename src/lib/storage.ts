@@ -62,5 +62,7 @@ export const STORAGE_KEYS = {
   TOKEN: 'ecostay_jwt',
   WORKER_TOKEN: 'ecostay_worker_jwt',
   USER_PHONE: 'ecostay_user_phone',
-  PROFILE_SYNCED: 'ecostay_profile_row_synced'
+  PROFILE_SYNCED: 'ecostay_profile_row_synced',
+  /** '1' after signing in with a temporary password staff set: a new password comes before anything else. */
+  MUST_CHANGE_PASSWORD: 'trohub_must_change_password'
 } as const;

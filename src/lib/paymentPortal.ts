@@ -15,6 +15,8 @@ export interface WorkerViewer {
   houseId?: string;
   houseIds?: string[];
   roomName?: string | null;
+  /** Resident: staff reset the password; a new one must be chosen before using the app. */
+  mustChangePassword?: boolean;
 }
 
 export interface PaymentPortal {

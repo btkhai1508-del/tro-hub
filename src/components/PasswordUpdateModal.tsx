@@ -17,12 +17,14 @@ interface PasswordUpdateModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess?: () => void;
+  /** After a staff reset: cannot be closed or postponed; the temporary password is the current one. */
+  forced?: boolean;
 }
 
-export function PasswordUpdateModal({ isOpen, onClose, onSuccess }: PasswordUpdateModalProps) {
-  const { currentPassword, updatePassword, profile } = useApp();
+export function PasswordUpdateModal({ isOpen, onClose, onSuccess, forced = false }: PasswordUpdateModalProps) {
+  const { currentPassword, updatePassword, profile, logoutUser } = useApp();
 
-  const [curPass, setCurPass] = useState('1');
+  const [curPass, setCurPass] = useState(forced ? currentPassword : '1');
   const [newPass, setNewPass] = useState('');
   const [confirmPass, setConfirmPass] = useState('');
   const [showCurPass, setShowCurPass] = useState(false);
@@ -33,11 +35,16 @@ export function PasswordUpdateModal({ isOpen, onClose, onSuccess }: PasswordUpda
   const [successMsg, setSuccessMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const dialogRef = useDialogFocus(isOpen, () => { localStorage.setItem(`ecostay_pw_postponed_${profile.phone || 'default'}`, 'true'); onClose(); });
+  const dialogRef = useDialogFocus(isOpen, () => {
+    if (forced) return;
+    localStorage.setItem(`ecostay_pw_postponed_${profile.phone || 'default'}`, 'true');
+    onClose();
+  });
 
   if (!isOpen) return null;
 
   const handlePostpone = () => {
+    if (forced) return;
     // IMPORTANT: "Để sau" is 100% OPTIONAL
     // 1. Close modal
     // 2. Allow user to continue using application normally
@@ -69,6 +76,11 @@ export function PasswordUpdateModal({ isOpen, onClose, onSuccess }: PasswordUpda
 
     if (newPass === '1') {
       setErrorMsg('Vui lòng chọn mật khẩu mới khác mật khẩu mặc định "1"');
+      return;
+    }
+
+    if (forced && newPass.trim() === curPass.trim()) {
+      setErrorMsg('Mật khẩu mới phải khác mật khẩu tạm.');
       return;
     }
 
@@ -108,7 +120,7 @@ export function PasswordUpdateModal({ isOpen, onClose, onSuccess }: PasswordUpda
           <div className="flex items-center gap-4">
             <IconKey3D size={48} className="shrink-0" />
             <h2 id="password-dialog-title" className="text-[20px] font-semibold tracking-tight text-neutral-900 dark:text-white">
-              Cập nhật mật khẩu
+              {forced ? 'Đặt mật khẩu mới' : 'Cập nhật mật khẩu'}
             </h2>
           </div>
 
@@ -133,7 +145,7 @@ export function PasswordUpdateModal({ isOpen, onClose, onSuccess }: PasswordUpda
             {/* Field 1: Mật khẩu hiện tại */}
             <div>
               <label htmlFor="password-curPass" className="block text-[13px] font-semibold text-neutral-700 dark:text-neutral-200 mb-1">
-                Mật khẩu hiện tại
+                {forced ? 'Mật khẩu tạm' : 'Mật khẩu hiện tại'}
               </label>
               <div className="relative">
                 <input
@@ -142,7 +154,7 @@ export function PasswordUpdateModal({ isOpen, onClose, onSuccess }: PasswordUpda
                   onChange={e => setCurPass(e.target.value)}
                   required
                   className="kit-field w-full px-3.5 py-2.5 rounded-xl bg-white/25 dark:bg-white/5 border border-neutral-200 dark:border-neutral-700 text-xs font-mono font-medium text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-700 dark:focus:ring-white pr-10"
-                  placeholder="Mật khẩu hiện tại (1)"
+                  placeholder={forced ? 'Mật khẩu tạm chủ trọ gửi' : 'Mật khẩu hiện tại (1)'}
                 />
                 <button
                   type="button"
@@ -211,10 +223,10 @@ export function PasswordUpdateModal({ isOpen, onClose, onSuccess }: PasswordUpda
           <div className="pt-3 flex flex-col-reverse sm:flex-row items-center gap-2.5">
             <button
               type="button"
-              onClick={handlePostpone}
+              onClick={forced ? logoutUser : handlePostpone}
               className="min-h-11 w-full sm:flex-1 py-3 px-4 rounded-2xl soft-button text-xs font-bold text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-all cursor-pointer text-center"
             >
-              Để sau
+              {forced ? 'Đăng xuất' : 'Để sau'}
             </button>
 
             <button

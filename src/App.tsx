@@ -6,6 +6,8 @@ import { AppProvider, useApp } from './context/AppContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { routeLoaders } from './lib/routePreload';
 import { Layout } from './components/Layout';
+import { Background } from './components/Background';
+import { PasswordUpdateModal } from './components/PasswordUpdateModal';
 import { Icons3DDefs } from './components/Icons3D';
 import { BrandIntro } from './components/BrandIntro';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
@@ -25,14 +27,26 @@ const RegisterLinkPage = lazy(() => import('./components/RegisterLinkPage').then
 const PublicInvoicePage = lazy(() => import('./components/PublicInvoicePage').then(module => ({ default: module.PublicInvoicePage })));
 
 function ProtectedRoute({ children }: { children: React.ReactElement }) {
-  const { isAuthenticated } = useApp();
+  const { isAuthenticated, mustChangePassword } = useApp();
   const location = useLocation();
 
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
+  // Signed in with a temporary password from staff: a new password comes before any screen.
+  if (mustChangePassword) return <ForcedPasswordChange />;
+
   return children;
+}
+
+function ForcedPasswordChange() {
+  return (
+    <div className="relative isolate min-h-svh">
+      <Background login />
+      <PasswordUpdateModal isOpen forced onClose={() => {}} />
+    </div>
+  );
 }
 
 function AdminRoleRoute() {
