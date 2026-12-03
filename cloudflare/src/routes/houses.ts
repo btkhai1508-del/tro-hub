@@ -272,7 +272,10 @@ export function registerHouses(app: Hono<App>): void {
   app.use('/api/houses/:houseId/*', requireHouse);
   app.use('/api/houses/:houseId', requireHouse);
 
-  /** Who residents call: the first active Ban Quản Lý Trọ of the house, else the landlord's phone. */
+  /**
+   * Who residents call, in this order: the first active Ban Quản Lý Trọ (manager) of the house, else the
+   * Chủ trọ's own account phone, else the landlord phone written on the house.
+   */
   app.get('/api/houses/:houseId/contact', async (c) => {
     const houseId = c.req.param('houseId');
     const db = await tenantFor(c, houseId);
@@ -282,7 +285,13 @@ export function registerHouses(app: Hono<App>): void {
       .prepare(`SELECT s.phone FROM staff s JOIN staff_houses sh ON sh.staff_id = s.id WHERE sh.house_id = ? AND s.role = 'manager' AND s.status = 'active' ORDER BY s.id LIMIT 1`)
       .bind(houseId)
       .first<{ phone: string | null }>();
-    return c.json({ success: true, phone: manager?.phone || house.landlord_phone || null });
+    const owner = manager?.phone
+      ? null
+      : await c.env.DB
+          .prepare(`SELECT s.phone FROM staff s JOIN house_directory d ON d.owner_id = s.id WHERE d.house_id = ? AND s.role = 'owner' LIMIT 1`)
+          .bind(houseId)
+          .first<{ phone: string | null }>();
+    return c.json({ success: true, phone: manager?.phone || owner?.phone || house.landlord_phone || null });
   });
 
   /**

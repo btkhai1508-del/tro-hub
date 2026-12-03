@@ -178,3 +178,29 @@ describe.each(BACKENDS)('số căn trong danh bạ và kho (%s)', (backend) => {
     expect((await store.prepare(`SELECT pay_no FROM houses WHERE id = 'LVC'`).first<{ pay_no: number }>())!.pay_no).toBe(2);
   });
 });
+
+describe.each(BACKENDS)('số liên hệ ban quản lý (%s)', (backend) => {
+  beforeEach(async () => {
+    await seedWorld(backend);
+  });
+  const contactOf = async (residentPhone: string, houseId: string) => {
+    const token = await login(residentPhone);
+    const res = await api(`/api/houses/${houseId}/contact`, {}, token);
+    expect(res.status).toBe(200);
+    return ((await res.json()) as { phone: string | null }).phone;
+  };
+
+  it('ưu tiên quản lý nhà trọ, không có quản lý thì số tài khoản chủ trọ', async () => {
+    // TRUNG_KIM has a manager; LVC only its Chủ trọ.
+    expect(await contactOf(PHONES.residentTk, 'TRUNG_KIM')).toBe(PHONES.manager);
+    expect(await contactOf(PHONES.residentLvc, 'LVC')).toBe(PHONES.owner);
+    // The manager is locked: TRUNG_KIM falls back to the Chủ trọ.
+    await e.DB.prepare(`UPDATE staff SET status = 'locked' WHERE phone = ?`).bind(PHONES.manager).run();
+    expect(await contactOf(PHONES.residentTk, 'TRUNG_KIM')).toBe(PHONES.owner);
+  });
+
+  it('chủ trọ đổi số tài khoản: cư dân thấy số mới, không phải số cũ ghi trên căn', async () => {
+    await e.DB.prepare(`UPDATE staff SET phone = '0999999999' WHERE phone = ?`).bind(PHONES.owner).run();
+    expect(await contactOf(PHONES.residentLvc, 'LVC')).toBe('0999999999');
+  });
+});
