@@ -85,3 +85,14 @@ Chia 8 đợt, làm lần lượt, deploy sau mỗi đợt khi người dùng n�
 ## Đã có sẵn, chỉ cần kiểm tra
 - Ngày 26 tự chuẩn bị tháng sau (đã làm); nút "Mở thu tiền tháng" ở Điện nước đã bỏ.
 - Chế độ sáng/tối ổn; Lưu trữ ổn.
+
+## Ghi lại 04/12/2026 (CHƯA làm, chờ người dùng bảo)
+1. Kỳ kê khai, ô "Ngày ký": chỉ chọn NGÀY (số ngày trong tháng), tháng và năm lấy theo kỳ kê khai đang chọn, không cho chọn tháng/năm.
+2. Lịch ở Tổng quan = lịch sử hoạt động: các ngày có tạo hoá đơn và có thanh toán.
+   - Dưới số ngày có chấm nhỏ, chỉ dùng đen/trắng (theo theme). Chấm "thanh toán / chuyển khoản" và chấm "tạo hoá đơn" phải khác nhau (một đặc một rỗng, hoặc màu ngược nhau);
+     tạo hoá đơn cho tất cả phòng và tạo hoá đơn từng phòng cũng phải phân biệt được.
+   - Rê chuột (máy tính) / chạm (điện thoại) vào ngày thì hiện bong bóng kiểu chat hoặc card nhỏ: hôm đó tạo hoá đơn gì (tất cả / phòng nào), thanh toán nào (phòng, số tiền, giờ).
+   - Có thể cần API Worker tổng hợp theo ngày (lấy từ hoá đơn issued_at và thanh toán SePay received_at).
+3. Biểu đồ tiêu thụ điện nước:
+   - Bỏ khối nền mờ tối (cột highlight) hiện lên khi rê vào một tháng.
+   - Đường gạch nối dọc (crosshair) tách thành 2 đoạn riêng, mỗi biểu đồ (Điện, Nước) một đoạn, không chạy liền một đường xuyên qua cả hai.
