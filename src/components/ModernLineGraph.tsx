@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { TrendingUp, Zap, Droplet } from './AppIcons';
+import { TrendingUp } from './AppIcons';
 import { cn } from '../lib/utils';
+import { areaPath, smoothPath, trendPoints, trendX } from '../lib/trendChart';
 
 export interface MonthTrendItem {
   month: string;
@@ -17,45 +18,6 @@ interface ModernLineGraphProps {
   data: MonthTrendItem[];
   selectedMonth: string;
   onSelectMonth?: (month: string) => void;
-}
-
-// Generate smooth cubic bezier SVG path from a series of 2D points
-function generateSmoothCurve(points: { x: number; y: number }[]): string {
-  if (points.length === 0) return '';
-  if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
-  if (points.length === 2) {
-    return `M ${points[0].x} ${points[0].y} L ${points[1].x} ${points[1].y}`;
-  }
-
-  let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = i > 0 ? points[i - 1] : points[i];
-    const p1 = points[i];
-    const p2 = points[i + 1];
-    const p3 = i < points.length - 2 ? points[i + 2] : p2;
-
-    const dx1 = (p2.x - p0.x) * 0.18;
-    const dy1 = (p2.y - p0.y) * 0.18;
-    const dx2 = (p3.x - p1.x) * 0.18;
-    const dy2 = (p3.y - p1.y) * 0.18;
-
-    const cp1x = p1.x + dx1;
-    const cp1y = p1.y + dy1;
-    const cp2x = p2.x - dx2;
-    const cp2y = p2.y - dy2;
-
-    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
-  }
-  return d;
-}
-
-// Generate closed area path for smooth gradient fill under the curve
-function generateAreaPath(points: { x: number; y: number }[], baseY: number): string {
-  if (points.length < 2) return '';
-  const curve = generateSmoothCurve(points);
-  const firstX = points[0].x.toFixed(1);
-  const lastX = points[points.length - 1].x.toFixed(1);
-  return `${curve} L ${lastX} ${baseY} L ${firstX} ${baseY} Z`;
 }
 
 // Use only real observations from the six months ending at selectedMonth.
@@ -92,13 +54,18 @@ function ensureSixMonthsTrend(rawList: MonthTrendItem[], targetMonth: string): M
   return result;
 }
 
+const SERIES = [
+  { key: 'dien' as const, label: 'Điện (kWh)', unit: 'kWh', color: 'var(--trend-dien)', grad: 'dashTrendDien' },
+  { key: 'nuoc' as const, label: 'Nước (m³)', unit: 'm³', color: 'var(--trend-nuoc)', grad: 'dashTrendNuoc' },
+];
+
 /**
- * Tổng quan: electricity and water of the six months ending at the selected month as two smooth lines.
+ * Tổng quan: electricity and water of the six months ending at the selected month as two small
+ * stacked charts (each with its own y-scale) sharing one month axis.
  * The SVG is drawn at the box's real pixel width (measured), so labels keep their size on a phone.
- * Hover, tap or focus a month to see its values; clicking/Enter selects that month.
+ * Hover, tap or focus a month to see its values in both headers; clicking/Enter/Space selects that month.
  */
 export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLineGraphProps) {
-  const [activeFilter, setActiveFilter] = useState<'all' | 'dien' | 'nuoc'>('all');
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [boxWidth, setBoxWidth] = useState(860);
   const observerRef = useRef<ResizeObserver | null>(null);
@@ -119,392 +86,153 @@ export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLi
   const fmt = (n: number) => Number(n || 0).toLocaleString('vi-VN');
 
   // Missing periods stay absent; never invent financial or usage data.
-  const sixMonths = useMemo(() => {
-    return ensureSixMonthsTrend(data || [], selectedMonth);
-  }, [data, selectedMonth]);
+  const sixMonths = useMemo(() => ensureSixMonthsTrend(data || [], selectedMonth), [data, selectedMonth]);
+  const n = sixMonths.length;
 
-  // Dimensions
+  // Geometry (real pixels). Each chart: header row, plot; month labels once, under the bottom chart.
   const narrow = boxWidth < 520;
-  const svgWidth = Math.max(280, boxWidth);
-  const svgHeight = narrow ? 230 : 270;
-  const leftPad = narrow ? 30 : 56;
-  const rightPad = narrow ? 30 : 56;
-  const topPad = 34;
-  const bottomPad = 44;
-  const plotWidth = svgWidth - leftPad - rightPad;
-  const plotHeight = svgHeight - topPad - bottomPad;
-  const baseY = svgHeight - bottomPad;
+  const width = Math.max(260, boxWidth);
+  const padX = narrow ? 16 : 22;
+  const x0 = padX;
+  const x1 = width - padX;
+  const headerH = 20;
+  const plotH = narrow ? 92 : 108;
+  const gapBetween = 22;
+  const axisH = 28;
+  const chartTop = (k: number) => k * (headerH + 8 + plotH + gapBetween);
+  const plotTop = (k: number) => chartTop(k) + headerH + 8;
+  const plotBottom = (k: number) => plotTop(k) + plotH;
+  const height = plotBottom(1) + axisH;
 
-  // Scales
-  const dienValues = sixMonths.map(d => d.dien);
-  const nuocValues = sixMonths.map(d => d.nuoc);
+  const charts = SERIES.map((s, k) => {
+    const values = sixMonths.map((d) => Number(d[s.key]) || 0);
+    // 6px inset so the line and its dot never touch the top grid line or baseline.
+    const points = trendPoints(values, x0, x1, plotTop(k) + 6, plotBottom(k) - 2);
+    return { ...s, k, values, points, line: smoothPath(points), area: areaPath(points, plotBottom(k)) };
+  });
 
-  const rawMinDien = Math.min(...dienValues);
-  const rawMaxDien = Math.max(...dienValues);
-  const minDien = Math.max(0, Math.floor(rawMinDien * 0.92));
-  const maxDien = Math.max(minDien + 1, Math.ceil(rawMaxDien * 1.08));
+  const selectedIndex = sixMonths.findIndex((d) => d.month === selectedMonth);
+  const activeIndex = hoveredIndex !== null && hoveredIndex < n ? hoveredIndex : selectedIndex >= 0 ? selectedIndex : n - 1;
+  const activeItem = sixMonths[activeIndex];
+  const activeX = trendX(activeIndex, n, x0, x1);
+  const step = n > 1 ? (x1 - x0) / (n - 1) : x1 - x0;
+  const hitW = Math.max(44, Math.min(step, 96));
 
-  const rawMinNuoc = Math.min(...nuocValues);
-  const rawMaxNuoc = Math.max(...nuocValues);
-  const minNuoc = Math.max(0, Math.floor(rawMinNuoc * 0.90));
-  const maxNuoc = Math.max(minNuoc + 1, Math.ceil(rawMaxNuoc * 1.10));
-
-  // X coordinate
-  const getX = (index: number) => {
-    return leftPad + (plotWidth / Math.max(1, sixMonths.length - 1)) * index;
-  };
-
-  // Y coordinates
-  const getYDien = (val: number) => {
-    const ratio = (val - minDien) / (maxDien - minDien || 1);
-    return baseY - ratio * plotHeight;
-  };
-
-  const getYNuoc = (val: number) => {
-    const ratio = (val - minNuoc) / (maxNuoc - minNuoc || 1);
-    return baseY - ratio * plotHeight;
-  };
-
-  // Points arrays
-  const dienPoints = sixMonths.map((d, i) => ({ x: getX(i), y: getYDien(d.dien) }));
-  const nuocPoints = sixMonths.map((d, i) => ({ x: getX(i), y: getYNuoc(d.nuoc) }));
-
-  // Paths
-  const dienCurve = generateSmoothCurve(dienPoints);
-  const nuocCurve = generateSmoothCurve(nuocPoints);
-  const dienArea = generateAreaPath(dienPoints, baseY);
-  const nuocArea = generateAreaPath(nuocPoints, baseY);
-
-  // Currently focused item (hovered or latest selected)
-  const activeIndex = hoveredIndex !== null 
-    ? hoveredIndex 
-    : Math.max(0, sixMonths.findIndex(d => d.month === selectedMonth));
-
-  // Mouse move handler to find closest month
   const handleMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const clientX = e.clientX - rect.left;
-    const ratioX = clientX / rect.width;
-    const svgX = ratioX * svgWidth;
-
-    let closestIdx = 0;
-    let minDiff = Infinity;
-    sixMonths.forEach((_, i) => {
-      const diff = Math.abs(getX(i) - svgX);
-      if (diff < minDiff) {
-        minDiff = diff;
-        closestIdx = i;
-      }
-    });
-    setHoveredIndex(closestIdx);
+    const svgX = ((e.clientX - rect.left) / (rect.width || 1)) * width;
+    let closest = 0;
+    let best = Infinity;
+    for (let i = 0; i < n; i++) {
+      const diff = Math.abs(trendX(i, n, x0, x1) - svgX);
+      if (diff < best) { best = diff; closest = i; }
+    }
+    setHoveredIndex(closest);
   };
 
+  const select = (month: string) => { if (onSelectMonth && month !== selectedMonth) onSelectMonth(month); };
+
   return (
-    <div className="w-full flex flex-col space-y-4">
-      {/* Header with Title & Legend Filters */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-100 dark:border-neutral-800">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="icon-plate w-10 h-10 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white flex items-center justify-center shadow-xs">
-            <TrendingUp size={22} />
-          </div>
-          <div>
-            <h3 className="type-h4 text-neutral-900 dark:text-white font-bold">
-              Biểu đồ tiêu thụ Điện & Nước
-            </h3>
-            <p className="text-xs text-neutral-600 mt-0.5 dark:text-neutral-300">
-              Diễn biến chỉ số qua các chu kỳ tháng
-            </p>
-          </div>
+    <div className="dash-trend w-full flex flex-col space-y-4">
+      <div className="flex items-center gap-3 min-w-0 pb-3 border-b border-neutral-100 dark:border-neutral-800">
+        <div className="icon-plate w-10 h-10 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white flex items-center justify-center shadow-xs shrink-0">
+          <TrendingUp size={22} />
         </div>
-
-        {/* View Mode Filters */}
-        <div className="flex items-center gap-1.5 p-1 bg-neutral-100 dark:bg-neutral-800/80 rounded-2xl border border-neutral-200/60 dark:border-neutral-700/60">
-          <button
-            type="button"
-            aria-pressed={activeFilter === 'all'} onClick={() => setActiveFilter('all')}
-            className={cn(
-              "min-h-9 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500",
-              activeFilter === 'all'
-                ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs"
-                : "text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white"
-            )}
-          >
-            <span>Tất cả</span>
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={activeFilter === 'dien'} onClick={() => setActiveFilter('dien')}
-            className={cn(
-              "min-h-9 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500",
-              activeFilter === 'dien'
-                ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs"
-                : "text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white"
-            )}
-          >
-            <Zap size={13} className={activeFilter === 'dien' ? "text-white dark:text-neutral-900" : "text-neutral-900 dark:text-white"} />
-            <span>Điện (kWh)</span>
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={activeFilter === 'nuoc'} onClick={() => setActiveFilter('nuoc')}
-            className={cn(
-              "min-h-9 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500",
-              activeFilter === 'nuoc'
-                ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs"
-                : "text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white"
-            )}
-          >
-            <Droplet size={13} className={activeFilter === 'nuoc' ? "text-white dark:text-neutral-900" : "text-neutral-900 dark:text-white"} />
-            <span>Nước (m³)</span>
-          </button>
+        <div className="min-w-0">
+          <h3 className="type-h4 text-neutral-900 dark:text-white font-bold">Biểu đồ tiêu thụ Điện & Nước</h3>
+          <p className="text-xs text-neutral-600 mt-0.5 dark:text-neutral-300">
+            {activeItem ? <>Sáu tháng gần nhất · đang xem <span className="font-num font-semibold whitespace-nowrap">tháng {activeItem.month}</span></> : 'Diễn biến chỉ số qua các chu kỳ tháng'}
+          </p>
         </div>
       </div>
 
-      {sixMonths.length > 0 ? <>
-      {/* SVG Canvas Container */}
-      <div ref={boxRef} className="relative w-full bg-neutral-50/60 dark:bg-neutral-900/50 rounded-2xl border border-neutral-200/50 dark:border-neutral-800/80 overflow-hidden select-none">
+      {n > 0 ? (
+      <div ref={boxRef} className="relative w-full select-none">
         <svg role="group" aria-label="Xu hướng điện và nước theo kỳ"
-          viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-          width="100%" height={svgHeight}
-          className="block cursor-crosshair overflow-visible"
+          viewBox={`0 0 ${width} ${height}`}
+          width="100%" height={height}
+          className="block overflow-visible"
           onMouseMove={handleMouseMove}
           onMouseLeave={() => setHoveredIndex(null)}
         >
           <defs>
-            {/* Amber gradient for Electricity */}
-            <linearGradient id="modernDienGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.30" />
-              <stop offset="60%" stopColor="#f59e0b" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.00" />
-            </linearGradient>
-
-            {/* Blue gradient for Water */}
-            <linearGradient id="modernNuocGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#2563eb" stopOpacity="0.25" />
-              <stop offset="60%" stopColor="#2563eb" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="#2563eb" stopOpacity="0.00" />
-            </linearGradient>
-
-            {/* Drop shadow filter for active point */}
-            <filter id="pointGlow" x="-50%" y="-50%" width="200%" height="200%">
-              <feDropShadow dx="0" dy="2" stdDeviation="3" floodOpacity="0.35" />
-            </filter>
+            {charts.map((c) => (
+              <linearGradient key={c.grad} id={c.grad} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" style={{ stopColor: c.color, stopOpacity: 0.32 }} />
+                <stop offset="100%" style={{ stopColor: c.color, stopOpacity: 0 }} />
+              </linearGradient>
+            ))}
           </defs>
 
-          {/* Horizontal Grid lines */}
-          {[0, 0.25, 0.5, 0.75, 1].map((ratio, idx) => {
-            const y = topPad + plotHeight * ratio;
+          {charts.map((c) => {
+            const top = plotTop(c.k);
+            const bottom = plotBottom(c.k);
+            const value = activeItem ? Number(activeItem[c.key]) || 0 : 0;
             return (
-              <g key={idx}>
-                <line
-                  x1={leftPad}
-                  y1={y}
-                  x2={svgWidth - rightPad}
-                  y2={y}
-                  className="stroke-neutral-200/70 dark:stroke-neutral-800"
-                  strokeDasharray="4,4"
-                  strokeWidth="1"
-                />
+              <g key={c.key} aria-hidden="true">
+                {/* Header: label left, focused month's value right */}
+                <text x={2} y={chartTop(c.k) + 14} fontSize="12.5" fontWeight="500" className="dash-trend-ink2">{c.label}</text>
+                <text x={width - 2} y={chartTop(c.k) + 14} textAnchor="end" fontSize="14" fontWeight="700" className="dash-trend-ink font-num">{fmt(value)}</text>
+                {/* Recessive grid: three faint lines plus the baseline */}
+                {[0, 1, 2].map((g) => {
+                  const y = top + (plotH * g) / 3;
+                  return <line key={g} x1={x0 - 6} x2={x1 + 6} y1={y} y2={y} className="dash-trend-grid" strokeWidth="1" />;
+                })}
+                <line x1={x0 - 6} x2={x1 + 6} y1={bottom} y2={bottom} className="dash-trend-base" strokeWidth="1" />
+                {c.area && <path d={c.area} fill={`url(#${c.grad})`} />}
+                {n > 1 && <path d={c.line} fill="none" style={{ stroke: c.color }} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
               </g>
             );
           })}
 
-          {/* Baseline axis */}
-          <line
-            x1={leftPad}
-            y1={baseY}
-            x2={svgWidth - rightPad}
-            y2={baseY}
-            className="stroke-neutral-300 dark:stroke-neutral-700"
-            strokeWidth="1.2"
-          />
+          {/* Shared crosshair across both charts with a dot on each line */}
+          <g aria-hidden="true" className="dash-trend-cursor" style={{ transform: `translateX(${activeX.toFixed(1)}px)` }}>
+            <line x1={0} x2={0} y1={plotTop(0) - 2} y2={plotBottom(1)} className="dash-trend-cross" strokeWidth="1" />
+          </g>
+          {charts.map((c) => {
+            const p = c.points[activeIndex];
+            if (!p) return null;
+            return (
+              <g key={c.key} aria-hidden="true" className="dash-trend-cursor" style={{ transform: `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)` }}>
+                <circle r="9" style={{ fill: c.color }} opacity="0.18" />
+                <circle r="4.5" style={{ fill: c.color }} className="dash-trend-dot" strokeWidth="2" />
+              </g>
+            );
+          })}
 
-          {/* Hover Indicator Vertical Line */}
-          {activeIndex !== null && (
-            <line
-              x1={getX(activeIndex)}
-              y1={topPad - 10}
-              x2={getX(activeIndex)}
-              y2={baseY}
-              className="stroke-neutral-400 dark:stroke-neutral-500"
-              strokeDasharray="3,3"
-              strokeWidth="1.5"
-            />
-          )}
-
-          {/* Area Fills */}
-          {(activeFilter === 'all' || activeFilter === 'dien') && (
-            <path
-              d={dienArea}
-              fill="url(#modernDienGradient)"
-              className="transition-opacity duration-300"
-            />
-          )}
-
-          {(activeFilter === 'all' || activeFilter === 'nuoc') && (
-            <path
-              d={nuocArea}
-              fill="url(#modernNuocGradient)"
-              className="transition-opacity duration-300"
-            />
-          )}
-
-          {/* Smooth Curves */}
-          {(activeFilter === 'all' || activeFilter === 'dien') && (
-            <path
-              d={dienCurve}
-              fill="none"
-              stroke="#f59e0b"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="drop-shadow-xs"
-            />
-          )}
-
-          {(activeFilter === 'all' || activeFilter === 'nuoc') && (
-            <path
-              d={nuocCurve}
-              fill="none"
-              stroke="#2563eb"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="drop-shadow-xs"
-            />
-          )}
-
-          {/* Data Points and Value Badges */}
+          {/* Month labels (MM) and per-month hit targets spanning both charts */}
           {sixMonths.map((item, idx) => {
-            const cx = getX(idx);
-            const dy = getYDien(item.dien);
-            const wy = getYNuoc(item.nuoc);
-            const isHovered = activeIndex === idx;
-
+            const cx = trendX(idx, n, x0, x1);
+            const isSelected = item.month === selectedMonth;
+            const isActive = idx === activeIndex;
+            const labelY = plotBottom(1) + 19;
             return (
               <g
-                key={idx}
+                key={item.month}
                 role="button"
                 tabIndex={0}
-                aria-pressed={item.month === selectedMonth}
+                aria-pressed={isSelected}
                 aria-label={`Tháng ${item.month}: điện ${fmt(item.dien)} kWh, nước ${fmt(item.nuoc)} m³`}
                 className="cursor-pointer outline-none dash-trend-point"
-                onClick={() => { setHoveredIndex(idx); if (onSelectMonth && item.month !== selectedMonth) onSelectMonth(item.month); }}
+                onClick={() => { setHoveredIndex(idx); select(item.month); }}
                 onFocus={() => setHoveredIndex(idx)}
                 onBlur={() => setHoveredIndex(null)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (onSelectMonth && item.month !== selectedMonth) onSelectMonth(item.month); }
+                  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(item.month); }
                 }}
               >
-                {/* Tap target: the whole column of this month */}
-                <rect x={cx - Math.min(40, plotWidth / Math.max(1, sixMonths.length - 1) / 2)} y={topPad - 20} width={Math.min(80, plotWidth / Math.max(1, sixMonths.length - 1))} height={baseY - topPad + 52} fill="transparent" className="dash-trend-hit" />
-                {/* Month Label on X-axis */}
-                <g>
-                  {isHovered && (
-                    <rect
-                      x={cx - 27}
-                      y={baseY + 10}
-                      width={54}
-                      height={22}
-                      rx={6}
-                      className="fill-neutral-900 dark:fill-white"
-                    />
-                  )}
-                  <text
-                    x={cx}
-                    y={baseY + 25}
-                    textAnchor="middle"
-                    fontSize="11"
-                    fontWeight={isHovered ? "800" : "600"}
-                    className={cn(
-                      isHovered
-                        ? "fill-white dark:fill-neutral-900"
-                        : "fill-neutral-500 dark:fill-neutral-400 hover:fill-neutral-900"
-                    )}
-                  >
-                    {narrow ? `${item.month.slice(0, 3)}${item.month.slice(-2)}` : item.month}
-                  </text>
-                </g>
-
-                {/* Electricity Dot & Label */}
-                {(activeFilter === 'all' || activeFilter === 'dien') && (
-                  <g>
-                    {isHovered && (
-                      <circle
-                        cx={cx}
-                        cy={dy}
-                        r="11"
-                        fill="#f59e0b"
-                        opacity="0.25"
-                      />
-                    )}
-                    <circle
-                      cx={cx}
-                      cy={dy}
-                      r={isHovered ? "6.5" : "4.5"}
-                      fill="#f59e0b"
-                      stroke="#ffffff"
-                      strokeWidth={isHovered ? "2.5" : "1.8"}
-                      filter={isHovered ? "url(#pointGlow)" : undefined}
-                      className="transition-all duration-200"
-                    />
-                    <text
-                      x={cx}
-                      y={dy - 10}
-                      textAnchor="middle"
-                      fontSize={isHovered ? "11.5" : "10"}
-                      fontWeight="800"
-                      fill="#d97706"
-                      className="select-none font-num drop-shadow-[0_1px_2px_rgba(255,255,255,0.8)] dark:drop-shadow-none"
-                    >
-                      {fmt(item.dien)}
-                    </text>
-                  </g>
-                )}
-
-                {/* Water Dot & Label */}
-                {(activeFilter === 'all' || activeFilter === 'nuoc') && (
-                  <g>
-                    {isHovered && (
-                      <circle
-                        cx={cx}
-                        cy={wy}
-                        r="11"
-                        fill="#2563eb"
-                        opacity="0.25"
-                      />
-                    )}
-                    <circle
-                      cx={cx}
-                      cy={wy}
-                      r={isHovered ? "6.5" : "4.5"}
-                      fill="#2563eb"
-                      stroke="#ffffff"
-                      strokeWidth={isHovered ? "2.5" : "1.8"}
-                      filter={isHovered ? "url(#pointGlow)" : undefined}
-                      className="transition-all duration-200"
-                    />
-                    <text
-                      x={cx}
-                      y={wy + 18}
-                      textAnchor="middle"
-                      fontSize={isHovered ? "11.5" : "10"}
-                      fontWeight="800"
-                      fill="#2563eb"
-                      className="select-none font-num drop-shadow-[0_1px_2px_rgba(255,255,255,0.8)] dark:drop-shadow-none"
-                    >
-                      {fmt(item.nuoc)} m³
-                    </text>
-                  </g>
-                )}
+                {isSelected && <rect x={cx - 17} y={labelY - 14} width={34} height={20} rx={10} className="dash-trend-pill" />}
+                <text x={cx} y={labelY} textAnchor="middle" fontSize="11.5" fontWeight={isSelected || isActive ? 700 : 500}
+                  className={cn('font-num', isSelected ? 'dash-trend-pill-ink' : isActive ? 'dash-trend-ink' : 'dash-trend-ink2')}>
+                  {item.month.slice(0, 2)}
+                </text>
+                <rect x={cx - hitW / 2} y={0} width={hitW} height={height} rx={10} fill="transparent" className="dash-trend-hit" />
               </g>
             );
           })}
         </svg>
       </div>
-      </> : <div role="status" className="kit-data-surface rounded-2xl p-6 text-center"><p className="apple-headline kit-text-primary">Chưa có dữ liệu biểu đồ</p><p className="mt-1 apple-callout kit-text-secondary">Số liệu điện và nước sẽ hiển thị khi được cập nhật cho kỳ này.</p></div>}
+      ) : <div role="status" className="kit-data-surface rounded-2xl p-6 text-center"><p className="apple-headline kit-text-primary">Chưa có dữ liệu biểu đồ</p><p className="mt-1 apple-callout kit-text-secondary">Số liệu điện và nước sẽ hiển thị khi được cập nhật cho kỳ này.</p></div>}
     </div>
   );
 }
