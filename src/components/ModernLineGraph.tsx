@@ -292,7 +292,7 @@ export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLi
                 <g transform={c.pop >= 1 ? `translate(${width - 2} ${chartTop(c.k) + 14})` : `translate(${width - 2} ${chartTop(c.k) + 14}) scale(${Math.max(0, c.pop).toFixed(3)})`} opacity={op(c.pop)}>
                   <text x={0} y={0} textAnchor="end" fontSize="14" fontWeight="700" className="dash-trend-ink font-num">{fmt(value)}</text>
                 </g>
-                {/* Only the x-axis baseline; month verticals are dashed and grow up one by one */}
+                {/* Axes: x baseline and y line on the left; month verticals are dashed and grow up one by one */}
                 {sixMonths.map((item, i) => {
                   const g = c.grid(i);
                   if (g <= 0) return null;
@@ -300,6 +300,7 @@ export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLi
                   return <line key={item.month} x1={x} x2={x} y1={bottom} y2={bottom - plotH * g} className="dash-trend-vgrid" strokeWidth="1" strokeDasharray="3 4" />;
                 })}
                 <line x1={x0 - 6} x2={x1 + 6} y1={bottom} y2={bottom} className="dash-trend-base" strokeWidth="1" />
+                <line x1={x0 - 6} x2={x0 - 6} y1={top} y2={bottom} className="dash-trend-base" strokeWidth="1" />
                 {c.area && c.area01 > 0 && <path d={c.area} fill={`url(#${c.grad})`} opacity={op(c.area01)} />}
                 {n > 1 && c.draw > 0 && <>
                   <path d={c.line} fill="none" style={{ stroke: c.color }} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"
