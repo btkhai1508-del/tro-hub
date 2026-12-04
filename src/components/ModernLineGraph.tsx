@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { TrendingUp } from './AppIcons';
 import { cn } from '../lib/utils';
-import { areaPath, smoothPath, trendPoints, trendX } from '../lib/trendChart';
+import { areaPath, easeOutCubic, lerpSeries, phaseProgress, ratiosToPoints, smoothPath, springEase, trendRatios, trendX } from '../lib/trendChart';
 
 export interface MonthTrendItem {
   month: string;
@@ -59,35 +59,126 @@ const SERIES = [
   { key: 'nuoc' as const, label: 'Nước (m³)', unit: 'm³', color: 'var(--trend-nuoc)', grad: 'dashTrendNuoc' },
 ];
 
+/*
+ * Entrance timeline (ms from the moment the card scrolls into view), per chart; Nước starts SERIES_DELAY later.
+ *   0–600     flat line draws left→right on the baseline; vertical grid lines grow (staggered); labels fade in
+ *   600–1600  every point rises from the baseline to its value with a springy overshoot; area fades in with it
+ *   1500–2100 markers, the focused value and the selected month's underline pop in
+ * A later data / month-window change morphs the old curve into the new one (MORPH_MS, same spring), no redraw.
+ */
+const SERIES_DELAY = 120;
+const DRAW = [0, 600] as const;
+const GRID_STAGGER = 60;
+const GRID_DUR = 380;
+const TEXT = [0, 500] as const;
+const RISE = [600, 1000] as const;
+const AREA = [650, 700] as const;
+const POP = [1500, 520] as const;
+const UNDERLINE = [1600, 500] as const;
+const INTRO_TOTAL = UNDERLINE[0] + UNDERLINE[1] + SERIES_DELAY + 40;
+const MORPH_MS = 900;
+
+function prefersReducedMotion(): boolean {
+  try { return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
+}
+
 /**
  * Tổng quan: electricity and water of the six months ending at the selected month as two small
  * stacked charts (each with its own y-scale) sharing one month axis.
  * The SVG is drawn at the box's real pixel width (measured), so labels keep their size on a phone.
  * Hover, tap or focus a month to see its values in both headers; clicking/Enter/Space selects that month.
+ * It animates in once when first scrolled into view (only SVG attributes change, driven by requestAnimationFrame);
+ * input is never blocked, and prefers-reduced-motion shows the final state at once.
  */
 export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLineGraphProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [boxWidth, setBoxWidth] = useState(860);
+  const [reduceMotion, setReduceMotion] = useState(prefersReducedMotion);
+  // null: waiting to scroll into view; a number: performance.now() when the entrance began.
+  const [introStart, setIntroStart] = useState<number | null>(null);
+  const [introDone, setIntroDone] = useState(false);
+  const [morph, setMorph] = useState<{ from: number[][]; start: number } | null>(null);
+  const [now, setNow] = useState(0);
   const observerRef = useRef<ResizeObserver | null>(null);
+  const ioRef = useRef<IntersectionObserver | null>(null);
   // Callback ref: the box mounts only once there is data, and is hidden inside a closed disclosure on phones.
   const boxRef = useCallback((el: HTMLDivElement | null) => {
     observerRef.current?.disconnect();
     observerRef.current = null;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(([entry]) => {
-      const w = Math.round(entry.contentRect.width);
-      if (w > 0) setBoxWidth(w);
-    });
-    ro.observe(el);
-    observerRef.current = ro;
+    ioRef.current?.disconnect();
+    ioRef.current = null;
+    if (!el) return;
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(([entry]) => {
+        const w = Math.round(entry.contentRect.width);
+        if (w > 0) setBoxWidth(w);
+      });
+      ro.observe(el);
+      observerRef.current = ro;
+    }
+    if (typeof IntersectionObserver === 'undefined') { setIntroDone(true); return; }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        setIntroStart((s) => s ?? performance.now());
+        io.disconnect();
+      }
+    }, { threshold: 0.3 });
+    io.observe(el);
+    ioRef.current = io;
   }, []);
-  useEffect(() => () => observerRef.current?.disconnect(), []);
+  useEffect(() => () => { observerRef.current?.disconnect(); ioRef.current?.disconnect(); }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const on = () => setReduceMotion(mq.matches);
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, []);
 
   const fmt = (n: number) => Number(n || 0).toLocaleString('vi-VN');
 
   // Missing periods stay absent; never invent financial or usage data.
   const sixMonths = useMemo(() => ensureSixMonthsTrend(data || [], selectedMonth), [data, selectedMonth]);
   const n = sixMonths.length;
+
+  // Target heights (0 = baseline … 1 = top) of each series; the animation interpolates these, not pixels,
+  // so a resize mid-animation simply redraws at the new size.
+  const targets = useMemo(() => SERIES.map((s) => trendRatios(sixMonths.map((d) => Number(d[s.key]) || 0))), [sixMonths]);
+  const dataKey = useMemo(() => sixMonths.map((d) => `${d.month}:${d.dien}:${d.nuoc}`).join('|'), [sixMonths]);
+
+  // ---- animation clock ----
+  const settled = reduceMotion || introDone;
+  const introT = settled ? Infinity : introStart === null ? 0 : Math.max(0, now - introStart);
+  const morphT = morph && !reduceMotion ? Math.max(0, now - morph.start) : Infinity;
+  const animating = !reduceMotion && ((introStart !== null && !introDone) || morph !== null);
+
+  useEffect(() => {
+    if (!animating) return;
+    let id = requestAnimationFrame(function tick(t) {
+      setNow(Math.max(t, performance.now()));
+      id = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [animating]);
+
+  useEffect(() => {
+    if (introStart !== null && !introDone && now - introStart >= INTRO_TOTAL) setIntroDone(true);
+    if (morph && now - morph.start >= MORPH_MS) setMorph(null);
+  }, [now, introStart, introDone, morph]);
+
+  // Heights on screen this frame (kept so a data change can morph from wherever the curve is now).
+  const shownRef = useRef<number[][]>([]);
+  const prevKeyRef = useRef(dataKey);
+  useEffect(() => {
+    if (prevKeyRef.current === dataKey) return;
+    prevKeyRef.current = dataKey;
+    if (introDone && !reduceMotion) {
+      const t = performance.now();
+      setMorph({ from: shownRef.current, start: t });
+      setNow(t);
+    }
+  }, [dataKey, introDone, reduceMotion]);
 
   // Geometry (real pixels). Each chart: header row, plot; month labels once, under the bottom chart.
   const narrow = boxWidth < 520;
@@ -98,7 +189,7 @@ export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLi
   const headerH = 20;
   const plotH = narrow ? 92 : 108;
   const gapBetween = 22;
-  const axisH = 28;
+  const axisH = 30;
   const chartTop = (k: number) => k * (headerH + 8 + plotH + gapBetween);
   const plotTop = (k: number) => chartTop(k) + headerH + 8;
   const plotBottom = (k: number) => plotTop(k) + plotH;
@@ -106,10 +197,25 @@ export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLi
 
   const charts = SERIES.map((s, k) => {
     const values = sixMonths.map((d) => Number(d[s.key]) || 0);
+    const tl = introT - k * SERIES_DELAY; // this chart's own timeline
+    let ratios: number[];
+    if (morph && Number.isFinite(morphT)) ratios = lerpSeries(morph.from[k] ?? [], targets[k], springEase(phaseProgress(morphT, 0, MORPH_MS)));
+    else ratios = lerpSeries([], targets[k], springEase(phaseProgress(tl, RISE[0], RISE[1])));
     // 6px inset so the line and its dot never touch the top grid line or baseline.
-    const points = trendPoints(values, x0, x1, plotTop(k) + 6, plotBottom(k) - 2);
-    return { ...s, k, values, points, line: smoothPath(points), area: areaPath(points, plotBottom(k)) };
+    const points = ratiosToPoints(ratios, x0, x1, plotTop(k) + 6, plotBottom(k) - 2);
+    return {
+      ...s, k, values, ratios, points, line: smoothPath(points), area: areaPath(points, plotBottom(k)),
+      draw: easeOutCubic(phaseProgress(tl, DRAW[0], DRAW[1] - DRAW[0])),
+      text: easeOutCubic(phaseProgress(tl, TEXT[0], TEXT[1] - TEXT[0])),
+      area01: easeOutCubic(phaseProgress(tl, AREA[0], AREA[1])),
+      pop: springEase(phaseProgress(tl, POP[0], POP[1])),
+      grid: (i: number) => easeOutCubic(phaseProgress(tl, i * GRID_STAGGER, GRID_DUR)),
+    };
   });
+  shownRef.current = charts.map((c) => c.ratios);
+  const axisText = charts[0].text;
+  const underline = springEase(phaseProgress(introT, UNDERLINE[0], UNDERLINE[1]));
+  const markersPop = charts.map((c) => c.pop);
 
   const selectedIndex = sixMonths.findIndex((d) => d.month === selectedMonth);
   const activeIndex = hoveredIndex !== null && hoveredIndex < n ? hoveredIndex : selectedIndex >= 0 ? selectedIndex : n - 1;
@@ -131,6 +237,7 @@ export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLi
   };
 
   const select = (month: string) => { if (onSelectMonth && month !== selectedMonth) onSelectMonth(month); };
+  const op = (v: number) => (v >= 1 ? undefined : Math.max(0, Math.min(1, v)).toFixed(3));
 
   return (
     <div className="dash-trend w-full flex flex-col space-y-4">
@@ -151,7 +258,8 @@ export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLi
         <svg role="group" aria-label="Xu hướng điện và nước theo kỳ"
           viewBox={`0 0 ${width} ${height}`}
           width="100%" height={height}
-          className="block overflow-visible"
+          className={cn('block overflow-visible', animating && 'is-animating')}
+          data-anim={settled ? 'done' : introStart === null ? 'waiting' : 'running'}
           onMouseMove={handleMouseMove}
           onMouseLeave={() => setHoveredIndex(null)}
         >
@@ -162,38 +270,57 @@ export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLi
                 <stop offset="100%" style={{ stopColor: c.color, stopOpacity: 0 }} />
               </linearGradient>
             ))}
+            {/* Soft halo in the line's own colour. User-space region: a flat line has a zero-height box. */}
+            <filter id="dashTrendGlow" filterUnits="userSpaceOnUse" x={0} y={-20} width={width} height={height + 40}>
+              <feGaussianBlur stdDeviation="3" />
+            </filter>
           </defs>
 
           {charts.map((c) => {
             const top = plotTop(c.k);
             const bottom = plotBottom(c.k);
             const value = activeItem ? Number(activeItem[c.key]) || 0 : 0;
+            const drawing = c.draw < 1;
+            const dash = drawing ? { pathLength: 1, strokeDasharray: '1 1', strokeDashoffset: (1 - c.draw).toFixed(4) } : {};
             return (
               <g key={c.key} aria-hidden="true">
-                {/* Header: label left, focused month's value right */}
-                <text x={2} y={chartTop(c.k) + 14} fontSize="12.5" fontWeight="500" className="dash-trend-ink2">{c.label}</text>
-                <text x={width - 2} y={chartTop(c.k) + 14} textAnchor="end" fontSize="14" fontWeight="700" className="dash-trend-ink font-num">{fmt(value)}</text>
-                {/* Recessive grid: three faint lines plus the baseline */}
+                {/* Header: label left, focused month's value right (pops in last) */}
+                <text x={2} y={chartTop(c.k) + 14} fontSize="12.5" fontWeight="500" className="dash-trend-ink2" opacity={op(c.text)}>{c.label}</text>
+                <g transform={c.pop >= 1 ? `translate(${width - 2} ${chartTop(c.k) + 14})` : `translate(${width - 2} ${chartTop(c.k) + 14}) scale(${Math.max(0, c.pop).toFixed(3)})`} opacity={op(c.pop)}>
+                  <text x={0} y={0} textAnchor="end" fontSize="14" fontWeight="700" className="dash-trend-ink font-num">{fmt(value)}</text>
+                </g>
+                {/* Recessive grid: three faint lines plus the baseline; faint month verticals grow up one by one */}
                 {[0, 1, 2].map((g) => {
                   const y = top + (plotH * g) / 3;
-                  return <line key={g} x1={x0 - 6} x2={x1 + 6} y1={y} y2={y} className="dash-trend-grid" strokeWidth="1" />;
+                  return <line key={g} x1={x0 - 6} x2={x1 + 6} y1={y} y2={y} className="dash-trend-grid" strokeWidth="1" opacity={op(c.text)} />;
+                })}
+                {sixMonths.map((item, i) => {
+                  const g = c.grid(i);
+                  if (g <= 0) return null;
+                  const x = trendX(i, n, x0, x1);
+                  return <line key={item.month} x1={x} x2={x} y1={bottom} y2={bottom - plotH * g} className="dash-trend-vgrid" strokeWidth="1" />;
                 })}
                 <line x1={x0 - 6} x2={x1 + 6} y1={bottom} y2={bottom} className="dash-trend-base" strokeWidth="1" />
-                {c.area && <path d={c.area} fill={`url(#${c.grad})`} />}
-                {n > 1 && <path d={c.line} fill="none" style={{ stroke: c.color }} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
+                {c.area && c.area01 > 0 && <path d={c.area} fill={`url(#${c.grad})`} opacity={op(c.area01)} />}
+                {n > 1 && c.draw > 0 && <>
+                  <path d={c.line} fill="none" style={{ stroke: c.color }} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"
+                    filter="url(#dashTrendGlow)" className="dash-trend-glow" {...dash} />
+                  <path d={c.line} fill="none" style={{ stroke: c.color }} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...dash} />
+                </>}
               </g>
             );
           })}
 
           {/* Shared crosshair across both charts with a dot on each line */}
-          <g aria-hidden="true" className="dash-trend-cursor" style={{ transform: `translateX(${activeX.toFixed(1)}px)` }}>
+          <g aria-hidden="true" className="dash-trend-cursor" style={{ transform: `translateX(${activeX.toFixed(1)}px)` }} opacity={op(markersPop[0])}>
             <line x1={0} x2={0} y1={plotTop(0) - 2} y2={plotBottom(1)} className="dash-trend-cross" strokeWidth="1" />
           </g>
-          {charts.map((c) => {
+          {charts.map((c, k) => {
             const p = c.points[activeIndex];
-            if (!p) return null;
+            if (!p || markersPop[k] <= 0) return null;
+            const s = markersPop[k];
             return (
-              <g key={c.key} aria-hidden="true" className="dash-trend-cursor" style={{ transform: `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)` }}>
+              <g key={c.key} aria-hidden="true" className="dash-trend-cursor" style={{ transform: `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)${s < 1 ? ` scale(${s.toFixed(3)})` : ''}` }}>
                 <circle r="9" style={{ fill: c.color }} opacity="0.18" />
                 <circle r="4.5" style={{ fill: c.color }} className="dash-trend-dot" strokeWidth="2" />
               </g>
@@ -206,6 +333,8 @@ export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLi
             const isSelected = item.month === selectedMonth;
             const isActive = idx === activeIndex;
             const labelY = plotBottom(1) + 19;
+            const fade = easeOutCubic(phaseProgress(introT, 40 * idx, 420));
+            const uw = 18 * Math.max(0, underline);
             return (
               <g
                 key={item.month}
@@ -221,11 +350,18 @@ export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLi
                   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(item.month); }
                 }}
               >
-                {isSelected && <rect x={cx - 17} y={labelY - 14} width={34} height={20} rx={10} className="dash-trend-pill" />}
-                <text x={cx} y={labelY} textAnchor="middle" fontSize="11.5" fontWeight={isSelected || isActive ? 700 : 500}
-                  className={cn('font-num', isSelected ? 'dash-trend-pill-ink' : isActive ? 'dash-trend-ink' : 'dash-trend-ink2')}>
-                  {item.month.slice(0, 2)}
-                </text>
+                <g opacity={op(Math.min(fade, axisText))}>
+                  {isSelected && <rect x={cx - 17} y={labelY - 14} width={34} height={20} rx={10} className="dash-trend-pill" />}
+                  <text x={cx} y={labelY} textAnchor="middle" fontSize="11.5" fontWeight={isSelected || isActive ? 700 : 500}
+                    className={cn('font-num', isSelected ? 'dash-trend-pill-ink' : isActive ? 'dash-trend-ink' : 'dash-trend-ink2')}>
+                    {item.month.slice(0, 2)}
+                  </text>
+                </g>
+                {/* Selected month: underline in the two series' colours, growing from the centre */}
+                {isSelected && uw > 0 && <>
+                  <rect x={cx - uw / 2} y={labelY + 9} width={uw / 2} height={2.5} rx={1.25} style={{ fill: 'var(--trend-dien)' }} />
+                  <rect x={cx} y={labelY + 9} width={uw / 2} height={2.5} rx={1.25} style={{ fill: 'var(--trend-nuoc)' }} />
+                </>}
                 <rect x={cx - hitW / 2} y={0} width={hitW} height={height} rx={10} fill="transparent" className="dash-trend-hit" />
               </g>
             );

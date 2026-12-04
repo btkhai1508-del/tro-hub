@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { areaPath, smoothPath, trendDomain, trendPoints, trendX } from '../trendChart.ts';
+import { areaPath, cubicBezier, easeOutCubic, lerpSeries, phaseProgress, ratiosToPoints, smoothPath, springEase, trendDomain, trendPoints, trendRatios, trendX } from '../trendChart.ts';
 
 test('biểu đồ: thang đo có khoảng đệm, toàn số 0 và một giá trị không ra NaN', () => {
   assert.deepEqual(trendDomain([]), [0, 1]);
@@ -30,4 +30,38 @@ test('biểu đồ: đường cong và vùng tô', () => {
   const a = areaPath([{ x: 0, y: 0 }, { x: 60, y: 60 }], 100);
   assert.ok(a.endsWith('L60.0 100.0 L0.0 100.0 Z'));
   assert.ok(!/NaN/.test(a));
+});
+
+test('biểu đồ (hiệu ứng): tiến độ pha, easing lò xo có vượt nhẹ và dừng đúng 1', () => {
+  assert.equal(phaseProgress(-10, 0, 100), 0);
+  assert.equal(phaseProgress(50, 0, 100), 0.5);
+  assert.equal(phaseProgress(500, 100, 200), 1);
+  assert.equal(phaseProgress(Infinity, 0, 100), 1);
+  assert.equal(phaseProgress(5, 0, 0), 1);
+  assert.equal(springEase(0), 0);
+  assert.equal(springEase(1), 1);
+  assert.equal(springEase(-1), 0);
+  assert.equal(springEase(2), 1);
+  let peak = 0;
+  for (let t = 0; t <= 1; t += 0.01) { const v = springEase(t); assert.ok(Number.isFinite(v)); peak = Math.max(peak, v); }
+  assert.ok(peak > 1.05 && peak < 1.2, `overshoot ${peak}`);
+  const linear = cubicBezier(0, 0, 1, 1);
+  for (const t of [0.1, 0.37, 0.8]) assert.ok(Math.abs(linear(t) - t) < 1e-4);
+  const ease = cubicBezier(0.25, 0.1, 0.25, 1); // CSS "ease"
+  assert.ok(Math.abs(ease(0.5) - 0.8024) < 2e-3);
+  assert.equal(easeOutCubic(0), 0);
+  assert.equal(easeOutCubic(1), 1);
+  assert.ok(easeOutCubic(0.5) > 0.5);
+});
+
+test('biểu đồ (hiệu ứng): nội suy chuỗi, khác độ dài không nhảy, khớp vị trí điểm', () => {
+  assert.deepEqual(lerpSeries([0, 0], [1, 0.5], 0.5), [0.5, 0.25]);
+  assert.deepEqual(lerpSeries([0.2, 0.4], [1, 1, 1], 0), [0.2, 0.4, 0.4]);
+  assert.deepEqual(lerpSeries([], [1, 0.5], 1), [1, 0.5]);
+  assert.deepEqual(lerpSeries([0.2, 0.4, 0.6], [1], 1), [1]);
+  const r = trendRatios([100, 200, Number.NaN]);
+  assert.ok(r.every((v) => v >= 0 && v <= 1));
+  assert.deepEqual(ratiosToPoints(r, 0, 100, 10, 110), trendPoints([100, 200, Number.NaN], 0, 100, 10, 110));
+  const over = ratiosToPoints([1.1], 0, 100, 10, 110);
+  assert.ok(over[0].y < 10);
 });

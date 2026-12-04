@@ -210,15 +210,17 @@
 .dash-calendar-day.is-today:focus-visible { box-shadow: 0 0 0 2px var(--liquid-fill, #fff), 0 0 0 4px var(--liquid-accent); }
 .dash-trend-point:focus-visible .dash-trend-hit { stroke: var(--liquid-accent); stroke-width: 2; }
 /* Usage chart (two stacked small charts): series colours from the validated dataviz palette; ink and grid from app tokens. */
-.dash-trend { --trend-dien: #257de0; --trend-nuoc: #f47230; --trend-ring: #ffffff; }
-.dark .dash-trend { --trend-dien: #338ced; --trend-nuoc: #e76624; --trend-ring: #1c1c1e; }
+.dash-trend { --trend-dien: #b8892a; --trend-nuoc: #4a7db5; --trend-ring: #ffffff; --trend-glow: 0.16; }
+.dark .dash-trend { --trend-dien: #b8913a; --trend-nuoc: #5b8fd0; --trend-ring: #1c1c1e; --trend-glow: 0.26; }
 .dash-trend-ink { fill: var(--text-primary); }
 .dash-trend-ink2 { fill: var(--text-secondary); }
 .dash-trend-grid { stroke: var(--separator); opacity: 0.7; }
 .dash-trend-base { stroke: var(--separator); }
+.dash-trend-vgrid { stroke: var(--separator); opacity: 0.45; }
+.dash-trend-glow { opacity: var(--trend-glow); }
 .dash-trend-cross { stroke: var(--text-tertiary); stroke-dasharray: 3 3; }
 .dash-trend-dot { stroke: var(--trend-ring); }
 .dash-trend-pill { fill: var(--text-primary); }
 .dash-trend-pill-ink { fill: var(--trend-ring); }
 .dash-trend-point:hover .dash-trend-hit { fill: var(--text-primary); fill-opacity: 0.04; }
-@media (prefers-reduced-motion: no-preference) { .dash-trend-cursor { transition: transform 180ms ease-out; } }
+@media (prefers-reduced-motion: no-preference) { .dash-trend-cursor { transition: transform 180ms ease-out; } .is-animating .dash-trend-cursor { transition: none; } }
