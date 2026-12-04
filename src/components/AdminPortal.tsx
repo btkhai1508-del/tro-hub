@@ -2741,7 +2741,7 @@ export function AdminPortal() {
               </div>
 
               {/* Điện, Nước, Cư dân, Xe máy in one card (2×2) */}
-              <AdminDisclosure className="admin-dash-stats" title="Điện nước & cư dân"><div data-testid="dash-stats" className="soft-card h-full p-2 sm:p-3">
+              <AdminDisclosure className="admin-dash-stats" title="Điện nước & cư dân"><div data-testid="dash-stats" className="soft-card p-2 sm:p-3">
                 <div className="admin-dash-stat-grid">
                   <div className="admin-dash-stat">
                     <IconElectricity3D size={36} className="shrink-0" />
