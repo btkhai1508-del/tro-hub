@@ -325,9 +325,11 @@ export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLi
             );
           })}
 
-          {/* Shared crosshair across both charts with a dot on each line */}
+          {/* Crosshair: one dashed segment inside each chart's plot (not one line through both), with a dot on each line */}
           <g aria-hidden="true" className="dash-trend-cursor" style={{ transform: `translateX(${activeX.toFixed(1)}px)` }} opacity={op(markersPop[0])}>
-            <line x1={0} x2={0} y1={plotTop(0) - 2} y2={plotBottom(1)} className="dash-trend-cross" strokeWidth="1" />
+            {charts.map((c) => (
+              <line key={c.key} x1={0} x2={0} y1={plotTop(c.k)} y2={plotBottom(c.k)} className="dash-trend-cross" data-testid={`trend-cross-${c.key}`} strokeWidth="1" />
+            ))}
           </g>
           {charts.map((c, k) => {
             const p = c.points[activeIndex];

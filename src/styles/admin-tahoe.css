@@ -239,7 +239,8 @@
 .dash-trend-dot { stroke: var(--trend-ring); }
 .dash-trend-pill { fill: var(--text-primary); }
 .dash-trend-pill-ink { fill: var(--trend-ring); }
-.dash-trend-point:hover .dash-trend-hit { fill: var(--text-primary); fill-opacity: 0.04; }
+/* No column highlight on hover, tap or selection (only the crosshair and dots mark the month). */
+.dash-trend-point { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: no-preference) { .dash-trend-cursor { transition: transform 180ms ease-out; } .is-animating .dash-trend-cursor { transition: none; } }
 
 /* Tổng quan trend: the small dot on every month's point, ringed with the card colour so it reads on the line. */
