@@ -203,7 +203,23 @@
 .dash-calendar-nav:hover { background: var(--reading-fill, var(--control-fill)); }
 .dash-calendar-nav:focus-visible { outline: 2px solid var(--liquid-accent); outline-offset: 2px; }
 .dash-calendar-grid { border-collapse: separate; border-spacing: 2px; table-layout: fixed; }
-.dash-calendar-day { display: inline-flex; align-items: center; justify-content: center; width: 100%; max-width: 44px; height: 40px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--text-primary); cursor: default; outline: none; }
+.dash-calendar-day { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 100%; max-width: 44px; height: 42px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--text-primary); cursor: default; outline: none; }
+.dash-calendar-day.has-activity { cursor: pointer; }
+.dash-calendar-num { line-height: 1; transform: translateY(-3px); }
+/* Activity marks under the day number: one colour (the text colour, so black in light, white in dark, inverted on today). */
+.dash-calendar-marks { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; gap: 3px; pointer-events: none; }
+.dash-mark { display: block; width: 6px; height: 6px; box-sizing: border-box; color: inherit; }
+.dash-mark-payment { border-radius: 50%; background: currentColor; }
+.dash-mark-invoice-rooms { border-radius: 50%; border: 1.5px solid currentColor; }
+.dash-mark-invoice-all { border-radius: 1px; border: 1.5px solid currentColor; }
+/* The day's bubble: a small glass card with a tail pointing at the day (fixed, placed by placeBubble). */
+.dash-activity-bubble { --bubble-fill: rgba(255, 255, 255, 0.9); position: fixed; z-index: 80; max-width: min(300px, calc(100vw - 16px)); padding: 10px 12px; border-radius: 14px; color: var(--text-primary); background: var(--bubble-fill); border: 1px solid var(--separator); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); pointer-events: none; font-size: 13px; line-height: 1.4; font-weight: 500; }
+.dark .dash-activity-bubble { --bubble-fill: rgba(30, 30, 34, 0.9); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+.dash-activity-bubble ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.dash-activity-bubble li { overflow-wrap: anywhere; }
+.dash-activity-bubble::after { content: ''; position: absolute; left: var(--tail-x); bottom: -6px; width: 11px; height: 11px; transform: translateX(-50%) rotate(45deg); background: inherit; border: inherit; border-top: 0; border-left: 0; border-bottom-right-radius: 3px; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.dash-activity-bubble.is-below::after { bottom: auto; top: -6px; border: inherit; border-bottom: 0; border-right: 0; border-radius: 3px 0 0 0; }
+
 .dash-calendar-day.is-outside { color: var(--text-tertiary); opacity: 0.55; font-weight: 500; }
 .dash-calendar-day.is-today { background: var(--liquid-accent); color: #fff; font-weight: 700; opacity: 1; }
 .dark .dash-calendar-day.is-today { color: #171717; }
