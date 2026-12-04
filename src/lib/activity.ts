@@ -56,7 +56,8 @@ export function dayLines(day: ActivityDay | undefined, dayIso: string, withHouse
   }
   for (const p of day.payments) {
     const what = p.method === 'cash' ? 'Tiền mặt' : 'Thanh toán';
-    lines.push(`${what} ${p.room || '—'}${withHouse ? ` · ${p.houseName}` : ''} · ${formatVnd(p.amount)} · ${vnClock(p.at)}`);
+    // The amount keeps its "đ" on the same line (no-break space).
+    lines.push(`${what} ${p.room || '—'}${withHouse ? ` · ${p.houseName}` : ''} · ${formatVnd(p.amount).replace(' ', '\u00a0')} · ${vnClock(p.at)}`);
   }
   return lines;
 }

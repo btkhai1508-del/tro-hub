@@ -2748,7 +2748,7 @@ export function AdminPortal() {
                 </div>
               </div></AdminDisclosure>
 
-              <DashboardCalendar className="admin-dash-calendar" activity={workerMode && isWorkerStaff} refreshKey={dashboardData} />
+              <DashboardCalendar className="admin-dash-calendar" activity={workerMode && isWorkerStaff} refreshKey={`${dashboardData?.daThu}|${dashboardData?.daDong}|${dashboardData?.doanhThu}`} />
 
               {/* Usage trend: smooth line graph, same width as Doanh thu on desktop */}
               <AdminDisclosure className="admin-dash-trend" title="Xu hướng điện nước"><div className="soft-card h-full p-5 sm:p-7 space-y-4">

@@ -30,9 +30,9 @@ function useMonthActivity(view: Date, enabled: boolean, houseId: string | undefi
   const [days, setDays] = useState<ActivityDays>({});
   const [error, setError] = useState('');
   const month = monthParam(view);
+  // Another month or house: start empty (no marks from the month before); a refresh keeps what is shown until it answers.
+  useEffect(() => { setDays({}); setError(''); }, [month, enabled, houseId]);
   useEffect(() => {
-    setDays({});
-    setError('');
     if (!enabled) return;
     let live = true;
     const q = `month=${encodeURIComponent(month)}${houseId ? `&houseId=${encodeURIComponent(houseId)}` : ''}`;
@@ -40,7 +40,7 @@ function useMonthActivity(view: Date, enabled: boolean, houseId: string | undefi
       .then(async (res) => {
         const body = await res.json().catch(() => null);
         if (!live) return;
-        if (res.ok && body?.success) setDays(body.days ?? {});
+        if (res.ok && body?.success) { setDays(body.days ?? {}); setError(''); }
         else setError(body?.error || 'Không tải được lịch sử hoạt động.');
       })
       .catch(() => { if (live) setError('Không tải được lịch sử hoạt động.'); });
@@ -117,7 +117,8 @@ export function DashboardCalendar({ className, activity = false, houseId, refres
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('keydown', esc); };
   }, [bubble]);
-  useEffect(() => { setBubble(null); }, [view, days]);
+  useEffect(() => { setBubble(null); }, [view]);
+  useEffect(() => { setBubble((b) => (b && !days[b.key] ? null : b)); }, [days]);
 
   // Six weeks starting on the Monday on or before the 1st, so the card keeps one height.
   const weeks = useMemo(() => {

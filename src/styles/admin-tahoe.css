@@ -208,12 +208,12 @@
 .dash-calendar-num { line-height: 1; transform: translateY(-3px); }
 /* Activity marks under the day number: one colour (the text colour, so black in light, white in dark, inverted on today). */
 .dash-calendar-marks { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; gap: 3px; pointer-events: none; }
-.dash-mark { display: block; width: 6px; height: 6px; box-sizing: border-box; color: inherit; }
+.dash-mark { display: block; width: 6px; height: 6px; flex-shrink: 0; box-sizing: border-box; color: inherit; }
 .dash-mark-payment { border-radius: 50%; background: currentColor; }
 .dash-mark-invoice-rooms { border-radius: 50%; border: 1.5px solid currentColor; }
 .dash-mark-invoice-all { border-radius: 1px; border: 1.5px solid currentColor; }
 /* The day's bubble: a small glass card with a tail pointing at the day (fixed, placed by placeBubble). */
-.dash-activity-bubble { --bubble-fill: rgba(255, 255, 255, 0.9); position: fixed; z-index: 80; max-width: min(300px, calc(100vw - 16px)); padding: 10px 12px; border-radius: 14px; color: var(--text-primary); background: var(--bubble-fill); border: 1px solid var(--separator); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); pointer-events: none; font-size: 13px; line-height: 1.4; font-weight: 500; }
+.dash-activity-bubble { --bubble-fill: rgba(255, 255, 255, 0.9); position: fixed; z-index: 80; max-width: min(340px, calc(100vw - 16px)); padding: 10px 12px; border-radius: 14px; color: var(--text-primary); background: var(--bubble-fill); border: 1px solid var(--separator); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); pointer-events: none; font-size: 13px; line-height: 1.4; font-weight: 500; }
 .dark .dash-activity-bubble { --bubble-fill: rgba(30, 30, 34, 0.9); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
 .dash-activity-bubble ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .dash-activity-bubble li { overflow-wrap: anywhere; }

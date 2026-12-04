@@ -20,7 +20,7 @@ test('lịch hoạt động: dòng trong bong bóng và tên đọc cho trình �
   const lines = dayLines(day, '2026-12-05', false);
   assert.equal(lines[0], 'Tạo hoá đơn tất cả phòng · Nhà trọ LVC (12)');
   assert.equal(lines[1], 'Tạo hoá đơn: 101, 102 · kỳ 11/2026');
-  assert.match(lines[2], /^Thanh toán 101 · 2[.,]444[.,]900 đ · 09:14$/);
+  assert.match(lines[2], /^Thanh toán 101 · 2[.,]444[.,]900\u00a0đ · 09:14$/);
   assert.match(dayLines(day, '2026-12-05', true)[2], /^Thanh toán 101 · Nhà trọ LVC · /);
   assert.equal(daySummary(day), '1 thanh toán, tạo hoá đơn tất cả phòng, tạo hoá đơn 2 phòng');
   assert.equal(manyHouses({ a: day }), false);
