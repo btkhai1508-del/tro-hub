@@ -269,7 +269,7 @@
   user-select: none;
 }
 /* Light mode: the shared photo is lifted a little so the page reads bright (dark mode shows it as is). */
-:root:not(.dark) .wallpaper-photo-img { filter: brightness(1.12) saturate(0.92); }
+:root:not(.dark) .wallpaper-photo-img { filter: brightness(1.22) saturate(0.92); }
 /* A photo has more contrast than the artwork: a light veil (light mode) or a dark one (dark mode) keeps text readable. */
 .wallpaper-photo-veil {
   position: absolute;
