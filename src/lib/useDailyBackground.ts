@@ -16,22 +16,27 @@ export interface BackgroundLayer {
   src: string;
 }
 
+const CACHE_FRESH_MS = 10 * 60_000;
 let request: { day: string; promise: Promise<DailyBackgroundData | null> } | null = null;
 
 function loadBackground(): Promise<DailyBackgroundData | null> {
   const day = vietnamDay();
   if (request?.day === day) return request.promise;
-  const cached = cachedForToday(storage.getItem(BACKGROUND_CACHE_KEY));
+  const raw = storage.getItem(BACKGROUND_CACHE_KEY);
+  // The day's photo can be changed on the server: a copy older than 10 minutes is checked again.
+  let fresh = false;
+  try { fresh = Date.now() - Number(JSON.parse(raw || '{}').fetchedAt || 0) < CACHE_FRESH_MS; } catch { /* unreadable copy */ }
+  const cached = fresh ? cachedForToday(raw) : null;
   const promise = cached
     ? Promise.resolve(cached)
     : (async () => {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 8000);
         try {
-          const res = await fetch(`${WORKER_API_URL}/api/background`, { signal: ctrl.signal });
+          const res = await fetch(`${WORKER_API_URL}/api/background`, { signal: ctrl.signal, cache: 'no-cache' });
           if (!res.ok) return null;
           const data = parseBackground(await res.json());
-          if (data && data.date === day && (data.light || data.dark)) storage.setItem(BACKGROUND_CACHE_KEY, JSON.stringify(data));
+          if (data && data.date === day && (data.light || data.dark)) storage.setItem(BACKGROUND_CACHE_KEY, JSON.stringify({ ...data, fetchedAt: Date.now() }));
           return data;
         } catch {
           return null;
