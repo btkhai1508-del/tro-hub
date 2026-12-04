@@ -33,3 +33,25 @@ export function mergePaidRooms(rows: DeclRow[], paid: PaidRoom[], minRows = 8): 
 /** What gets saved: the same rows, so two identical states compare equal. */
 export const rowsSignature = (rows: DeclRow[], sigDate: string): string =>
   JSON.stringify([rows.map((r) => [r.room ?? '', r.date ?? '', r.person ?? '', Number(r.amount) || 0]), sigDate ?? '']);
+
+/**
+ * "Ngày ký": only the day is chosen; month and year are the declaration month's ('MM/YYYY'). Stored as
+ * "Ngày D tháng M năm YYYY"; empty = not chosen (the PDF prints "Ngày ….. tháng M năm YYYY").
+ */
+export function daysInDeclarationMonth(month: string): number {
+  const m = /^(\d{1,2})\/(\d{4})$/.exec(month.trim());
+  return m ? new Date(Number(m[2]), Number(m[1]), 0).getDate() : 31;
+}
+
+/** The day of a stored signature date, or 0 when none is chosen (or it does not fit the month). */
+export function sigDayOf(text: string, month: string): number {
+  const m = /(\d{1,2})\D+\d{1,2}\D+\d{4}/.exec(text || '');
+  const day = m ? Number(m[1]) : 0;
+  return day >= 1 && day <= daysInDeclarationMonth(month) ? day : 0;
+}
+
+export function sigDateText(day: number, month: string): string {
+  const m = /^(\d{1,2})\/(\d{4})$/.exec(month.trim());
+  if (!m || !day || day < 1 || day > daysInDeclarationMonth(month)) return '';
+  return `Ngày ${day} tháng ${Number(m[1])} năm ${m[2]}`;
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mergePaidRooms, stripRoom, rowsSignature } from '../declarationRows.ts';
+import { daysInDeclarationMonth, mergePaidRooms, sigDateText, sigDayOf, stripRoom, rowsSignature } from '../declarationRows.ts';
 
 test('room is cut from the tenant name', () => {
   assert.equal(stripRoom('Nguyễn Văn A (LVC-101)'), 'Nguyễn Văn A');
@@ -27,4 +27,15 @@ test('signature is equal for equal content and differs when an amount changes', 
   assert.equal(rowsSignature(a, ''), rowsSignature(a.map((r) => ({ ...r })), ''));
   const b = a.map((r, i) => (i === 0 ? { ...r, amount: 5 } : r));
   assert.notEqual(rowsSignature(a, ''), rowsSignature(b, ''));
+});
+
+test('ngày ký: chỉ chọn ngày, tháng và năm theo kỳ kê khai', () => {
+  assert.equal(daysInDeclarationMonth('02/2028'), 29);
+  assert.equal(daysInDeclarationMonth('11/2026'), 30);
+  assert.equal(sigDateText(5, '12/2026'), 'Ngày 5 tháng 12 năm 2026');
+  assert.equal(sigDateText(0, '12/2026'), '');
+  assert.equal(sigDateText(31, '11/2026'), '');
+  assert.equal(sigDayOf('Ngày 5 tháng 12 năm 2026', '12/2026'), 5);
+  assert.equal(sigDayOf('', '12/2026'), 0);
+  assert.equal(sigDayOf('Ngày 31 tháng 12 năm 2026', '11/2026'), 0);
 });

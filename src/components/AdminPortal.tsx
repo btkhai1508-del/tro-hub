@@ -77,7 +77,7 @@ import { useSidebarLabels } from '../lib/useSidebarLabels';
 import { AccountDeleteDialog, AccountDeleteMode } from './AccountDeleteDialog';
 import { PaymentPortalSettings } from './PaymentPortalSettings';
 import { ExportFilePanel } from './ExportFilePanel';
-import { mergePaidRooms, rowsSignature } from '../lib/declarationRows';
+import { daysInDeclarationMonth, mergePaidRooms, rowsSignature, sigDateText, sigDayOf } from '../lib/declarationRows';
 import { paidDay } from '../lib/utils';
 import { ManagerAccounts } from './ManagerAccounts';
 import { ContactFooter } from './ContactFooter';
@@ -306,16 +306,6 @@ function useFadeSwap<T>(value: T, halfMs = 175): { shown: T; hidden: boolean } {
     return () => window.clearTimeout(t);
   }, [value, shown, halfMs]);
   return { shown, hidden };
-}
-
-/** "Ngày 5 tháng 12 năm 2026" (the declaration's signature line) <-> "2026-12-05" (a date input). */
-function sigDateToIso(text: string): string {
-  const m = /(\d{1,2})\D+(\d{1,2})\D+(\d{4})/.exec(text || '');
-  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';
-}
-function isoToSigDate(iso: string): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  return m ? `Ngày ${Number(m[3])} tháng ${Number(m[2])} năm ${m[1]}` : '';
 }
 
 export function AdminPortal() {
@@ -1363,10 +1353,6 @@ export function AdminPortal() {
   };
   const saveDeclarationRef = useRef(saveDeclaration);
   saveDeclarationRef.current = saveDeclaration;
-  const autoSaveProps = {
-    onBlur: () => { void saveDeclaration(); },
-    onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => { if (e.key === 'Enter') { e.currentTarget.blur(); } },
-  };
 
   const saveConfig = async () => {
     playSound('click');
@@ -2034,7 +2020,7 @@ export function AdminPortal() {
     return () => { live = false; };
   }, [activeMenu, declarationHouse]);
   const { doc: declarationDoc } = useBuiltDocument(
-    m => buildDeclaration(m, { house: HOUSES[declarationHouse], month: selectedMonth, rows: declarationRows, sigDate: declarationSigDate, taxCode: workerMode ? declarationLegal.taxCode : undefined, businessName: workerMode ? declarationLegal.businessName : undefined }),
+    m => buildDeclaration(m, { house: HOUSES[declarationHouse], month: selectedMonth, rows: declarationRows, sigDate: sigDateText(sigDayOf(declarationSigDate, selectedMonth), selectedMonth), taxCode: workerMode ? declarationLegal.taxCode : undefined, businessName: workerMode ? declarationLegal.businessName : undefined }),
     `${declarationHouse}|${selectedMonth}|${declarationSigDate}|${declarationLegal.taxCode}|${declarationLegal.businessName}|${JSON.stringify(declarationRows)}`
   );
 
@@ -3772,16 +3758,28 @@ export function AdminPortal() {
 
 
             <div className="soft-card p-4 sm:p-6">
-              <label className="block">
-                <span className="mb-1.5 block text-[11px] font-bold uppercase text-neutral-600 dark:text-neutral-300">Ngày ký</span>
-                <input
-                  type="date"
-                  value={sigDateToIso(declarationSigDate)}
-                  onChange={e => setDeclarationSigDate(isoToSigDate(e.target.value))}
-                  {...autoSaveProps}
-                  className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-sm font-semibold text-neutral-900 outline-none focus:ring-2 focus:ring-neutral-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white sm:max-w-xs"
-                />
-              </label>
+              {/* Only the day is chosen; month and year are the declaration month's. Saved right after a change. */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <label htmlFor="declaration-sig-day" className="text-[11px] font-bold uppercase text-neutral-600 dark:text-neutral-300">Ngày ký</label>
+                <div className="flex items-center gap-2 text-sm font-semibold text-neutral-900 dark:text-white">
+                  <span aria-hidden="true">Ngày</span>
+                  <select
+                    id="declaration-sig-day"
+                    data-testid="declaration-sig-day"
+                    aria-label={`Ngày ký, tháng ${Number(selectedMonth.slice(0, 2))} năm ${selectedMonth.slice(3)}`}
+                    value={sigDayOf(declarationSigDate, selectedMonth) || ''}
+                    onChange={e => {
+                      setDeclarationSigDate(sigDateText(Number(e.target.value), selectedMonth));
+                      window.setTimeout(() => { void saveDeclarationRef.current(); }, 0);
+                    }}
+                    className="admin-sig-day font-num rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold text-neutral-900 outline-none focus:ring-2 focus:ring-neutral-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                  >
+                    <option value="">…</option>
+                    {Array.from({ length: daysInDeclarationMonth(selectedMonth) }, (_, i) => i + 1).map(d => <option key={d} value={d}>{d}</option>)}
+                  </select>
+                  <span aria-hidden="true">tháng {Number(selectedMonth.slice(0, 2))} năm {selectedMonth.slice(3)}</span>
+                </div>
+              </div>
             </div>
 
             <div className="mx-auto w-full max-w-4xl">
