@@ -90,6 +90,9 @@ function prefersReducedMotion(): boolean {
  * It animates in once when first scrolled into view (only SVG attributes change, driven by requestAnimationFrame);
  * input is never blocked, and prefers-reduced-motion shows the final state at once.
  */
+/** "07/2026" -> "7/2026" (no leading zero). */
+const monthShort = (m: string) => m.replace(/^0(\d)\//, '$1/');
+
 export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLineGraphProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [boxWidth, setBoxWidth] = useState(860);
@@ -183,7 +186,7 @@ export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLi
   // Geometry (real pixels). Each chart: header row, plot; month labels once, under the bottom chart.
   const narrow = boxWidth < 520;
   const width = Math.max(260, boxWidth);
-  const padX = narrow ? 16 : 22;
+  const padX = narrow ? 28 : 32; // room for the M/YYYY labels at both ends
   const x0 = padX;
   const x1 = width - padX;
   const headerH = 20;
@@ -242,8 +245,8 @@ export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLi
   return (
     <div className="dash-trend w-full flex flex-col space-y-4">
       <div className="flex items-center gap-3 min-w-0 pb-3 border-b border-neutral-100 dark:border-neutral-800">
-        <div className="icon-plate w-10 h-10 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white flex items-center justify-center shadow-xs shrink-0">
-          <TrendingUp size={22} />
+        <div className="icon-plate w-12 h-12 rounded-2xl bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white flex items-center justify-center shadow-xs shrink-0">
+          <TrendingUp size={30} />
         </div>
         <div className="min-w-0">
           <h3 className="type-h4 text-neutral-900 dark:text-white font-bold">Biểu đồ tiêu thụ Điện & Nước</h3>
@@ -289,16 +292,12 @@ export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLi
                 <g transform={c.pop >= 1 ? `translate(${width - 2} ${chartTop(c.k) + 14})` : `translate(${width - 2} ${chartTop(c.k) + 14}) scale(${Math.max(0, c.pop).toFixed(3)})`} opacity={op(c.pop)}>
                   <text x={0} y={0} textAnchor="end" fontSize="14" fontWeight="700" className="dash-trend-ink font-num">{fmt(value)}</text>
                 </g>
-                {/* Recessive grid: three faint lines plus the baseline; faint month verticals grow up one by one */}
-                {[0, 1, 2].map((g) => {
-                  const y = top + (plotH * g) / 3;
-                  return <line key={g} x1={x0 - 6} x2={x1 + 6} y1={y} y2={y} className="dash-trend-grid" strokeWidth="1" opacity={op(c.text)} />;
-                })}
+                {/* Only the x-axis baseline; month verticals are dashed and grow up one by one */}
                 {sixMonths.map((item, i) => {
                   const g = c.grid(i);
                   if (g <= 0) return null;
                   const x = trendX(i, n, x0, x1);
-                  return <line key={item.month} x1={x} x2={x} y1={bottom} y2={bottom - plotH * g} className="dash-trend-vgrid" strokeWidth="1" />;
+                  return <line key={item.month} x1={x} x2={x} y1={bottom} y2={bottom - plotH * g} className="dash-trend-vgrid" strokeWidth="1" strokeDasharray="3 4" />;
                 })}
                 <line x1={x0 - 6} x2={x1 + 6} y1={bottom} y2={bottom} className="dash-trend-base" strokeWidth="1" />
                 {c.area && c.area01 > 0 && <path d={c.area} fill={`url(#${c.grad})`} opacity={op(c.area01)} />}
@@ -365,10 +364,10 @@ export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLi
                 }}
               >
                 <g opacity={op(Math.min(fade, axisText))}>
-                  {isSelected && <rect x={cx - 17} y={labelY - 14} width={34} height={20} rx={10} className="dash-trend-pill" />}
-                  <text x={cx} y={labelY} textAnchor="middle" fontSize="11.5" fontWeight={isSelected || isActive ? 700 : 500}
+                  {isSelected && <rect x={cx - 27} y={labelY - 14} width={54} height={20} rx={10} className="dash-trend-pill" />}
+                  <text x={cx} y={labelY} textAnchor="middle" fontSize={narrow ? 10.5 : 11.5} fontWeight={isSelected || isActive ? 700 : 500}
                     className={cn('font-num', isSelected ? 'dash-trend-pill-ink' : isActive ? 'dash-trend-ink' : 'dash-trend-ink2')}>
-                    {item.month.slice(0, 2)}
+                    {monthShort(item.month)}
                   </text>
                 </g>
                 {/* Selected month: underline in the two series' colours, growing from the centre */}
