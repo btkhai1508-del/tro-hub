@@ -307,6 +307,10 @@ export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLi
                     filter="url(#dashTrendGlow)" className="dash-trend-glow" {...dash} />
                   <path d={c.line} fill="none" style={{ stroke: c.color }} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...dash} />
                 </>}
+                {/* A small dot on every month's point. */}
+                {c.pop > 0 && c.points.map((pt, i) => (
+                  <circle key={`d${i}`} cx={pt.x} cy={pt.y} r={2.5 * Math.min(1, Math.max(0, c.pop))} style={{ fill: c.color }} className="dash-trend-dot-sm" />
+                ))}
                 {/* Phones have no hover: every month's value is written above its point (below it when the point is near the top). */}
                 {narrow && c.pop > 0 && c.points.map((pt, i) => {
                   const above = pt.y - 12 >= top + 10;
