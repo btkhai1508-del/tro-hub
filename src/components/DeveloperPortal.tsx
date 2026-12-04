@@ -153,7 +153,7 @@ export function DeveloperPortal() {
   }, [landlords]);
 
   const listView = (
-      <main className="relative z-10 mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:pt-10">
+      <main className="relative z-10 w-full px-4 sm:px-6 lg:px-8 pb-16 pt-6 sm:pt-10">
         <header className="mb-5 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="apple-title1 font-bold kit-text-primary truncate">Cung cấp dịch vụ</h1>

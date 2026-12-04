@@ -59,7 +59,7 @@ export function Layout() {
       
       <Sidebar />
       <main className="kit-main dock-clear min-w-0 lg:pb-8">
-        <div className="mx-auto w-full max-w-[1280px]">
+        <div className="w-full">
           {/* The payment flow already includes its own back control. */}
           {!isPaymentPage && <TopHeader />}
           <div className={cn('kit-page-content w-full', isPaymentPage && 'kit-payment-content')}>

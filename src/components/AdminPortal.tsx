@@ -2454,7 +2454,7 @@ export function AdminPortal() {
           MAIN ADMIN WORKSPACE (Aligning with resident page layout & margin)
           ========================================================================= */}
       <main className={cn(
-        "admin-workspace dock-clear flex-1 min-w-0 p-4 sm:p-6 md:p-7 lg:pb-6 min-h-screen relative z-10 w-full max-w-[1260px] mx-auto ",
+        "admin-workspace dock-clear flex-1 min-w-0 p-4 sm:p-6 md:p-7 lg:pb-6 min-h-screen relative z-10 w-auto",
         isSidebarCollapsed ? "lg:ml-[137px]" : "lg:ml-[292px]"
       )}>
 
