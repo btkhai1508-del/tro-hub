@@ -18,7 +18,7 @@ interface AlertRow {
 }
 
 /** The caller's houses grouped by owning landlord, with the house names. */
-async function storesOf(c: Context<App>, houseIds: string[]) {
+export async function storesOf(c: Context<App>, houseIds: string[]) {
   if (!houseIds.length) return [];
   const { results } = await c.env.DB.prepare(
     `SELECT house_id, owner_id, name FROM house_directory WHERE house_id IN (${houseIds.map(() => '?').join(',')})`

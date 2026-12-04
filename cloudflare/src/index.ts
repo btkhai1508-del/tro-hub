@@ -5,6 +5,7 @@ import { fail, type App, type Env } from './app.ts';
 import { TenantLockedError } from './tenant/route.ts';
 import { runCron } from './cron.ts';
 import { registerNotifications } from './routes/notifications.ts';
+import { registerActivity } from './routes/activity.ts';
 import { registerAlerts } from './routes/alerts.ts';
 import { registerHouses } from './routes/houses.ts';
 import { registerPeople } from './routes/people.ts';
@@ -54,6 +55,7 @@ registerSource(app);
 registerSession(app);
 registerNotifications(app);
 registerAlerts(app);
+registerActivity(app);
 registerAvatar(app);
 
 app.notFound((c) => fail(c, 404, 'NOT_FOUND', 'Không tìm thấy.'));
