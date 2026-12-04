@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/app.ts';
-import { CANDIDATES, dailyBackground, DARK_QUERIES, fitsTheme, LIGHT_QUERIES, SETTINGS_KEY } from '../src/background.ts';
+import { CANDIDATES, dailyBackground, fitsBoth, QUERIES, SETTINGS_KEY } from '../src/background.ts';
 import { api } from './helpers.ts';
 
 const e = env as unknown as Env;
@@ -9,7 +9,7 @@ const KEY = 'test-unsplash-key';
 // 2026-12-03 10:00 Vietnam time
 const NOW = Date.parse('2026-12-03T03:00:00Z');
 
-const unsplashPhoto = (id: string, color = '#d9d9d9', alt = 'mountain lake under blue sky') => ({
+const unsplashPhoto = (id: string, color = '#8a7fb0', alt = 'abstract purple gradient') => ({
   id,
   alt_description: alt,
   urls: { raw: `https://images.unsplash.com/photo-${id}?ixid=abc&ixlib=rb-4.0.3` },
@@ -21,20 +21,18 @@ const unsplashPhoto = (id: string, color = '#d9d9d9', alt = 'mountain lake under
 
 const urlOf = (input: RequestInfo | URL) => String(input instanceof Request ? input.url : input);
 
-// What /photos/random?count=… answers per theme by default: one unfit candidate first, then the fitting one.
-const LIGHT_LIST = [unsplashPhoto('lightdark', '#262626'), unsplashPhoto('light1', '#c0d9f3')];
-const DARK_LIST = [unsplashPhoto('darkpeople', '#0c2030', 'man standing under starry sky'), unsplashPhoto('dark1', '#0c4059', 'mountains at blue hour')];
+// What /photos/random?count=… answers by default: a too-dark one, one with a person, then the fitting one.
+const LIST = [unsplashPhoto('black', '#050505'), unsplashPhoto('person', '#8a7fb0', 'woman holding a sphere'), unsplashPhoto('abs1', '#8a7fb0')];
 
 /** Mocks Unsplash: /photos/random answers per `status`, the download pings answer 200. Returns the call log. */
-function mockUnsplash(status = 200, lists = { light: LIGHT_LIST, dark: DARK_LIST }) {
+function mockUnsplash(status = 200, list = LIST) {
   const calls: { url: string; headers: Headers }[] = [];
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = urlOf(input);
     calls.push({ url, headers: new Headers(init?.headers) });
     if (url.startsWith('https://api.unsplash.com/photos/random')) {
       if (status !== 200) return new Response('{"errors":["nope"]}', { status });
-      const query = new URL(url).searchParams.get('query') ?? '';
-      return Response.json(DARK_QUERIES.includes(query) ? lists.dark : lists.light);
+      return Response.json(list);
     }
     if (url.includes('/download')) return Response.json({ url: 'https://images.unsplash.com/x' });
     return new Response('unexpected', { status: 599 });
@@ -73,35 +71,40 @@ describe('ảnh nền Unsplash mỗi ngày', () => {
     expect(JSON.stringify(res)).not.toContain('other-name-key');
   });
 
-  it('lần đầu trong ngày gọi Unsplash: phong cảnh ngày cho giao diện sáng, phong cảnh đêm cho giao diện tối; thêm utm, không lộ khoá', async () => {
+  it('lần đầu trong ngày gọi Unsplash một lần: một ảnh trừu tượng dùng chung cho sáng và tối; thêm utm, không lộ khoá', async () => {
     const calls = mockUnsplash();
     const res = await run();
     expect(res.date).toBe('2026-12-03');
     expect(res.fresh).toBe(true);
     expect(res.light).toEqual({
-      url: 'https://images.unsplash.com/photo-light1?ixid=abc&ixlib=rb-4.0.3',
+      url: 'https://images.unsplash.com/photo-abs1?ixid=abc&ixlib=rb-4.0.3',
       blurHash: 'LKO2?U%2Tw=w]~RBVZRi};RPxuwH',
-      color: '#c0d9f3',
-      author: 'Author light1',
-      authorUrl: 'https://unsplash.com/@authorlight1?utm_source=tro_hub&utm_medium=referral',
-      photoUrl: 'https://unsplash.com/photos/light1?utm_source=tro_hub&utm_medium=referral',
+      color: '#8a7fb0',
+      author: 'Author abs1',
+      authorUrl: 'https://unsplash.com/@authorabs1?utm_source=tro_hub&utm_medium=referral',
+      photoUrl: 'https://unsplash.com/photos/abs1?utm_source=tro_hub&utm_medium=referral',
     });
-    expect(res.dark?.url).toContain('photo-dark1');
+    expect(res.dark).toEqual(res.light);
 
     const random = randomCalls(calls);
-    expect(random).toHaveLength(2);
-    for (const c of random) {
-      expect(c.headers.get('Authorization')).toBe(`Client-ID ${KEY}`);
-      expect(c.headers.get('Accept-Version')).toBe('v1');
-      const q = new URL(c.url).searchParams;
-      expect(q.get('orientation')).toBe('landscape');
-      expect(q.get('content_filter')).toBe('high');
-      expect(q.get('count')).toBe(String(CANDIDATES));
-    }
-    const queries = random.map((c) => new URL(c.url).searchParams.get('query'));
-    expect(queries.some((q) => LIGHT_QUERIES.includes(q!))).toBe(true);
-    expect(queries.some((q) => DARK_QUERIES.includes(q!))).toBe(true);
+    expect(random).toHaveLength(1);
+    const c = random[0];
+    expect(c.headers.get('Authorization')).toBe(`Client-ID ${KEY}`);
+    expect(c.headers.get('Accept-Version')).toBe('v1');
+    const q = new URL(c.url).searchParams;
+    expect(q.get('orientation')).toBe('landscape');
+    expect(q.get('content_filter')).toBe('high');
+    expect(q.get('count')).toBe(String(CANDIDATES));
+    expect(QUERIES).toContain(q.get('query'));
     expect(JSON.stringify(res)).not.toContain(KEY);
+  });
+
+  it('ảnh đã chọn theo kiểu cũ (phong cảnh) trong ngày thì chọn lại theo kiểu mới', async () => {
+    await e.DB.prepare(`INSERT INTO settings (key, value) VALUES (?, ?)`).bind(SETTINGS_KEY, JSON.stringify({ date: '2026-12-03', light: null, dark: null })).run();
+    const calls = mockUnsplash();
+    const res = await run();
+    expect(res.light?.url).toContain('photo-abs1');
+    expect(randomCalls(calls)).toHaveLength(1);
   });
 
   it('lần thứ hai trong ngày đọc D1, không gọi Unsplash; báo tải mỗi ảnh đúng một lần', async () => {
@@ -109,31 +112,23 @@ describe('ảnh nền Unsplash mỗi ngày', () => {
     const first = await run();
     const second = await run(NOW + 5 * 3600_000);
     expect(second).toEqual(first);
-    expect(randomCalls(calls)).toHaveLength(2);
+    expect(randomCalls(calls)).toHaveLength(1);
     const downloads = downloadCalls(calls);
-    expect(downloads.map((c) => c.url).sort()).toEqual([
-      'https://api.unsplash.com/photos/dark1/download?ixid=abc',
-      'https://api.unsplash.com/photos/light1/download?ixid=abc',
-    ]);
+    expect(downloads.map((c) => c.url)).toEqual(['https://api.unsplash.com/photos/abs1/download?ixid=abc']);
     for (const c of downloads) expect(c.headers.get('Authorization')).toBe(`Client-ID ${KEY}`);
   });
 
-  it('chọn ảnh hợp giao diện: ảnh sáng đủ sáng, ảnh tối đủ tối, bỏ ảnh có người / chữ; không ảnh nào hợp thì lấy ảnh gần nhất', async () => {
-    expect(fitsTheme(unsplashPhoto('a', '#73c0f3'), 'light')).toBe(true);
-    expect(fitsTheme(unsplashPhoto('a', '#262626'), 'light')).toBe(false);
-    expect(fitsTheme(unsplashPhoto('a', '#0c4059'), 'dark')).toBe(true);
-    expect(fitsTheme(unsplashPhoto('a', '#8cc0d9'), 'dark')).toBe(false);
-    expect(fitsTheme(unsplashPhoto('a', '#c0d9f3', 'woman walking on beach'), 'light')).toBe(false);
-    expect(fitsTheme(unsplashPhoto('a', '#c0d9f3', 'road sign in the desert'), 'light')).toBe(false);
+  it('chọn ảnh tông vừa, không người / chữ; không ảnh nào hợp thì lấy ảnh gần tông vừa nhất', async () => {
+    expect(fitsBoth(unsplashPhoto('a', '#8a7fb0'))).toBe(true);
+    expect(fitsBoth(unsplashPhoto('a', '#050505'))).toBe(false);
+    expect(fitsBoth(unsplashPhoto('a', '#fafafa'))).toBe(false);
+    expect(fitsBoth(unsplashPhoto('a', '#8a7fb0', 'woman holding a sphere'))).toBe(false);
+    expect(fitsBoth(unsplashPhoto('a', '#8a7fb0', 'neon sign with letters'))).toBe(false);
 
-    const calls = mockUnsplash(200, { light: [unsplashPhoto('mid', '#555555'), unsplashPhoto('darker', '#222222')], dark: DARK_LIST });
+    const calls = mockUnsplash(200, [unsplashPhoto('white', '#fefefe'), unsplashPhoto('nearblack', '#141414')]);
     const res = await run();
-    expect(res.light?.url).toContain('photo-mid'); // brightest of the unfit ones
-    expect(res.dark?.url).toContain('photo-dark1'); // the one with a person is skipped
-    expect(downloadCalls(calls).map((c) => c.url).sort()).toEqual([
-      'https://api.unsplash.com/photos/dark1/download?ixid=abc',
-      'https://api.unsplash.com/photos/mid/download?ixid=abc',
-    ]);
+    expect(res.light?.url).toContain('photo-nearblack'); // closer to mid-tone than the white one
+    expect(downloadCalls(calls).map((c) => c.url)).toEqual(['https://api.unsplash.com/photos/nearblack/download?ixid=abc']);
   });
 
   it('sang ngày mới (giờ Việt Nam) thì chọn ảnh mới', async () => {
@@ -141,7 +136,7 @@ describe('ảnh nền Unsplash mỗi ngày', () => {
     await run();
     const next = await run(Date.parse('2026-12-03T17:30:00Z')); // 00:30 ngày 04/12 giờ VN
     expect(next.date).toBe('2026-12-04');
-    expect(randomCalls(calls)).toHaveLength(4);
+    expect(randomCalls(calls)).toHaveLength(2);
   });
 
   it('chưa có khoá: không gọi mạng, trả null; có ảnh cũ thì trả ảnh cũ', async () => {
@@ -170,9 +165,9 @@ describe('ảnh nền Unsplash mỗi ngày', () => {
     expect(today).toMatchObject({ date: '2026-12-03', fresh: false, light: yesterday.light, dark: yesterday.dark });
     expect(downloadCalls(calls)).toHaveLength(0);
     await run(NOW + 10 * 60_000); // trong 1 giờ: không gọi lại
-    expect(randomCalls(calls)).toHaveLength(2);
+    expect(randomCalls(calls)).toHaveLength(1);
     await run(NOW + 61 * 60_000);
-    expect(randomCalls(calls)).toHaveLength(4);
+    expect(randomCalls(calls)).toHaveLength(2);
   });
 
   it('Unsplash lỗi mạng / quá thời gian khi chưa có ảnh nào: null, null', async () => {

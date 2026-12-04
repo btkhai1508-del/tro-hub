@@ -20,7 +20,7 @@ export interface DailyBackgroundData {
 }
 
 export const UNSPLASH_HOME = 'https://unsplash.com/?utm_source=tro_hub&utm_medium=referral';
-export const BACKGROUND_CACHE_KEY = 'trohub_daily_background';
+export const BACKGROUND_CACHE_KEY = 'trohub_daily_background_v2'; // v2: one abstract photo for both themes
 
 /** YYYY-MM-DD in Vietnam (UTC+7), the day the Worker's photos belong to. */
 export const vietnamDay = (now: number = Date.now()) => new Date(now + 7 * 3600_000).toISOString().slice(0, 10);

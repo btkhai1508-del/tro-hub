@@ -1,6 +1,6 @@
 /**
- * Daily background photo from Unsplash, Windows-Spotlight style: a bright daytime landscape for light mode and its
- * night / dusk counterpart for dark mode,
+ * Daily background photo from Unsplash: ONE abstract / minimal photo (or a single centred object on a plain
+ * background) shared by light and dark mode, mid-toned so both veils keep text readable,
  * picked once per Vietnam day and remembered in the central `settings` table (key 'unsplash_daily').
  * The photos are never copied: the app loads them from images.unsplash.com. Anything that goes wrong
  * (no key, Unsplash error, rate limit, timeout) answers with the last stored photos, or none.
@@ -28,19 +28,21 @@ interface Stored {
   light: Photo | null;
   dark: Photo | null;
   triedAt?: number;
+  /** Which picking rules chose it; a day picked under older rules is picked again. */
+  style?: string;
 }
+
+const STYLE = 'abstract-v1';
 
 export const SETTINGS_KEY = 'unsplash_daily';
 const UTM = 'utm_source=tro_hub&utm_medium=referral';
 const TIMEOUT_MS = 4000;
 const RETRY_MS = 3600_000;
 
-// Windows-Spotlight style: scenic landscapes, never interiors or architecture. Light mode gets a bright daytime
-// scene, dark mode its night / dusk counterpart. One query per day, in turn.
-// (`topics` is not used: /photos/random cannot combine topics with query, and it takes topic ids, not slugs.)
-export const LIGHT_QUERIES = ['mountain lake morning', 'landscape daylight', 'alpine meadow sunny', 'coastline aerial daylight', 'forest valley morning mist', 'calm lake blue sky'];
-export const DARK_QUERIES = ['night landscape', 'blue hour mountains', 'starry sky landscape', 'moonlit lake', 'twilight coastline', 'milky way mountains'];
-/** Photos asked per request; the first that fits (brightness, no people or text) wins. */
+// Abstract and minimal, not nature: soft gradients, 3D shapes, one object centred on a plain background.
+// One query per day, in turn. (`topics` is not used: /photos/random cannot combine topics with query.)
+export const QUERIES = ['abstract gradient', 'minimal abstract shapes', 'abstract 3d render', 'minimal single object', 'minimalist still life', 'abstract soft colors', 'geometric minimal'];
+/** Photos asked per request; the first that fits (mid-toned, no people or text) wins. */
 export const CANDIDATES = 10;
 
 export const vnDay = (now: number) => new Date(now + 7 * 3600_000).toISOString().slice(0, 10);
@@ -91,16 +93,16 @@ export function luminance(hex: string | null | undefined): number | null {
 
 const PEOPLE_OR_TEXT = /\b(people|person|persons|man|men|woman|women|girl|boy|child|children|kid|couple|selfie|portrait|crowd|hiker|tourist|text|sign|signage|quote|logo|letters?)\b/i;
 
-/** A wallpaper for the theme: bright enough for light mode / dark enough for dark mode, and nobody / no writing in it. */
-export function fitsTheme(p: UnsplashPhoto, theme: 'light' | 'dark'): boolean {
+/** One wallpaper for both themes: mid-toned (neither glaring under the light veil nor black under the dark one), nobody, no writing. */
+export function fitsBoth(p: UnsplashPhoto): boolean {
   if (PEOPLE_OR_TEXT.test(`${p.alt_description ?? ''} ${p.description ?? ''}`)) return false;
   const l = luminance(p.color);
   if (l === null) return true;
-  return theme === 'light' ? l >= 0.25 : l <= 0.12;
+  return l >= 0.08 && l <= 0.6;
 }
 
 /** The day's photo for the theme, or null on any failure. The download_location goes back so the pick can be reported. */
-async function randomPhoto(key: string, query: string, theme: 'light' | 'dark'): Promise<{ photo: Photo; download: string | null } | null> {
+async function randomPhoto(key: string, query: string): Promise<{ photo: Photo; download: string | null } | null> {
   const params = new URLSearchParams({ query, orientation: 'landscape', content_filter: 'high', count: String(CANDIDATES) });
   try {
     const res = await unsplashGet(`https://api.unsplash.com/photos/random?${params}`, key);
@@ -110,10 +112,10 @@ async function randomPhoto(key: string, query: string, theme: 'light' | 'dark'):
     }
     const body = (await res.json()) as UnsplashPhoto | UnsplashPhoto[];
     const list = (Array.isArray(body) ? body : [body]).filter((p) => toPhoto(p));
-    // Nothing fits the brightness rule: the closest one still beats no photo (the veil evens it out).
-    const chosen = list.find((p) => fitsTheme(p, theme))
-      ?? [...list].filter((p) => !PEOPLE_OR_TEXT.test(`${p.alt_description ?? ''} ${p.description ?? ''}`))
-        .sort((a, b) => (theme === 'light' ? -1 : 1) * ((luminance(a.color) ?? 0.5) - (luminance(b.color) ?? 0.5)))[0];
+    // Nothing fits the tone rule: the one closest to mid-tone still beats no photo (the veils even it out).
+    const mid = (p: UnsplashPhoto) => Math.abs((luminance(p.color) ?? 0.3) - 0.3);
+    const chosen = list.find((p) => fitsBoth(p))
+      ?? [...list].filter((p) => !PEOPLE_OR_TEXT.test(`${p.alt_description ?? ''} ${p.description ?? ''}`)).sort((a, b) => mid(a) - mid(b))[0];
     if (!chosen) return null;
     const download = chosen.links?.download_location;
     return { photo: toPhoto(chosen)!, download: download && /^https:\/\/api\.unsplash\.com\//.test(download) ? download : null };
@@ -144,35 +146,28 @@ async function writeStored(db: D1Database, value: Stored): Promise<void> {
 }
 
 /**
- * Today's photos. The first request of a Vietnam day asks Unsplash (two requests in parallel); later ones read D1.
- * `waitUntil` carries the download-tracking pings Unsplash's guidelines ask for, once per chosen photo.
+ * Today's photo. The first request of a Vietnam day asks Unsplash once; later ones read D1.
+ * `waitUntil` carries the download-tracking ping Unsplash's guidelines ask for, once per chosen photo.
  * `fresh` is false when the answer is a fallback (older photos or none).
  */
 export async function dailyBackground(env: Env, now: number, waitUntil: (p: Promise<unknown>) => void): Promise<DailyBackground & { fresh: boolean }> {
   const date = vnDay(now);
   const stored = await readStored(env.DB);
   const fallback = { date, light: stored?.light ?? null, dark: stored?.dark ?? null, fresh: false };
-  if (stored?.date === date) return { ...fallback, fresh: true };
+  if (stored?.date === date && stored.style === STYLE) return { ...fallback, fresh: true };
 
   const key = env.UNSPLASH_ACCESS_KEY?.trim() || env.UNSPLASH_BACKGROUND?.trim(); // the secret exists on Cloudflare as UNSPLASH_BACKGROUND
   if (!key) return fallback;
   if (stored?.triedAt && now - stored.triedAt < RETRY_MS) return fallback;
 
-  const i = dayIndex(date);
-  const [light, dark] = await Promise.all([
-    randomPhoto(key, LIGHT_QUERIES[i % LIGHT_QUERIES.length], 'light'),
-    randomPhoto(key, DARK_QUERIES[i % DARK_QUERIES.length], 'dark'),
-  ]);
-
-  if (!light && !dark) {
-    await writeStored(env.DB, { date: stored?.date ?? null, light: fallback.light, dark: fallback.dark, triedAt: now });
+  const pick = await randomPhoto(key, QUERIES[dayIndex(date) % QUERIES.length]);
+  if (!pick) {
+    await writeStored(env.DB, { date: stored?.date ?? null, light: fallback.light, dark: fallback.dark, triedAt: now, style: stored?.style });
     return fallback;
   }
-  // Half a success: the side that failed keeps yesterday's photo; the day counts as done.
-  const next: Stored = { date, light: light?.photo ?? fallback.light, dark: dark?.photo ?? fallback.dark };
+  // The same photo for both themes (the app's light / dark veil does the rest).
+  const next: Stored = { date, light: pick.photo, dark: pick.photo, style: STYLE };
   await writeStored(env.DB, next);
-  for (const pick of [light, dark]) {
-    if (pick?.download) waitUntil(unsplashGet(pick.download, key).then(() => undefined, () => undefined));
-  }
+  if (pick.download) waitUntil(unsplashGet(pick.download, key).then(() => undefined, () => undefined));
   return { date, light: next.light, dark: next.dark, fresh: true };
 }
