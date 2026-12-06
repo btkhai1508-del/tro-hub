@@ -1940,10 +1940,22 @@ export function AdminPortal() {
     return matchesSearch && matchesRoomFilters(row, workerMode ? houseFilter : 'all', collectionFilter);
   };
   const compactSearch = (value: unknown) => normalizeAdminSearch(value).replace(/[^a-z0-9]/g, '');
-  const matchingPlates = (row: any) => {
-    const query = compactSearch(adminSearch);
-    if (query.length < 3) return [];
-    return [row.xe1, row.xe2, row.xe3].filter(plate => plate && compactSearch(plate).includes(query));
+  /** While searching: the people of a room the search matched, and by what (name, phone, plate or CCCD), so the card says why it shows. */
+  const searchHits = (row: any): { key: string; name: string; detail: string }[] => {
+    const raw = adminSearch.trim();
+    if (!raw) return [];
+    const text = normalizeAdminSearch(raw);
+    const query = compactSearch(raw);
+    const hit = (v: unknown) => Boolean(v) && (normalizeAdminSearch(v).includes(text) || (query.length >= 3 && compactSearch(v).includes(query)));
+    const people: { name?: string; phone?: string; plate?: string; cccd?: string }[] = Array.isArray(row.occupants) && row.occupants.length
+      ? row.occupants.map((o: any) => ({ name: o.name, phone: o.phone, plate: o.plate, cccd: o.cccd }))
+      : [1, 2, 3].map(i => ({ name: row[`nguoi${i}`], phone: row[`sdt${i}`], plate: row[`xe${i}`], cccd: row[`cccd${i}`] })).filter(p => p.name || p.phone);
+    const out: { key: string; name: string; detail: string }[] = [];
+    people.forEach((p, i) => {
+      const detail = hit(p.phone) ? String(p.phone) : hit(p.plate) ? String(p.plate) : hit(p.cccd) ? `CCCD …${String(p.cccd).replace(/\D/g, '').slice(-4)}` : '';
+      if (hit(p.name) || detail) out.push({ key: `${i}-${p.name ?? ''}`, name: String(p.name || 'Chưa có tên'), detail });
+    });
+    return out;
   };
   const visibleRooms = roomsList.filter(filterAdminRows);
   const visibleBilling = billingList.filter(filterAdminRows);
@@ -2817,13 +2829,16 @@ export function AdminPortal() {
                     })()}
                     <RoomOccupancy count={residents.length} capacity={roomCapacity(r)} />
 
-                    {/* A plate search shows which plate brought this room up. */}
-                    {matchingPlates(r).length > 0 && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {matchingPlates(r).map(plate => (
-                          <span key={plate} className="rounded-md border border-neutral-200 bg-neutral-50 px-2 py-0.5 font-mono text-xs font-bold text-neutral-900 dark:border-neutral-700 dark:bg-neutral-800 dark:text-white">{plate}</span>
+                    {/* While searching, show who in the room matched and by what (name, phone, plate, CCCD). */}
+                    {searchHits(r).length > 0 && (
+                      <ul className="flex flex-col gap-1.5" aria-label="Kết quả khớp tìm kiếm">
+                        {searchHits(r).map(h => (
+                          <li key={h.key} className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800">
+                            <span className="truncate font-semibold text-neutral-900 dark:text-white">{h.name}</span>
+                            {h.detail && <span className="shrink-0 font-num font-bold text-neutral-700 dark:text-neutral-200">{h.detail}</span>}
+                          </li>
                         ))}
-                      </div>
+                      </ul>
                     )}
                   </div>
                 );
