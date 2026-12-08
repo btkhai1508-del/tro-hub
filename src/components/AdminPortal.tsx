@@ -4523,16 +4523,6 @@ export function AdminPortal() {
                               </button>
                               {!acc.isAdmin && (
                                 <>
-                                  <button
-                                    type="button"
-                                    onClick={() => setAccountDeletion({ account: acc, mode: 'resident' })}
-                                    disabled={!acc.roomNumber}
-                                    aria-label={`Xoá người ở ${acc.name}`}
-                                    title="Xoá người ở khỏi phòng"
-                                    className={cn(actionButton, "bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 border-neutral-200 dark:border-neutral-700 disabled:opacity-40")}
-                                  >
-                                    <NavIcons.UserMinus size={18} />
-                                  </button>
                                   {canReset && (
                                     <button
                                       type="button"
