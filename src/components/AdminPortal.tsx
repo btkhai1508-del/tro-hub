@@ -1957,6 +1957,14 @@ export function AdminPortal() {
     });
     return out;
   };
+  /** Hoá đơn: a room reads "[house abbreviation]-[room]" (e.g. NTTK-101); a room already named that way keeps its name. */
+  const invoiceRoomLabel = (item: any): string => {
+    const room = String(item.roomName || item.room || '');
+    if (!workerMode) return String(item.room || '');
+    const abbr = accountTargets.houses.find(h => h.id === item.houseId)?.abbreviation?.trim();
+    if (!abbr) return room;
+    return room.toUpperCase().startsWith(`${abbr.toUpperCase()}-`) ? room : `${abbr}-${room}`;
+  };
   const visibleRooms = roomsList.filter(filterAdminRows);
   const visibleBilling = billingList.filter(filterAdminRows);
   const selectionOn = workerMode && isWorkerStaff;
@@ -3209,8 +3217,8 @@ export function AdminPortal() {
                       <div className="flex items-center gap-3 min-w-0">
                       {selectionOn && <input type="checkbox" checked={pickedBilling.has(billingKey(item))} onChange={(e) => togglePicked(item, (e.nativeEvent as MouseEvent).shiftKey === true)} onClick={(e) => e.stopPropagation()} aria-label={`Chọn phòng ${item.room}`} className="h-5 w-5 shrink-0 cursor-pointer" />}
                       <button type="button" onClick={(e) => { e.stopPropagation(); openBillingInvoice(item); }} aria-label={`Xem hoá đơn phòng ${item.roomName || item.room}`} className="min-h-11 shrink-0 cursor-pointer font-apple">
-                        <span className="px-3.5 py-1.5 rounded-xl bg-neutral-900 dark:bg-neutral-600 text-white font-bold text-base font-apple">
-                          {item.room}
+                        <span className="px-3.5 py-1.5 rounded-xl bg-neutral-900 dark:bg-neutral-600 text-white font-bold text-base font-apple whitespace-nowrap">
+                          {invoiceRoomLabel(item)}
                         </span>
                       </button>
                       {workerMode && <InvoiceQrThumb url={linkOf(item)} room={item.room} onCopied={copiedLinkToast} large />}
@@ -3296,7 +3304,7 @@ export function AdminPortal() {
                       const isPaid = item.paymentStatus === 'paid';
                       return (
                         <tr key={`${item.houseId || ''}|${item.room}`} {...rowPopHandlers(item)} onMouseDown={(e) => { if (e.shiftKey) e.preventDefault(); }} onClick={(e) => (selectionOn ? togglePicked(item, e.shiftKey) : openBillingInvoice(item))} className="hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40 transition-colors font-apple cursor-pointer">
-                          <td className="p-4 font-semibold text-neutral-900 dark:text-white font-apple whitespace-nowrap">{selectionOn && <input type="checkbox" checked={pickedBilling.has(billingKey(item))} onChange={(e) => togglePicked(item, (e.nativeEvent as MouseEvent).shiftKey === true)} onClick={(e) => e.stopPropagation()} aria-label={`Chọn phòng ${item.room}`} className="mr-3 h-4 w-4 cursor-pointer align-middle" />}<span className="inline-block w-14 text-center"><button type="button" onClick={(e) => { e.stopPropagation(); openBillingInvoice(item); }} aria-label={`Xem hoá đơn phòng ${item.roomName || item.room}`} className="underline underline-offset-2 hover:text-neutral-600 dark:hover:text-neutral-300 cursor-pointer">{item.room}</button></span></td>
+                          <td className="p-4 font-semibold text-neutral-900 dark:text-white font-apple whitespace-nowrap">{selectionOn && <input type="checkbox" checked={pickedBilling.has(billingKey(item))} onChange={(e) => togglePicked(item, (e.nativeEvent as MouseEvent).shiftKey === true)} onClick={(e) => e.stopPropagation()} aria-label={`Chọn phòng ${item.room}`} className="mr-3 h-4 w-4 cursor-pointer align-middle" />}<span className="inline-block min-w-14 text-center whitespace-nowrap"><button type="button" onClick={(e) => { e.stopPropagation(); openBillingInvoice(item); }} aria-label={`Xem hoá đơn phòng ${invoiceRoomLabel(item)}`} className="underline underline-offset-2 hover:text-neutral-600 dark:hover:text-neutral-300 cursor-pointer">{invoiceRoomLabel(item)}</button></span></td>
                           {workerMode && <td className="p-2 align-middle font-apple" onClick={(e) => e.stopPropagation()}><div className="flex items-center justify-center"><InvoiceQrThumb url={linkOf(item)} room={item.room} onCopied={copiedLinkToast} /></div></td>}
                           <td className="whitespace-nowrap tabular-nums p-4 font-apple font-semibold">{fmt(item.tienPhong)} đ</td>
                           <td className="whitespace-nowrap tabular-nums p-4 font-apple font-semibold text-neutral-800 dark:text-neutral-200">{fmt(item.tienDien)} đ</td>
