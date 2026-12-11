@@ -1272,7 +1272,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
   const [scheme, setScheme] = useState<Scheme>('floor');
   const [prefix, setPrefix] = useState('');
   const [ground, setGround] = useState(false);
-  const [overrides, setOverrides] = useState<Record<string, { name?: string; capacity?: number }>>({});
+  const [overrides, setOverrides] = useState<Record<string, { name?: string; capacity?: number | '' }>>({});
   const [editing, setEditing] = useState<string | null>(null);
 
   // 4. Tiện ích
@@ -1295,7 +1295,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
       counters[r.floor] = (counters[r.floor] ?? 0) + 1;
       const key = `${r.floor}-${counters[r.floor]}`;
       const o = overrides[key];
-      return { key, floor: r.floor, name: (o?.name ?? r.name).toUpperCase(), capacity: o?.capacity ?? r.capacity };
+      return { key, floor: r.floor, name: (o?.name ?? r.name).toUpperCase(), capacity: typeof o?.capacity === 'number' ? o.capacity : r.capacity };
     });
   }, [perFloor, scheme, prefix, ground, capacity, overrides]);
 
@@ -1317,6 +1317,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
     if (step === 1 && (rooms.length === 0 || perFloor.some((n) => n < 1))) return 'Mỗi tầng cần ít nhất 1 phòng.';
     if (step === 1 && rooms.length > 500) return 'Một căn tối đa 500 phòng.';
     if (step === 2 && rooms.some((r) => !r.name.trim())) return 'Có phòng chưa có tên.';
+    if (step === 2) { const blank = rooms.find((r) => overrides[r.key]?.capacity === ''); if (blank) return `Vui lòng nhập số người cho phòng ${blank.name}.`; }
     if (step === 2 && duplicates.size) return `Tên phòng bị trùng: ${[...duplicates].slice(0, 5).join(', ')}.`;
     return '';
   };
@@ -1348,7 +1349,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
   };
 
   const editRoom = rooms.find((r) => r.key === editing);
-  const setOverride = (key: string, patch: { name?: string; capacity?: number }) =>
+  const setOverride = (key: string, patch: { name?: string; capacity?: number | '' }) =>
     setOverrides((o) => ({ ...o, [key]: { ...o[key], ...patch } }));
 
   const isLast = step === STEPS.length - 1;
@@ -1501,7 +1502,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
                         <input className={cn(inputClass, 'uppercase font-num')} value={editRoom.name} maxLength={20} autoFocus onChange={(e) => setOverride(editRoom.key, { name: e.target.value.toUpperCase() })} />
                       </Field>
                       <Field label="Số người">
-                        <input className={cn(inputClass, 'font-num')} type="number" min={1} max={20} value={editRoom.capacity} onChange={(e) => setOverride(editRoom.key, { capacity: clampInt(e.target.value, 1, 20) })} />
+                        <input className={cn(inputClass, 'font-num')} type="number" min={1} max={20} value={overrides[editRoom.key]?.capacity ?? editRoom.capacity} placeholder="Nhập số người" onChange={(e) => setOverride(editRoom.key, { capacity: e.target.value === '' ? '' : clampInt(e.target.value, 1, 20) })} />
                       </Field>
                       <button type="button" onClick={() => setEditing(null)} className="soft-button min-h-11 px-3 text-sm font-semibold">Xong</button>
                     </div>
@@ -1915,7 +1916,7 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [selected, setSelected] = useState<number | null>(null);
-  const [draft, setDraft] = useState({ name: '', floor: 1, capacity: 1 });
+  const [draft, setDraft] = useState<{ name: string; floor: number; capacity: number | '' }>({ name: '', floor: 1, capacity: 1 });
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmHouseDelete, setConfirmHouseDelete] = useState(false);
   const catalog = useCatalog();
@@ -1966,6 +1967,7 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
   const removeFloor = () => run(base, 'PATCH', { floors: floors - 1 }, `Đã bỏ tầng ${floors}.`);
 
   const saveRoom = async (r: EditRoom) => {
+    if (draft.capacity === '') return setNotice({ ok: false, text: 'Vui lòng nhập số người tối đa của phòng.' });
     if (await run(`${base}/rooms/${r.id}`, 'PATCH', draft, `Đã lưu phòng ${draft.name.toUpperCase()}.`)) setSelected(null);
   };
 
@@ -2140,7 +2142,7 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
                         </select>
                       </Field>
                       <Field label="Số người">
-                        <input className={cn(inputClass, 'font-num')} type="number" min={Math.max(1, editing.occupants)} max={20} value={draft.capacity} onChange={(e) => setDraft({ ...draft, capacity: Math.min(20, Math.max(1, Math.round(Number(e.target.value) || 1))) })} />
+                        <input className={cn(inputClass, 'font-num')} type="number" min={Math.max(1, editing.occupants)} max={20} value={draft.capacity} placeholder="Nhập số người" onChange={(e) => setDraft({ ...draft, capacity: e.target.value === '' ? '' : Math.min(20, Math.max(1, Math.round(Number(e.target.value) || 1))) })} />
                       </Field>
                     </div>
                     <div className="flex flex-wrap gap-2">
