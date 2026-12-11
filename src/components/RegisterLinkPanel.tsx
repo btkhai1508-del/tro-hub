@@ -85,8 +85,10 @@ export function RegisterLinkPanel({ houses, houseId, setHouseId, rooms }: {
     load();
   };
 
+  // Desktop: create on the left, open links on the right. Phone: one column, as before.
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
+      <div className="min-w-0 space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {houses.length > 1 && (
           <div className="min-w-0">
@@ -98,7 +100,7 @@ export function RegisterLinkPanel({ houses, houseId, setHouseId, rooms }: {
         )}
         <div className="min-w-0">
           <label htmlFor="reg-link-room-pick" className="mb-2 block apple-headline kit-text-primary">Số phòng</label>
-          <select id="reg-link-room-pick" value={roomId} onChange={(e) => { setRoomId(e.target.value); setCreated(null); }} className="kit-field min-h-12 w-full cursor-pointer px-3.5 font-num">
+          <select id="reg-link-room-pick" value={roomId} onChange={(e) => { setRoomId(e.target.value); setCreated(null); }} className="kit-field min-h-12 w-full cursor-pointer px-3.5">
             <option value="" disabled>Chọn phòng</option>
             {rooms.map((r) => (
               <option key={r.id} value={String(r.id)} disabled={r.occupants >= r.capacity} className="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white">
@@ -136,7 +138,9 @@ export function RegisterLinkPanel({ houses, houseId, setHouseId, rooms }: {
         </div>
       )}
 
-      <div>
+      </div>
+
+      <div className="min-w-0">
         <h3 className="mb-2 apple-headline kit-text-primary">Link đang mở</h3>
         {links === null ? (
           <p className="apple-callout kit-text-secondary">Đang tải…</p>

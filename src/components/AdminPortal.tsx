@@ -4565,9 +4565,9 @@ export function AdminPortal() {
 
               {/* Sub-tab 2: Tạo tài khoản mới */}
               {accountSubTab === 'create' && (
-                <div className="max-w-xl">
+                <div className="w-full">
                   {isWorkerStaff && (workerViewer?.role === 'owner' || workerViewer?.role === 'manager') && (
-                    <div role="group" aria-label="Cách tạo tài khoản" className="kit-segmented mb-4 grid grid-cols-2 gap-1 p-1">
+                    <div role="group" aria-label="Cách tạo tài khoản" className="kit-segmented mb-5 grid grid-cols-2 gap-1 p-1 sm:max-w-md">
                       {([['fill', 'Điền hộ'], ['link', 'Tạo link']] as const).map(([key, label]) => (
                         <button
                           key={key}
@@ -4637,41 +4637,67 @@ export function AdminPortal() {
                         setAdminRegError(res.error || 'Không thể tạo tài khoản');
                       }
                     }}
-                    className="space-y-4"
+                    className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
                   >
                     {adminRegError && (
-                      <div role="alert" className="kit-feedback flex items-start gap-2 rounded-2xl border border-rose-200/80 bg-rose-50/90 p-3.5 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-950/70 dark:text-rose-200">
+                      <div role="alert" className="col-span-full kit-feedback flex items-start gap-2 rounded-2xl border border-rose-200/80 bg-rose-50/90 p-3.5 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-950/70 dark:text-rose-200">
                         <AlertCircle aria-hidden="true" size={17} className="mt-0.5 shrink-0" />
                         <span className="leading-relaxed">{adminRegError}</span>
                       </div>
                     )}
 
                     {adminRegSuccess && (
-                      <div role="status" className="kit-feedback flex items-start gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/90 p-3.5 text-sm text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-950/70 dark:text-emerald-200">
+                      <div role="status" className="col-span-full kit-feedback flex items-start gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/90 p-3.5 text-sm text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-950/70 dark:text-emerald-200">
                         <CheckCircle2 aria-hidden="true" size={17} className="mt-0.5 shrink-0" />
                         <span className="leading-relaxed">{adminRegSuccess}</span>
                       </div>
                     )}
 
-                    <div>
+                    <div className="min-w-0 order-1 sm:col-span-2 lg:order-none">
                       <label htmlFor="admin-register-name" className="mb-2 block apple-headline kit-text-primary">Họ và tên cư dân</label>
-                      <div className="relative flex items-center">
-                        <User aria-hidden="true" size={18} className="pointer-events-none absolute left-3.5 text-neutral-500 dark:text-neutral-400" />
+                      <input
+                        id="admin-register-name"
+                        type="text"
+                        autoComplete="name"
+                        required
+                        placeholder="Họ và tên của cư dân"
+                        value={adminRegName}
+                        onChange={(e) => setAdminRegName(e.target.value)}
+                        className="kit-field min-h-12 w-full px-3.5"
+                      />
+                    </div>
+
+                    <div className="contents">
+                      <div className="min-w-0 order-3 lg:order-none">
+                        <label htmlFor="admin-register-phone" className="mb-2 block apple-headline kit-text-primary">Số điện thoại</label>
                         <input
-                          id="admin-register-name"
-                          type="text"
-                          autoComplete="name"
+                          id="admin-register-phone"
+                          type="tel"
+                          autoComplete="tel"
                           required
-                          placeholder="Họ và tên của cư dân"
-                          value={adminRegName}
-                          onChange={(e) => setAdminRegName(e.target.value)}
-                          className="kit-field min-h-12 w-full pl-11 pr-3.5"
+                          placeholder="09xx xxx xxx"
+                          value={adminRegPhone}
+                          onChange={(e) => setAdminRegPhone(e.target.value)}
+                          className="kit-field min-h-12 w-full px-3.5 font-num"
                         />
+                        {isWorkerStaff && <PhoneHint value={adminRegPhone} />}
                       </div>
+                    </div>
+                    <div className="min-w-0 order-5 sm:col-span-2 lg:col-span-1 lg:order-none">
+                      <label htmlFor="admin-register-email" className="mb-2 block apple-headline kit-text-primary">Email liên hệ (tùy chọn)</label>
+                      <input
+                        id="admin-register-email"
+                        type="email"
+                        autoComplete="email"
+                        placeholder="ban@example.com"
+                        value={adminRegEmail}
+                        onChange={(e) => setAdminRegEmail(e.target.value)}
+                        className="kit-field min-h-12 w-full px-3.5"
+                      />
                     </div>
 
                     {isWorkerStaff && accountTargets.houses.length > 1 && (
-                      <div>
+                      <div className="min-w-0 order-2 sm:col-span-2 lg:col-span-1 lg:order-none">
                         <label htmlFor="admin-register-house" className="mb-2 block apple-headline kit-text-primary">Căn hộ / nhà trọ</label>
                         <select
                           id="admin-register-house"
@@ -4689,29 +4715,15 @@ export function AdminPortal() {
                       </div>
                     )}
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div className="min-w-0">
-                        <label htmlFor="admin-register-phone" className="mb-2 block apple-headline kit-text-primary">Số điện thoại</label>
-                        <input
-                          id="admin-register-phone"
-                          type="tel"
-                          autoComplete="tel"
-                          required
-                          placeholder="09xx xxx xxx"
-                          value={adminRegPhone}
-                          onChange={(e) => setAdminRegPhone(e.target.value)}
-                          className="kit-field min-h-12 w-full px-3.5 font-num"
-                        />
-                        {isWorkerStaff && <PhoneHint value={adminRegPhone} />}
-                      </div>
-                      <div className="min-w-0">
+                    <div className="contents">
+                      <div className="min-w-0 order-4 lg:order-none">
                         <label htmlFor="admin-register-room" className="mb-2 block apple-headline kit-text-primary">Số phòng thuê</label>
                         <select
                           id="admin-register-room"
                           required
                           value={adminRegRoom}
                           onChange={(e) => setAdminRegRoom(e.target.value)}
-                          className="kit-field min-h-12 w-full px-3.5 font-num cursor-pointer"
+                          className="kit-field min-h-12 w-full px-3.5 cursor-pointer"
                         >
                           <option value="" disabled>Chọn phòng thuê</option>
                           {isWorkerStaff ? (
@@ -4734,21 +4746,8 @@ export function AdminPortal() {
                       </div>
                     </div>
 
-                    <div>
-                      <label htmlFor="admin-register-email" className="mb-2 block apple-headline kit-text-primary">Email liên hệ (tùy chọn)</label>
-                      <input
-                        id="admin-register-email"
-                        type="email"
-                        autoComplete="email"
-                        placeholder="ban@example.com"
-                        value={adminRegEmail}
-                        onChange={(e) => setAdminRegEmail(e.target.value)}
-                        className="kit-field min-h-12 w-full px-3.5"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div className="min-w-0">
+                    <div className="contents">
+                      <div className="min-w-0 order-6 lg:order-none">
                         <label htmlFor="admin-register-password" className="mb-2 block apple-headline kit-text-primary">Mật khẩu</label>
                         <input
                           id="admin-register-password"
@@ -4762,7 +4761,7 @@ export function AdminPortal() {
                           className="kit-field min-h-12 w-full px-3.5"
                         />
                       </div>
-                      <div className="min-w-0">
+                      <div className="min-w-0 order-7 lg:order-none">
                         <label htmlFor="admin-register-confirm" className="mb-2 block apple-headline kit-text-primary">Nhập lại mật khẩu</label>
                         <input
                           id="admin-register-confirm"
@@ -4777,10 +4776,12 @@ export function AdminPortal() {
                       </div>
                     </div>
 
-                    <button type="submit" className="primary-button min-h-12 w-full px-4 py-3 apple-control">
+                    <div className="col-span-full order-last flex justify-end pt-1">
+                    <button type="submit" className="primary-button min-h-12 w-full lg:w-auto lg:min-w-64 px-6 py-3 apple-control">
                       <span>{adminRegRoom === ADMIN_ROOM ? 'Tạo Ban Quản Lý Trọ' : 'Tạo tài khoản cư dân'}</span>
                       <ArrowRight aria-hidden="true" size={17} className="shrink-0" />
                     </button>
+                    </div>
                   </form>
                   )}
                 </div>
