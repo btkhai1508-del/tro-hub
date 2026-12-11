@@ -29,7 +29,7 @@
 @media (max-width: 639px) {
   .tahoe-dialog-overlay.tahoe-dialog-overlay { align-items: flex-end; padding-inline: 0; padding-bottom: 0; }
   .tahoe-dialog.tahoe-dialog { max-height: calc(var(--dialog-viewport-height, 100dvh) - max(12px, env(safe-area-inset-top))); border-radius: 28px 28px 0 0; border-bottom: 0; }
-  .tahoe-dialog > :first-child { padding-inline: 20px; }
+  .tahoe-dialog > :first-child:not(h1, h2, h3, p) { padding-inline: 20px; } /* header blocks only: a title written straight in a padded dialog keeps its edge */
   .tahoe-dialog .kit-dialog-body { padding-inline: 20px; }
   .tahoe-dialog > :last-child:not(form), .tahoe-dialog > form { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
 }
