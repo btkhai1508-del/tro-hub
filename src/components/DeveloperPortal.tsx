@@ -1220,6 +1220,9 @@ const initials = (name: string) =>
  * Room names from the structure. "floor": 101, 102 … 201 (with a ground floor, floor 1 is G01, G02 and
  * floor 2 becomes 101). "sequence": P01, P02 … across the whole house. The prefix goes in front of either.
  */
+/** A count field as typed: '' when cleared, else a whole number from 0 to max (0 is kept so it can be flagged). */
+const countIn = (v: string, max: number): number | '' => (v === '' ? '' : Math.min(max, Math.max(0, Math.round(Number(v) || 0))));
+
 function planRooms(perFloor: number[], scheme: Scheme, prefix: string, ground: boolean, capacity: number): Omit<PlannedRoom, 'key'>[] {
   const total = perFloor.reduce((a, b) => a + b, 0);
   const seqWidth = Math.max(2, String(total).length);
@@ -1257,7 +1260,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
   const [legal, setLegal] = useState<LegalForm>({ business_line: DEFAULT_BUSINESS_LINE });
 
   // 2. Cấu trúc
-  // '' while the field is cleared, so a number can be retyped instead of snapping back to 1.
+  // '' while the field is cleared and 0 as typed, so a number can be retyped (both are flagged on Tiếp).
   const [floorsIn, setFloors] = useState<number | ''>(3);
   const [roomsPerFloorIn, setRoomsPerFloor] = useState<number | ''>(5);
   const floors = floorsIn === '' ? 0 : floorsIn;
@@ -1265,7 +1268,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
   const [varies, setVaries] = useState(false);
   const [custom, setCustom] = useState<(number | '')[]>([]);
   const [capacityIn, setCapacity] = useState<number | ''>(3);
-  const capacity = capacityIn === '' ? 1 : capacityIn;
+  const capacity = capacityIn === '' || capacityIn === 0 ? 1 : capacityIn;
   const [price, setPrice] = useState('');
 
   // 3. Tên phòng
@@ -1295,7 +1298,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
       counters[r.floor] = (counters[r.floor] ?? 0) + 1;
       const key = `${r.floor}-${counters[r.floor]}`;
       const o = overrides[key];
-      return { key, floor: r.floor, name: (o?.name ?? r.name).toUpperCase(), capacity: typeof o?.capacity === 'number' ? o.capacity : r.capacity };
+      return { key, floor: r.floor, name: (o?.name ?? r.name).toUpperCase(), capacity: typeof o?.capacity === 'number' && o.capacity > 0 ? o.capacity : r.capacity };
     });
   }, [perFloor, scheme, prefix, ground, capacity, overrides]);
 
@@ -1311,13 +1314,17 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
     if (step === 0 && (!name.trim() || !abbr.trim())) return 'Vui lòng nhập tên căn trọ và tên viết tắt.';
     if (step === 0 && legal.tax_code?.trim() && !TAX_CODE_RE.test(legal.tax_code.trim())) return 'Mã số thuế gồm 10 số, 10 số kèm -XXX, hoặc 12 số.';
     if (step === 1 && floorsIn === '') return 'Vui lòng nhập số tầng.';
+    if (step === 1 && floorsIn === 0) return 'Số tầng phải lớn hơn 0.';
     if (step === 1 && capacityIn === '') return 'Vui lòng nhập số người tối đa mỗi phòng.';
+    if (step === 1 && capacityIn === 0) return 'Số người tối đa mỗi phòng phải lớn hơn 0.';
     if (step === 1 && !varies && roomsPerFloorIn === '') return 'Vui lòng nhập số phòng mỗi tầng.';
+    if (step === 1 && !varies && roomsPerFloorIn === 0) return 'Số phòng mỗi tầng phải lớn hơn 0.';
     if (step === 1 && varies && Array.from({ length: floors }, (_, i) => custom[i]).some((v) => v === '')) return 'Vui lòng nhập số phòng cho từng tầng.';
+    if (step === 1 && varies && Array.from({ length: floors }, (_, i) => custom[i]).some((v) => v === 0)) return 'Số phòng của mỗi tầng phải lớn hơn 0.';
     if (step === 1 && (rooms.length === 0 || perFloor.some((n) => n < 1))) return 'Mỗi tầng cần ít nhất 1 phòng.';
     if (step === 1 && rooms.length > 500) return 'Một căn tối đa 500 phòng.';
     if (step === 2 && rooms.some((r) => !r.name.trim())) return 'Có phòng chưa có tên.';
-    if (step === 2) { const blank = rooms.find((r) => overrides[r.key]?.capacity === ''); if (blank) return `Vui lòng nhập số người cho phòng ${blank.name}.`; }
+    if (step === 2) { const blank = rooms.find((r) => overrides[r.key]?.capacity === ''); if (blank) return `Vui lòng nhập số người cho phòng ${blank.name}.`; const zero = rooms.find((r) => overrides[r.key]?.capacity === 0); if (zero) return `Số người của phòng ${zero.name} phải lớn hơn 0.`; }
     if (step === 2 && duplicates.size) return `Tên phòng bị trùng: ${[...duplicates].slice(0, 5).join(', ')}.`;
     return '';
   };
@@ -1410,13 +1417,13 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
         <div className="space-y-5">
           <div className="grid gap-4 grid-cols-2">
             <Field label="Số tầng">
-              <input className={cn(inputClass, 'font-num')} type="number" min={1} max={50} value={floorsIn} placeholder="Nhập số tầng" onChange={(e) => setFloors(e.target.value === '' ? '' : clampInt(e.target.value, 1, 50))} />
+              <input className={cn(inputClass, 'font-num')} type="number" min={1} max={50} value={floorsIn} placeholder="Nhập số tầng" onChange={(e) => setFloors(countIn(e.target.value, 50))} />
             </Field>
             <Field label="Số phòng mỗi tầng">
-              <input className={cn(inputClass, 'font-num disabled:opacity-60')} type="number" min={1} max={100} value={roomsPerFloorIn} placeholder="Nhập số phòng" disabled={varies} onChange={(e) => setRoomsPerFloor(e.target.value === '' ? '' : clampInt(e.target.value, 1, 100))} />
+              <input className={cn(inputClass, 'font-num disabled:opacity-60')} type="number" min={1} max={100} value={roomsPerFloorIn} placeholder="Nhập số phòng" disabled={varies} onChange={(e) => setRoomsPerFloor(countIn(e.target.value, 100))} />
             </Field>
             <Field label="Số người tối đa / phòng">
-              <input className={cn(inputClass, 'font-num')} type="number" min={1} max={20} value={capacityIn} placeholder="Nhập số người" onChange={(e) => setCapacity(e.target.value === '' ? '' : clampInt(e.target.value, 1, 20))} />
+              <input className={cn(inputClass, 'font-num')} type="number" min={1} max={20} value={capacityIn} placeholder="Nhập số người" onChange={(e) => setCapacity(countIn(e.target.value, 20))} />
             </Field>
             <Field label="Giá thuê mặc định (đ/tháng)">
               <input className={cn(inputClass, 'font-num')} inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, '') ? Number(e.target.value.replace(/\D/g, '')).toLocaleString('vi-VN') : '')} placeholder="3.000.000" />
@@ -1439,7 +1446,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
                     max={100}
                     value={custom[i] ?? perFloor[i]}
                     placeholder="Nhập số phòng"
-                    onChange={(e) => setCustom(() => { const list: (number | '')[] = Array.from({ length: floors }, (_, k) => custom[k] ?? perFloor[k]); list[i] = e.target.value === '' ? '' : clampInt(e.target.value, 1, 100); return list; })}
+                    onChange={(e) => setCustom(() => { const list: (number | '')[] = Array.from({ length: floors }, (_, k) => custom[k] ?? perFloor[k]); list[i] = countIn(e.target.value, 100); return list; })}
                   />
                 </Field>
               ))}
@@ -1502,7 +1509,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
                         <input className={cn(inputClass, 'uppercase font-num')} value={editRoom.name} maxLength={20} autoFocus onChange={(e) => setOverride(editRoom.key, { name: e.target.value.toUpperCase() })} />
                       </Field>
                       <Field label="Số người">
-                        <input className={cn(inputClass, 'font-num')} type="number" min={1} max={20} value={overrides[editRoom.key]?.capacity ?? editRoom.capacity} placeholder="Nhập số người" onChange={(e) => setOverride(editRoom.key, { capacity: e.target.value === '' ? '' : clampInt(e.target.value, 1, 20) })} />
+                        <input className={cn(inputClass, 'font-num')} type="number" min={1} max={20} value={overrides[editRoom.key]?.capacity ?? editRoom.capacity} placeholder="Nhập số người" onChange={(e) => setOverride(editRoom.key, { capacity: countIn(e.target.value, 20) })} />
                       </Field>
                       <button type="button" onClick={() => setEditing(null)} className="soft-button min-h-11 px-3 text-sm font-semibold">Xong</button>
                     </div>
@@ -1968,6 +1975,7 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
 
   const saveRoom = async (r: EditRoom) => {
     if (draft.capacity === '') return setNotice({ ok: false, text: 'Vui lòng nhập số người tối đa của phòng.' });
+    if (draft.capacity === 0) return setNotice({ ok: false, text: 'Số người tối đa của phòng phải lớn hơn 0.' });
     if (await run(`${base}/rooms/${r.id}`, 'PATCH', draft, `Đã lưu phòng ${draft.name.toUpperCase()}.`)) setSelected(null);
   };
 
@@ -2142,7 +2150,7 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
                         </select>
                       </Field>
                       <Field label="Số người">
-                        <input className={cn(inputClass, 'font-num')} type="number" min={Math.max(1, editing.occupants)} max={20} value={draft.capacity} placeholder="Nhập số người" onChange={(e) => setDraft({ ...draft, capacity: e.target.value === '' ? '' : Math.min(20, Math.max(1, Math.round(Number(e.target.value) || 1))) })} />
+                        <input className={cn(inputClass, 'font-num')} type="number" min={Math.max(1, editing.occupants)} max={20} value={draft.capacity} placeholder="Nhập số người" onChange={(e) => setDraft({ ...draft, capacity: countIn(e.target.value, 20) })} />
                       </Field>
                     </div>
                     <div className="flex flex-wrap gap-2">
