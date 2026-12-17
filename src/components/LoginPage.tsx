@@ -366,7 +366,7 @@ export function LoginPage() {
           )}
 
           {!mfa && mode === 'register' && workerSource && (
-            <div role="status" className="liquid-panel-subtle flex items-start gap-3 rounded-2xl p-4 apple-body kit-text-primary">
+            <div role="status" className="liquid-panel-subtle flex items-start gap-3 radius-card p-4 apple-body kit-text-primary">
               <ShieldAlert aria-hidden="true" size={20} className="mt-0.5 shrink-0" />
               <span>Vui lòng liên hệ chủ trọ để được gửi link đăng ký.</span>
             </div>
@@ -459,7 +459,7 @@ export function LoginPage() {
               </div>
 
               {registeredData && (
-                <dl className="liquid-panel-subtle space-y-3 rounded-2xl p-4 text-left apple-body">
+                <dl className="liquid-panel-subtle space-y-3 radius-card p-4 text-left apple-body">
                   <div className="flex flex-wrap justify-between gap-x-4 gap-y-1"><dt className="text-neutral-600 dark:text-neutral-300">Họ và tên</dt><dd className="break-all font-medium text-neutral-950 dark:text-white">{registeredData.name}</dd></div>
                   <div className="flex flex-wrap justify-between gap-x-4 gap-y-1"><dt className="text-neutral-600 dark:text-neutral-300">Số điện thoại</dt><dd className="font-num font-medium text-neutral-950 dark:text-white">{registeredData.phone}</dd></div>
                   <div className="flex flex-wrap justify-between gap-x-4 gap-y-1"><dt className="text-neutral-600 dark:text-neutral-300">Số phòng đăng ký</dt><dd className="break-all font-num font-medium text-neutral-950 dark:text-white">{registeredData.roomNumber}</dd></div>
@@ -487,7 +487,7 @@ export function LoginPage() {
           {mode === 'forgot' && (
             <div className="space-y-4">
               <p className="apple-body kit-text-primary">Liên hệ chủ trọ để đặt lại mật khẩu.</p>
-              <a href={`tel:${contactPhone}`} className="liquid-panel-subtle flex min-h-12 items-center justify-center gap-2 rounded-2xl px-4 apple-title3 apple-strong kit-text-primary font-num">
+              <a href={`tel:${contactPhone}`} className="liquid-panel-subtle flex min-h-12 items-center justify-center gap-2 radius-card px-4 apple-title3 apple-strong kit-text-primary font-num">
                 <Phone aria-hidden="true" size={18} className="shrink-0" />
                 <span>{formatPhoneSpaced(contactPhone)}</span>
               </a>

@@ -1,0 +1,153 @@
+/* Concentric radii (rule 1). A container's own radius comes from a token
+   (--container-radius); everything rounded inside it gets
+   inner = max(--radius-floor, outer - container padding), one level at a time.
+   --pad is the element's padding as declared by its p-N or py-N utility or the
+   container default below. Pills (rounded-full, buttons) are left alone. */
+:where(.soft-surface, .soft-card, .glass-card-3d, .liquid-panel, .liquid-panel-subtle, .apple-grouped-list, .kit-dialog, .kit-popover, .kit-login-window, .kit-data-surface, .kit-reading-surface, .kit-form-surface, .kit-inset, .kit-group, .kit-sidebar-panel, .kit-dock, .invoice-paper, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, [class*="rounded-[1"], [class*="rounded-[2"], [class*="rounded-[3"], .kit-field, .kit-segmented, .kit-segment, .admin-search-field, .admin-disclosure-trigger, .resident-disclosure-summary, .radius-card, .radius-panel, .radius-dialog) { --pad: 0px; }
+:where(.soft-card, .glass-card-3d, .apple-grouped-list, .liquid-panel-subtle, .kit-data-surface, .kit-reading-surface, .kit-form-surface, .kit-inset, .kit-group) { --container-radius: var(--radius-card); --pad: var(--pad-card); }
+:where(.soft-surface, .liquid-panel, .kit-sidebar-panel) { --container-radius: var(--radius-panel); --pad: var(--pad-panel); }
+:where(.kit-dialog, .kit-login-window, .invoice-paper) { --container-radius: var(--radius-dialog); --pad: var(--pad-dialog); }
+:where(.kit-popover) { --container-radius: var(--radius-card); --pad: var(--pad-control); }
+:where(.kit-dock) { --container-radius: var(--radius-panel); --pad: var(--pad-control); }
+:where(.kit-group, .apple-grouped-list) { --pad: 0px; }
+:where(.kit-segmented) { --container-radius: 16px; --pad: var(--pad-control); }
+:where(.kit-field, .admin-search-field) { --container-radius: var(--radius-control); }
+.radius-card { --container-radius: var(--radius-card); }
+.radius-panel { --container-radius: var(--radius-panel); }
+.radius-dialog { --container-radius: var(--radius-dialog); }
+
+/* Padding hints for the radius maths (p-* wins over py-* when both are set). */
+[class~="py-0"] { --pad: 0px; }
+[class~="py-0.5"] { --pad: 2px; }
+[class~="py-1"] { --pad: 4px; }
+[class~="py-1.5"] { --pad: 6px; }
+[class~="py-2"] { --pad: 8px; }
+[class~="py-2.5"] { --pad: 10px; }
+[class~="py-3"] { --pad: 12px; }
+[class~="py-3.5"] { --pad: 14px; }
+[class~="py-4"] { --pad: 16px; }
+[class~="py-5"] { --pad: 20px; }
+[class~="py-6"] { --pad: 24px; }
+[class~="py-7"] { --pad: 28px; }
+[class~="py-8"] { --pad: 32px; }
+[class~="py-9"] { --pad: 36px; }
+[class~="py-10"] { --pad: 40px; }
+[class~="py-12"] { --pad: 48px; }
+[class~="p-0"] { --pad: 0px; }
+[class~="p-0.5"] { --pad: 2px; }
+[class~="p-1"] { --pad: 4px; }
+[class~="p-1.5"] { --pad: 6px; }
+[class~="p-2"] { --pad: 8px; }
+[class~="p-2.5"] { --pad: 10px; }
+[class~="p-3"] { --pad: 12px; }
+[class~="p-3.5"] { --pad: 14px; }
+[class~="p-4"] { --pad: 16px; }
+[class~="p-5"] { --pad: 20px; }
+[class~="p-6"] { --pad: 24px; }
+[class~="p-7"] { --pad: 28px; }
+[class~="p-8"] { --pad: 32px; }
+[class~="p-9"] { --pad: 36px; }
+[class~="p-10"] { --pad: 40px; }
+[class~="p-12"] { --pad: 48px; }
+@media (min-width: 640px) {
+  [class~="sm:py-0"] { --pad: 0px; }
+  [class~="sm:py-1"] { --pad: 4px; }
+  [class~="sm:py-2"] { --pad: 8px; }
+  [class~="sm:py-3"] { --pad: 12px; }
+  [class~="sm:py-4"] { --pad: 16px; }
+  [class~="sm:py-5"] { --pad: 20px; }
+  [class~="sm:py-6"] { --pad: 24px; }
+  [class~="sm:py-7"] { --pad: 28px; }
+  [class~="sm:py-8"] { --pad: 32px; }
+  [class~="sm:py-9"] { --pad: 36px; }
+  [class~="sm:py-10"] { --pad: 40px; }
+  [class~="sm:py-12"] { --pad: 48px; }
+  [class~="sm:p-0"] { --pad: 0px; }
+  [class~="sm:p-1"] { --pad: 4px; }
+  [class~="sm:p-2"] { --pad: 8px; }
+  [class~="sm:p-3"] { --pad: 12px; }
+  [class~="sm:p-4"] { --pad: 16px; }
+  [class~="sm:p-5"] { --pad: 20px; }
+  [class~="sm:p-6"] { --pad: 24px; }
+  [class~="sm:p-7"] { --pad: 28px; }
+  [class~="sm:p-8"] { --pad: 32px; }
+  [class~="sm:p-9"] { --pad: 36px; }
+  [class~="sm:p-10"] { --pad: 40px; }
+  [class~="sm:p-12"] { --pad: 48px; }
+}
+@media (min-width: 768px) {
+  [class~="md:py-0"] { --pad: 0px; }
+  [class~="md:py-1"] { --pad: 4px; }
+  [class~="md:py-2"] { --pad: 8px; }
+  [class~="md:py-3"] { --pad: 12px; }
+  [class~="md:py-4"] { --pad: 16px; }
+  [class~="md:py-5"] { --pad: 20px; }
+  [class~="md:py-6"] { --pad: 24px; }
+  [class~="md:py-7"] { --pad: 28px; }
+  [class~="md:py-8"] { --pad: 32px; }
+  [class~="md:py-9"] { --pad: 36px; }
+  [class~="md:py-10"] { --pad: 40px; }
+  [class~="md:py-12"] { --pad: 48px; }
+  [class~="md:p-0"] { --pad: 0px; }
+  [class~="md:p-1"] { --pad: 4px; }
+  [class~="md:p-2"] { --pad: 8px; }
+  [class~="md:p-3"] { --pad: 12px; }
+  [class~="md:p-4"] { --pad: 16px; }
+  [class~="md:p-5"] { --pad: 20px; }
+  [class~="md:p-6"] { --pad: 24px; }
+  [class~="md:p-7"] { --pad: 28px; }
+  [class~="md:p-8"] { --pad: 32px; }
+  [class~="md:p-9"] { --pad: 36px; }
+  [class~="md:p-10"] { --pad: 40px; }
+  [class~="md:p-12"] { --pad: 48px; }
+}
+@media (min-width: 1024px) {
+  [class~="lg:py-0"] { --pad: 0px; }
+  [class~="lg:py-1"] { --pad: 4px; }
+  [class~="lg:py-2"] { --pad: 8px; }
+  [class~="lg:py-3"] { --pad: 12px; }
+  [class~="lg:py-4"] { --pad: 16px; }
+  [class~="lg:py-5"] { --pad: 20px; }
+  [class~="lg:py-6"] { --pad: 24px; }
+  [class~="lg:py-7"] { --pad: 28px; }
+  [class~="lg:py-8"] { --pad: 32px; }
+  [class~="lg:py-9"] { --pad: 36px; }
+  [class~="lg:py-10"] { --pad: 40px; }
+  [class~="lg:py-12"] { --pad: 48px; }
+  [class~="lg:p-0"] { --pad: 0px; }
+  [class~="lg:p-1"] { --pad: 4px; }
+  [class~="lg:p-2"] { --pad: 8px; }
+  [class~="lg:p-3"] { --pad: 12px; }
+  [class~="lg:p-4"] { --pad: 16px; }
+  [class~="lg:p-5"] { --pad: 20px; }
+  [class~="lg:p-6"] { --pad: 24px; }
+  [class~="lg:p-7"] { --pad: 28px; }
+  [class~="lg:p-8"] { --pad: 32px; }
+  [class~="lg:p-9"] { --pad: 36px; }
+  [class~="lg:p-10"] { --pad: 40px; }
+  [class~="lg:p-12"] { --pad: 48px; }
+}
+/* Level 1: an outermost container draws its token radius. */
+:is(.soft-surface, .soft-card, .glass-card-3d, .liquid-panel, .liquid-panel-subtle, .apple-grouped-list, .kit-dialog, .kit-popover, .kit-login-window, .kit-data-surface, .kit-reading-surface, .kit-form-surface, .kit-inset, .kit-group, .kit-sidebar-panel, .kit-dock, .invoice-paper):not(:is(.soft-surface, .soft-card, .glass-card-3d, .liquid-panel, .liquid-panel-subtle, .apple-grouped-list, .kit-dialog, .kit-popover, .kit-login-window, .kit-data-surface, .kit-reading-surface, .kit-form-surface, .kit-inset, .kit-group, .kit-sidebar-panel, .kit-dock, .invoice-paper) *) {
+  border-radius: var(--container-radius);
+  --r1: max(var(--radius-floor), calc(var(--container-radius) - var(--pad)));
+}
+/* Levels 2-4: nested surfaces, inner cards, fields and chips follow the parent's inner radius. */
+:is(.soft-surface, .soft-card, .glass-card-3d, .liquid-panel, .liquid-panel-subtle, .apple-grouped-list, .kit-dialog, .kit-popover, .kit-login-window, .kit-data-surface, .kit-reading-surface, .kit-form-surface, .kit-inset, .kit-group, .kit-sidebar-panel, .kit-dock, .invoice-paper) :is(.soft-surface, .soft-card, .glass-card-3d, .liquid-panel, .liquid-panel-subtle, .apple-grouped-list, .kit-dialog, .kit-popover, .kit-login-window, .kit-data-surface, .kit-reading-surface, .kit-form-surface, .kit-inset, .kit-group, .kit-sidebar-panel, .kit-dock, .invoice-paper, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, [class*="rounded-[1"], [class*="rounded-[2"], [class*="rounded-[3"], .kit-field, .kit-segmented, .kit-segment, .admin-search-field, .admin-disclosure-trigger, .resident-disclosure-summary, .radius-card, .radius-panel, .radius-dialog) {
+  border-radius: var(--r1);
+  --r2: max(var(--radius-floor), calc(var(--r1) - var(--pad)));
+}
+:is(.soft-surface, .soft-card, .glass-card-3d, .liquid-panel, .liquid-panel-subtle, .apple-grouped-list, .kit-dialog, .kit-popover, .kit-login-window, .kit-data-surface, .kit-reading-surface, .kit-form-surface, .kit-inset, .kit-group, .kit-sidebar-panel, .kit-dock, .invoice-paper) :is(.soft-surface, .soft-card, .glass-card-3d, .liquid-panel, .liquid-panel-subtle, .apple-grouped-list, .kit-dialog, .kit-popover, .kit-login-window, .kit-data-surface, .kit-reading-surface, .kit-form-surface, .kit-inset, .kit-group, .kit-sidebar-panel, .kit-dock, .invoice-paper, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, [class*="rounded-[1"], [class*="rounded-[2"], [class*="rounded-[3"], .kit-field, .kit-segmented, .kit-segment, .admin-search-field, .admin-disclosure-trigger, .resident-disclosure-summary, .radius-card, .radius-panel, .radius-dialog) :is(.soft-surface, .soft-card, .glass-card-3d, .liquid-panel, .liquid-panel-subtle, .apple-grouped-list, .kit-dialog, .kit-popover, .kit-login-window, .kit-data-surface, .kit-reading-surface, .kit-form-surface, .kit-inset, .kit-group, .kit-sidebar-panel, .kit-dock, .invoice-paper, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, [class*="rounded-[1"], [class*="rounded-[2"], [class*="rounded-[3"], .kit-field, .kit-segmented, .kit-segment, .admin-search-field, .admin-disclosure-trigger, .resident-disclosure-summary, .radius-card, .radius-panel, .radius-dialog) {
+  border-radius: var(--r2);
+  --r3: max(var(--radius-floor), calc(var(--r2) - var(--pad)));
+}
+:is(.soft-surface, .soft-card, .glass-card-3d, .liquid-panel, .liquid-panel-subtle, .apple-grouped-list, .kit-dialog, .kit-popover, .kit-login-window, .kit-data-surface, .kit-reading-surface, .kit-form-surface, .kit-inset, .kit-group, .kit-sidebar-panel, .kit-dock, .invoice-paper) :is(.soft-surface, .soft-card, .glass-card-3d, .liquid-panel, .liquid-panel-subtle, .apple-grouped-list, .kit-dialog, .kit-popover, .kit-login-window, .kit-data-surface, .kit-reading-surface, .kit-form-surface, .kit-inset, .kit-group, .kit-sidebar-panel, .kit-dock, .invoice-paper, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, [class*="rounded-[1"], [class*="rounded-[2"], [class*="rounded-[3"], .kit-field, .kit-segmented, .kit-segment, .admin-search-field, .admin-disclosure-trigger, .resident-disclosure-summary, .radius-card, .radius-panel, .radius-dialog) :is(.soft-surface, .soft-card, .glass-card-3d, .liquid-panel, .liquid-panel-subtle, .apple-grouped-list, .kit-dialog, .kit-popover, .kit-login-window, .kit-data-surface, .kit-reading-surface, .kit-form-surface, .kit-inset, .kit-group, .kit-sidebar-panel, .kit-dock, .invoice-paper, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, [class*="rounded-[1"], [class*="rounded-[2"], [class*="rounded-[3"], .kit-field, .kit-segmented, .kit-segment, .admin-search-field, .admin-disclosure-trigger, .resident-disclosure-summary, .radius-card, .radius-panel, .radius-dialog) :is(.soft-surface, .soft-card, .glass-card-3d, .liquid-panel, .liquid-panel-subtle, .apple-grouped-list, .kit-dialog, .kit-popover, .kit-login-window, .kit-data-surface, .kit-reading-surface, .kit-form-surface, .kit-inset, .kit-group, .kit-sidebar-panel, .kit-dock, .invoice-paper, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl, [class*="rounded-[1"], [class*="rounded-[2"], [class*="rounded-[3"], .kit-field, .kit-segmented, .kit-segment, .admin-search-field, .admin-disclosure-trigger, .resident-disclosure-summary, .radius-card, .radius-panel, .radius-dialog) { border-radius: var(--r3); }
+/* Fields outside any container keep the control radius. */
+.kit-field:not(:is(.soft-surface, .soft-card, .glass-card-3d, .liquid-panel, .liquid-panel-subtle, .apple-grouped-list, .kit-dialog, .kit-popover, .kit-login-window, .kit-data-surface, .kit-reading-surface, .kit-form-surface, .kit-inset, .kit-group, .kit-sidebar-panel, .kit-dock, .invoice-paper) *) { border-radius: var(--radius-control); }
+@media (max-width: 639px) {
+  /* Phone sheets: top corners only. */
+  .tahoe-dialog.tahoe-dialog.tahoe-dialog { --container-radius: 28px; border-radius: 28px 28px 0 0; }
+}
+@media print {
+  .tahoe-dialog.tahoe-dialog.tahoe-dialog { border-radius: 0; }
+}

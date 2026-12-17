@@ -192,7 +192,7 @@ function RoomOccupancy({ count, capacity }: { count: number; capacity: number })
 }
 
 function AdminEmptyState({ filtered, title }: { filtered: boolean; title: string }) {
-  return <div className="kit-data-surface rounded-[20px] px-5 py-8 text-center" role="status">
+  return <div className="kit-data-surface radius-card px-5 py-8 text-center" role="status">
     <Search size={32} className="mx-auto mb-3" />
     <h2 className="apple-title2 kit-text-primary font-semibold">{filtered ? 'Không có kết quả phù hợp' : title}</h2>
   </div>;
@@ -2246,7 +2246,7 @@ export function AdminPortal() {
             {!sidebarCollapsedLayout ? (
               <div className="space-y-2.5">
                 {/* 1. Month Selector - 3D Glassmorphism Card with Functional Previous/Next Arrows */}
-                <div className="soft-surface p-2 sm:p-2.5 rounded-2xl relative overflow-hidden group">
+                <div className="soft-surface p-2 sm:p-2.5 radius-card relative overflow-hidden group">
                   <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/80 dark:via-white/10 to-transparent" />
                   <div className="flex items-center justify-between gap-1.5">
                     {/* Clickable Month Label with Dropdown Overlay */}
@@ -2313,7 +2313,7 @@ export function AdminPortal() {
                   <button
                     type="button"
                     onClick={toggleTheme}
-                    className="soft-surface h-11 px-2 rounded-2xl relative overflow-hidden flex items-center justify-center gap-2 text-sm font-bold text-neutral-700 dark:text-neutral-200 hover:text-neutral-900 dark:hover:text-white transition-all cursor-pointer group"
+                    className="soft-surface h-11 px-2 radius-card relative overflow-hidden flex items-center justify-center gap-2 text-sm font-bold text-neutral-700 dark:text-neutral-200 hover:text-neutral-900 dark:hover:text-white transition-all cursor-pointer group"
                     title={`Chế độ màn hình: ${mode === 'light' ? 'Chế độ Sáng' : mode === 'dark' ? 'Chế độ Tối' : 'Tự động'}`}
                   >
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/80 dark:via-white/10 to-transparent" />
@@ -2332,7 +2332,7 @@ export function AdminPortal() {
                   {!workerMode && <button
                     type="button"
                     onClick={() => loadTabContent(activeMenu, selectedMonth)}
-                    className="soft-surface h-10 px-2 rounded-2xl relative overflow-hidden flex items-center justify-center gap-1.5 text-xs font-bold text-neutral-700 dark:text-neutral-200 hover:text-neutral-900 dark:hover:text-white transition-all cursor-pointer group"
+                    className="soft-surface h-10 px-2 radius-card relative overflow-hidden flex items-center justify-center gap-1.5 text-xs font-bold text-neutral-700 dark:text-neutral-200 hover:text-neutral-900 dark:hover:text-white transition-all cursor-pointer group"
                     title="Làm mới dữ liệu từ Google Sheets"
                   >
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/80 dark:via-white/10 to-transparent" />
@@ -2342,7 +2342,7 @@ export function AdminPortal() {
                 </div>
 
                 {/* 3. Cổng thanh toán (Sheet mode only: on the Worker, "Tạo hoá đơn" on the Hoá đơn tab opens payments) */}
-                {!workerMode && <div className="soft-surface p-3 rounded-2xl relative overflow-hidden flex items-center justify-between">
+                {!workerMode && <div className="soft-surface p-3 radius-card relative overflow-hidden flex items-center justify-between">
                   <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/80 dark:via-white/10 to-transparent" />
                   <div>
                     <p className="text-[10px] text-neutral-600 dark:text-neutral-200 font-bold uppercase tracking-wider">Cổng thanh toán</p>
@@ -2367,7 +2367,7 @@ export function AdminPortal() {
                     logoutUser();
                     navigate('/login');
                   }}
-                  className="soft-surface w-full h-10 px-3 rounded-2xl relative overflow-hidden flex items-center justify-center gap-2 text-xs font-bold text-neutral-700 dark:text-neutral-200 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/5 dark:hover:bg-rose-500/10 transition-all cursor-pointer group"
+                  className="soft-surface w-full h-10 px-3 radius-card relative overflow-hidden flex items-center justify-center gap-2 text-xs font-bold text-neutral-700 dark:text-neutral-200 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/5 dark:hover:bg-rose-500/10 transition-all cursor-pointer group"
                   title="Đăng xuất khỏi hệ thống quản lý"
                 >
                   <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/80 dark:via-white/10 to-transparent" />
@@ -2380,7 +2380,7 @@ export function AdminPortal() {
               <div className="flex flex-col items-center gap-2 pt-1 w-full">
                 {/* Month Selector in Collapsed Mode */}
                 <div
-                  className="soft-surface relative w-11 h-11 rounded-2xl flex items-center justify-center text-neutral-900 dark:text-white transition-all cursor-pointer group"
+                  className="soft-surface relative w-11 h-11 radius-card flex items-center justify-center text-neutral-900 dark:text-white transition-all cursor-pointer group"
                   title={`Kỳ tháng: Tháng ${selectedMonth} (Bấm để chọn tháng)`}
                 >
                   <NavIcons.Calendar size={18} className="text-neutral-900 dark:text-white" />
@@ -2402,7 +2402,7 @@ export function AdminPortal() {
                 <button
                   type="button"
                   onClick={toggleTheme}
-                  className="soft-surface w-11 h-11 rounded-2xl flex items-center justify-center text-neutral-700 dark:text-neutral-200 hover:text-neutral-900 dark:hover:text-white transition-all cursor-pointer"
+                  className="soft-surface w-11 h-11 radius-card flex items-center justify-center text-neutral-700 dark:text-neutral-200 hover:text-neutral-900 dark:hover:text-white transition-all cursor-pointer"
                   title={`Chế độ màn hình: ${mode === 'light' ? 'Chế độ Sáng' : mode === 'dark' ? 'Chế độ Tối' : 'Tự động (Theo giờ)'}`}
                 >
                   {mode === 'light' ? (
@@ -2418,7 +2418,7 @@ export function AdminPortal() {
                 {!workerMode && <button
                   type="button"
                   onClick={() => loadTabContent(activeMenu, selectedMonth)}
-                  className="soft-surface w-11 h-11 rounded-2xl flex items-center justify-center text-neutral-900 dark:text-white transition-all cursor-pointer"
+                  className="soft-surface w-11 h-11 radius-card flex items-center justify-center text-neutral-900 dark:text-white transition-all cursor-pointer"
                   title="Làm mới dữ liệu từ Google Sheets"
                 >
                   <NavIcons.RefreshCw size={17} className={cn("text-neutral-900 dark:text-white", isLoading && "animate-spin")} />
@@ -2573,8 +2573,8 @@ export function AdminPortal() {
           <p role="status" className="soft-card mb-5 p-4 apple-body kit-text-secondary">Chưa có dữ liệu tháng {selectedMonth}.</p>
         )}
 
-        {adminLoadError && <div role="alert" className="admin-load-error kit-data-surface rounded-[18px] p-4 mb-4"><div><p className="apple-headline kit-text-primary">Không thể cập nhật dữ liệu</p><p className="apple-callout kit-text-secondary mt-1">{adminLoadError}</p></div><button type="button" className="soft-button min-h-11 px-4" onClick={() => { setAdminLoadError(''); loadTabContent(activeMenu, selectedMonth); }}><RefreshCw size={18} />Thử lại</button></div>}
-        {(activeMenu === 'rooms' || activeMenu === 'billing') && <div className="admin-list-toolbar kit-data-surface rounded-[20px] p-3 mb-4">
+        {adminLoadError && <div role="alert" className="admin-load-error kit-data-surface radius-card p-4 mb-4"><div><p className="apple-headline kit-text-primary">Không thể cập nhật dữ liệu</p><p className="apple-callout kit-text-secondary mt-1">{adminLoadError}</p></div><button type="button" className="soft-button min-h-11 px-4" onClick={() => { setAdminLoadError(''); loadTabContent(activeMenu, selectedMonth); }}><RefreshCw size={18} />Thử lại</button></div>}
+        {(activeMenu === 'rooms' || activeMenu === 'billing') && <div className="admin-list-toolbar kit-data-surface radius-card p-3 mb-4">
           <label className="admin-search-field"><Search size={21} /><input type="search" data-stage-filter="admin-room-results" value={adminSearch} onChange={event => setAdminSearch(event.target.value)} placeholder="Tìm phòng, tên, số điện thoại hoặc biển số xe" aria-label="Tìm phòng, tên, số điện thoại hoặc biển số xe" /></label>
           <div className="admin-list-filters">
             {workerMode && accountTargets.houses.length > 0 && (
@@ -3240,7 +3240,7 @@ export function AdminPortal() {
                     </div>
 
                     {/* Service breakdown in 3 columns without scrolling */}
-                    <details className="admin-billing-breakdown" open={workerMode || undefined}><summary style={workerMode ? { display: 'none' } : undefined}>Chi tiết các khoản phí<ChevronDown size={18} /></summary><div className="grid grid-cols-2 gap-3 kit-data-surface p-3 rounded-xl text-xs font-apple">
+                    <details className="admin-billing-breakdown" open={workerMode || undefined}><summary style={workerMode ? { display: 'none' } : undefined}>Chi tiết các khoản phí<ChevronDown size={18} /></summary><div className="grid grid-cols-2 gap-3 kit-data-surface p-3 radius-card text-xs font-apple">
                       <div className="font-apple">
                         <span className="text-[10px] text-neutral-600 uppercase font-semibold block font-apple dark:text-neutral-300">Phòng</span>
                         <span className="whitespace-nowrap tabular-nums font-apple font-semibold text-neutral-800 dark:text-neutral-200">{fmt(item.tienPhong)} đ</span>
@@ -4196,7 +4196,7 @@ export function AdminPortal() {
                       </div>
 
                       {/* Power Switch & Price Bar */}
-                      <div className="admin-machine-power kit-data-surface p-3 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs">
+                      <div className="admin-machine-power kit-data-surface p-3 radius-card flex flex-wrap items-center justify-between gap-3 text-xs">
                         <div className="flex items-center gap-2.5">
                           <span className="text-neutral-700 dark:text-neutral-200 font-medium">Ổ điện thông minh:</span>
                           <span className={cn(
@@ -4276,7 +4276,7 @@ export function AdminPortal() {
               ) : (
                 <div className="space-y-2">
                   {laundryBookings.slice(0, 8).map((b: any) => (
-                    <div key={b.bookingId} className="admin-booking-row kit-data-surface p-3 rounded-xl flex items-center justify-between text-xs">
+                    <div key={b.bookingId} className="admin-booking-row kit-data-surface p-3 radius-card flex items-center justify-between text-xs">
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="px-2 py-0.5 rounded text-[10px] font-bold font-num bg-neutral-100 text-neutral-800 dark:bg-neutral-950/60 dark:text-neutral-300">
@@ -4430,7 +4430,7 @@ export function AdminPortal() {
                   <input type="search" value={accountSearch} onChange={e => setAccountSearch(e.target.value)} placeholder="Tìm theo tên, số điện thoại hoặc phòng" aria-label="Tìm tài khoản" className="kit-field px-3" />
 
                   {shownAccounts.length === 0 ? (
-                    <div className="kit-data-surface rounded-2xl p-6 text-center">
+                    <div className="kit-data-surface radius-card p-6 text-center">
                       <p className="apple-headline kit-text-primary">Chưa có yêu cầu tài khoản nào</p>
                     </div>
                   ) : (
@@ -4455,7 +4455,7 @@ export function AdminPortal() {
                                 setViewingAccount(acc);
                               }
                             }}
-                            className={cn("kit-data-surface rounded-[20px] p-3.5 sm:p-4 flex items-start lg:items-center gap-3 hover:border-neutral-400/80 transition-all cursor-pointer group", acc.status === 'pending' && shownAccounts.filter(a => a.status === 'pending').slice(-1)[0]?.id === acc.id && shownAccounts.some(a => a.status !== 'pending') && "mb-4 border-b-2 border-amber-400/60")}
+                            className={cn("kit-data-surface radius-card p-3.5 sm:p-4 flex items-start lg:items-center gap-3 hover:border-neutral-400/80 transition-all cursor-pointer group", acc.status === 'pending' && shownAccounts.filter(a => a.status === 'pending').slice(-1)[0]?.id === acc.id && shownAccounts.some(a => a.status !== 'pending') && "mb-4 border-b-2 border-amber-400/60")}
                           >
                             <div className="flex items-start gap-2.5 sm:gap-3 min-w-0 flex-1">
                               <div className="shrink-0">
@@ -4829,7 +4829,7 @@ export function AdminPortal() {
                     </button>
                   </div>
 
-                  <dl className="liquid-panel-subtle space-y-3 rounded-2xl p-4 text-left apple-body">
+                  <dl className="liquid-panel-subtle space-y-3 radius-card p-4 text-left apple-body">
                     <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
                       <dt className="kit-text-secondary">Họ và tên</dt>
                       <dd className="font-semibold kit-text-primary">{viewingAccount.name}</dd>

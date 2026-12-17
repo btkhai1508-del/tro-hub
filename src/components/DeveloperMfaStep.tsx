@@ -80,7 +80,7 @@ export function DeveloperMfaStep({ mode, challenge, phone, password, onDone, onC
           <h2 className="apple-title2 apple-strong">Mã khôi phục</h2>
         </div>
         <p className="apple-callout kit-text-secondary">Mỗi mã dùng được một lần khi không có điện thoại. Mã chỉ hiện lần này.</p>
-        <ol className="liquid-panel-subtle grid grid-cols-2 gap-x-4 gap-y-2 rounded-2xl p-4 font-num text-[15px] font-semibold tracking-wide kit-text-primary">
+        <ol className="liquid-panel-subtle grid grid-cols-2 gap-x-4 gap-y-2 radius-card p-4 font-num text-[15px] font-semibold tracking-wide kit-text-primary">
           {recoveryCodes.map((c) => <li key={c} className="select-all">{c}</li>)}
         </ol>
         <button type="button" onClick={() => copy(recoveryCodes.join('\n'), 'codes')} className="soft-button min-h-11 w-full px-4 apple-control">
@@ -108,7 +108,7 @@ export function DeveloperMfaStep({ mode, challenge, phone, password, onDone, onC
             {qr ? <img src={qr} alt="Mã QR xác thực 2 bước" width={200} height={200} className="h-[200px] w-[200px]" /> : <span aria-hidden="true" className="ui-spinner h-6 w-6" />}
           </div>
           {secret && (
-            <div className="liquid-panel-subtle rounded-2xl p-3">
+            <div className="liquid-panel-subtle radius-card p-3">
               <span className="block text-[12px] font-medium kit-text-secondary">Khoá dự phòng</span>
               <div className="mt-1 flex items-center gap-2">
                 <code className="min-w-0 flex-1 break-words font-num text-[14px] font-semibold tracking-wider kit-text-primary select-all">{secret.replace(/(.{4})/g, '$1 ').trim()}</code>

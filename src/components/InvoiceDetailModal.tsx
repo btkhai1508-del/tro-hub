@@ -36,7 +36,7 @@ function InvoiceDocumentDialog({ invoice }: { invoice: Invoice }) {
     >
       <div ref={dialogRef} tabIndex={-1}
         role="dialog" aria-modal="true" aria-labelledby="invoice-detail-title"
-        className="tahoe-dialog w-full max-w-3xl invoice-paper bg-white rounded-3xl flex flex-col max-h-[82dvh] sm:max-h-[90dvh] mb-14 sm:mb-0 overflow-hidden relative duration-200 transition-colors"
+        className="tahoe-dialog w-full max-w-3xl invoice-paper bg-white radius-panel flex flex-col max-h-[82dvh] sm:max-h-[90dvh] mb-14 sm:mb-0 overflow-hidden relative duration-200 transition-colors"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="shrink-0 flex items-center justify-between gap-3 px-5 sm:px-6 py-3 border-b border-neutral-200 bg-white">

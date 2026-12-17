@@ -290,7 +290,7 @@ export function PaymentPage() {
                 Hệ thống ngân hàng đã nhận giao dịch của bạn. Đang cập nhật trạng thái hóa đơn...
               </p>
 
-              <div className="w-full kit-inset kit-group rounded-xl p-4 border border-neutral-100 dark:border-neutral-800 text-left space-y-2 apple-callout mb-6">
+              <div className="w-full kit-inset kit-group radius-card p-4 border border-neutral-100 dark:border-neutral-800 text-left space-y-2 apple-callout mb-6">
                 <div className="flex justify-between items-center">
                   <span className="kit-text-secondary">Kỳ hóa đơn:</span>
                   <span className="font-semibold kit-text-primary">Tháng {targetInvoice.month}</span>
@@ -367,7 +367,7 @@ export function PaymentPage() {
               </p>
 
               {/* Manager Contact Box */}
-              <div className="w-full kit-inset kit-group rounded-2xl p-4 border border-neutral-100 dark:border-neutral-800 text-left space-y-3 mb-6">
+              <div className="w-full kit-inset kit-group radius-card p-4 border border-neutral-100 dark:border-neutral-800 text-left space-y-3 mb-6">
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
                   <span className="apple-callout kit-text-secondary">Ban Quản Lý:</span>
                   <span className="apple-callout font-semibold kit-text-primary">Bùi Trung Khải</span>

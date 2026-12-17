@@ -647,7 +647,7 @@ export function LaundryPage() {
             key="laundry-timer-view"
             className="tab-panel-enter w-full flex justify-center py-4"
           >
-            <main className="w-full max-w-[500px] liquid-panel rounded-[34px] p-6 sm:p-8 flex flex-col items-center relative transition-colors">
+            <main className="w-full max-w-[500px] liquid-panel radius-dialog p-6 sm:p-8 flex flex-col items-center relative transition-colors">
 
               {/* Header with back button */}
               <div className="w-full flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-800 mb-2">
@@ -971,7 +971,7 @@ export function LaundryPage() {
                         key={m.machineId}
                         onClick={() => handleOpenMachine(m)}
                         className={cn(
-                          "soft-surface group relative flex flex-col justify-between p-5 sm:p-6 rounded-[34px] transition-colors duration-150 cursor-pointer overflow-hidden border",
+                          "soft-surface group relative flex flex-col justify-between p-5 sm:p-6 radius-dialog transition-colors duration-150 cursor-pointer overflow-hidden border",
                           isRunning
                             ? "border-neutral-300/80 dark:border-neutral-800/60 shadow-md ring-2 ring-neutral-100 dark:ring-neutral-950/40"
                             : "border-white/80 dark:border-white/10"
@@ -1095,7 +1095,7 @@ export function LaundryPage() {
             {activeTab === 'booking' && (
               <div key="tab-booking" className="tab-panel-enter space-y-6">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                  <div className="lg:col-span-6 soft-surface p-6 sm:p-7 rounded-[34px] border border-white/80 dark:border-white/10 space-y-5">
+                  <div className="lg:col-span-6 soft-surface p-6 sm:p-7 radius-dialog border border-white/80 dark:border-white/10 space-y-5">
                     <div className="flex items-center gap-3 pb-3 border-b border-neutral-900/5 dark:border-white/10">
                       <div className="w-10 h-10 rounded-xl bg-neutral-50 dark:bg-neutral-950/40 kit-text-secondary flex items-center justify-center shrink-0">
                         <CalendarClock size={22} />
@@ -1122,7 +1122,7 @@ export function LaundryPage() {
                       </div>
                     )}
 
-                    <form onSubmit={handleCreateBooking} className="kit-form-surface rounded-2xl p-4 space-y-4">
+                    <form onSubmit={handleCreateBooking} className="kit-form-surface radius-card p-4 space-y-4">
                       <div>
                         <label htmlFor="booking-machine" className="apple-callout font-semibold kit-text-secondary block mb-1.5">
                           1. Chọn máy giặt / sấy:
@@ -1241,7 +1241,7 @@ export function LaundryPage() {
             {/* Tab 3: Rules & Pricing */}
             {activeTab === 'rules' && (
               <div key="tab-rules" className="tab-panel-enter space-y-4 max-w-3xl">
-                <div className="soft-surface p-6 rounded-[28px] border border-white/80 dark:border-white/10 space-y-3">
+                <div className="soft-surface p-6 radius-panel border border-white/80 dark:border-white/10 space-y-3">
                   <h4 className="type-h3 font-semibold kit-text-primary flex items-center gap-2.5">
                     <span className="w-7 h-7 rounded-full bg-neutral-100 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 apple-callout flex items-center justify-center font-semibold">1</span>
                     <span>Thời gian hoạt động & Kích hoạt qua VietQR</span>
@@ -1253,7 +1253,7 @@ export function LaundryPage() {
                   </ul>
                 </div>
 
-                <div className="soft-surface p-6 rounded-[28px] border border-white/80 dark:border-white/10 space-y-3">
+                <div className="soft-surface p-6 radius-panel border border-white/80 dark:border-white/10 space-y-3">
                   <h4 className="type-h3 font-semibold kit-text-primary flex items-center gap-2.5">
                     <span className="w-7 h-7 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 apple-callout flex items-center justify-center font-semibold">2</span>
                     <span>Quy định nếp sống văn minh</span>
@@ -1265,7 +1265,7 @@ export function LaundryPage() {
                   </ul>
                 </div>
 
-                <div className="soft-surface p-6 rounded-[28px] border border-white/80 dark:border-white/10 space-y-3">
+                <div className="soft-surface p-6 radius-panel border border-white/80 dark:border-white/10 space-y-3">
                   <h4 className="type-h3 font-semibold kit-text-primary flex items-center gap-2.5">
                     <span className="w-7 h-7 rounded-full bg-neutral-200 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-200 apple-callout flex items-center justify-center font-semibold">3</span>
                     <span>Hỗ trợ sự cố & Hotline kỹ thuật</span>

@@ -384,7 +384,7 @@ export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLi
           })}
         </svg>
       </div>
-      ) : <div role="status" className="kit-data-surface rounded-2xl p-6 text-center"><p className="apple-headline kit-text-primary">Chưa có dữ liệu biểu đồ</p><p className="mt-1 apple-callout kit-text-secondary">Số liệu điện và nước sẽ hiển thị khi được cập nhật cho kỳ này.</p></div>}
+      ) : <div role="status" className="kit-data-surface radius-card p-6 text-center"><p className="apple-headline kit-text-primary">Chưa có dữ liệu biểu đồ</p><p className="mt-1 apple-callout kit-text-secondary">Số liệu điện và nước sẽ hiển thị khi được cập nhật cho kỳ này.</p></div>}
     </div>
   );
 }

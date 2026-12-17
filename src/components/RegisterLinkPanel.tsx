@@ -124,7 +124,7 @@ export function RegisterLinkPanel({ houses, houseId, setHouseId, rooms }: {
       </button>
 
       {created && (
-        <div role="status" className="liquid-panel-subtle space-y-3 rounded-2xl p-4">
+        <div role="status" className="liquid-panel-subtle space-y-3 radius-card p-4">
           <p className="apple-headline kit-text-primary">Link phòng {created.room} · hết hạn {dateVn(created.expiresAt)}</p>
           <input readOnly value={created.url} onFocus={(e) => e.currentTarget.select()} aria-label="Link đăng ký" className="kit-field min-h-11 w-full px-3 font-num text-[13px]" />
           <div className="flex flex-wrap gap-2">
@@ -147,7 +147,7 @@ export function RegisterLinkPanel({ houses, houseId, setHouseId, rooms }: {
         ) : links.length === 0 ? (
           <p className="apple-callout kit-text-secondary">Chưa có link nào.</p>
         ) : (
-          <ul className="liquid-panel-subtle divide-y divide-neutral-200/70 rounded-2xl dark:divide-white/10">
+          <ul className="liquid-panel-subtle divide-y divide-neutral-200/70 radius-card dark:divide-white/10">
             {links.map((l) => (
               <li key={l.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
                 <div className="min-w-0">

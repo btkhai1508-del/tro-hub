@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/macos-kit.css";
+@import "./styles/surface-system.css";
 @import "./styles/apple-typography.css";
 @import "./styles/motion-system.css";
 

@@ -89,7 +89,7 @@ export function ManagerAccounts() {
           ))}
         </ul>
         {editing && (
-          <div className="kit-data-surface space-y-3 rounded-2xl p-4">
+          <div className="kit-data-surface space-y-3 radius-card p-4">
             <h4 className="font-semibold text-neutral-900 dark:text-white">Sửa thông tin</h4>
             <input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} aria-label="Họ tên" className="kit-field w-full rounded-xl px-3.5 py-2.5 text-sm" />
             <div className="space-y-1">

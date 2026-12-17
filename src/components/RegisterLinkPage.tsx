@@ -211,7 +211,7 @@ export function RegisterLinkPage() {
                 <span className="mb-2 inline-block rounded-full bg-amber-100/80 px-3 py-1 text-[13px] font-medium text-amber-900 dark:bg-amber-950/60 dark:text-amber-200">Đang chờ chủ trọ duyệt</span>
                 <h1 className="apple-title2 apple-strong kit-text-primary">Đã gửi đăng ký</h1>
               </div>
-              <dl className="liquid-panel-subtle space-y-3 rounded-2xl p-4 text-left apple-body">
+              <dl className="liquid-panel-subtle space-y-3 radius-card p-4 text-left apple-body">
                 <div className="flex flex-wrap justify-between gap-x-4 gap-y-1"><dt className="kit-text-secondary">Họ và tên</dt><dd className="break-all font-medium kit-text-primary">{state.name}</dd></div>
                 <div className="flex flex-wrap justify-between gap-x-4 gap-y-1"><dt className="kit-text-secondary">Số điện thoại</dt><dd className="font-num font-medium kit-text-primary">{state.phone}</dd></div>
                 <div className="flex flex-wrap justify-between gap-x-4 gap-y-1"><dt className="kit-text-secondary">Căn trọ</dt><dd className="break-all font-medium kit-text-primary">{state.link.houseName}</dd></div>

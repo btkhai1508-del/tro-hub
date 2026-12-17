@@ -174,7 +174,7 @@ export function DeveloperPortal() {
           </div>
         </header>
 
-        <dl className="liquid-panel mb-4 grid grid-cols-4 rounded-[22px] px-2 py-3 sm:py-4">
+        <dl className="liquid-panel mb-4 grid grid-cols-4 radius-card px-2 py-3 sm:py-4">
           {([['Chủ trọ', String(totals.landlords)], ['Căn', String(totals.houses)], ['Phòng', String(totals.rooms)], ['Phí/tháng', money(totals.fee)]] as const).map(([label, value], i) => (
             <div key={label} className={cn('min-w-0 px-2 text-center', i > 0 && 'border-l border-black/[0.08] dark:border-white/[0.1]')}>
               <dt className="text-[11px] font-semibold uppercase tracking-wide kit-text-secondary truncate">{label}</dt>
@@ -225,7 +225,7 @@ export function DeveloperPortal() {
             <StorageCard />
           </>
         ) : (
-          <section className="liquid-panel rounded-[28px] p-3 sm:p-4">
+          <section className="liquid-panel radius-panel p-3 sm:p-4">
             <label className="relative block">
               <span className="sr-only">Tìm chủ trọ</span>
               <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 kit-text-secondary" />
@@ -532,7 +532,7 @@ function DeveloperMfaCard() {
   };
 
   return (
-    <section className="liquid-panel mb-4 rounded-[28px] p-3 sm:p-4" aria-label="Xác thực 2 bước">
+    <section className="liquid-panel mb-4 radius-panel p-3 sm:p-4" aria-label="Xác thực 2 bước">
       <h2 className="apple-headline kit-text-primary px-1">Xác thực 2 bước</h2>
       {notice && <p role="status" className={cn('mt-2 rounded-2xl px-3 py-2 text-[13px] font-semibold', notice.ok ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/10 text-rose-700 dark:text-rose-300')}>{notice.text}</p>}
       {data && !data.configured && (
@@ -590,7 +590,7 @@ function HouseDeleteModeCard() {
   };
 
   return (
-    <section className="liquid-panel mb-4 rounded-[28px] p-3 sm:p-4" aria-label="Chế độ xoá căn">
+    <section className="liquid-panel mb-4 radius-panel p-3 sm:p-4" aria-label="Chế độ xoá căn">
       <h2 className="apple-headline kit-text-primary px-1">Chế độ xoá căn</h2>
       {notice && <p role="status" className={cn('mt-2 rounded-2xl px-3 py-2 text-[13px] font-semibold', notice.ok ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/10 text-rose-700 dark:text-rose-300')}>{notice.text}</p>}
       {mode ? (
@@ -693,7 +693,7 @@ function StorageCard() {
   const dangerBtn = (key: string) => cn(btn, armed === key && 'bg-rose-600 text-white');
 
   return (
-    <section className="liquid-panel rounded-[28px] p-3 sm:p-4">
+    <section className="liquid-panel radius-panel p-3 sm:p-4">
       {notice && <p role={notice.ok ? 'status' : 'alert'} className={cn('mb-3 apple-callout font-semibold', notice.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600')}>{notice.text}</p>}
 
       {data && (
@@ -887,7 +887,7 @@ function EditorPage({ title, subtitle, onClose, busy, children, footer }: {
         <h1 ref={heading} tabIndex={-1} className="apple-title1 font-bold kit-text-primary outline-none">{title}</h1>
         {subtitle && <p className="apple-callout kit-text-secondary mt-0.5">{subtitle}</p>}
       </header>
-      <section className="liquid-panel rounded-[28px] p-4 sm:p-6">{children}</section>
+      <section className="liquid-panel radius-panel p-4 sm:p-6">{children}</section>
       {footer && <div className="mt-4 flex gap-2.5">{footer}</div>}
     </main>
   );
@@ -2243,7 +2243,7 @@ function BillingCard() {
   const totals = (data?.invoices ?? []).reduce((t, i) => ({ due: t.due + i.amount, paid: t.paid + (i.status === 'paid' ? i.amount : 0) }), { due: 0, paid: 0 });
 
   return (
-    <section className="liquid-panel rounded-[28px] p-4 sm:p-6">
+    <section className="liquid-panel radius-panel p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="apple-title2 font-semibold kit-text-primary">Phí dịch vụ tháng {monthLabel(month)}</h2>

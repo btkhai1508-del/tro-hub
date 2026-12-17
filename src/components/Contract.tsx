@@ -68,7 +68,7 @@ export function Contract() {
         </div>
 
         <details className="resident-disclosure resident-document-disclosure min-w-0" open={isDocumentOpen} onToggle={event => setIsDocumentOpen(event.currentTarget.open)}>
-          <summary className="resident-disclosure-summary kit-inset min-h-16 gap-3 rounded-[20px] px-4 py-3">
+          <summary className="resident-disclosure-summary kit-inset min-h-16 gap-3 radius-card px-4 py-3">
             <IconContract3D size={40} />
             <span className="min-w-0 flex-1"><span className="block apple-body font-semibold kit-text-primary">Đọc toàn bộ {activeTab === 'contract' ? 'hợp đồng' : 'tờ khai CT01'}</span><span className="block mt-1 apple-callout kit-text-secondary">Đúng bản PDF sẽ tải về · khổ A4</span></span>
             <ChevronRight size={20} className="resident-disclosure-chevron shrink-0" />

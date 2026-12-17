@@ -11,7 +11,7 @@
    to content and controls instead of a full-screen veil. */
 .kit-page-header > div:first-child {
   background: var(--material-ultrathick);
-  border-radius: 20px;
+  border-radius: var(--radius-card);
   padding: 12px 16px;
 }
 .kit-toolbar > div {
@@ -146,7 +146,7 @@ html.payment-scroll-lock, html.payment-scroll-lock body { overflow: hidden; over
   outline-offset: 2px;
 }
 .kit-field::placeholder { color: var(--text-muted); opacity: 1; font-size: 15px; }
-.kit-login-window { border-radius: 34px; background: var(--glass-sheen), var(--auth-fill); }
+.kit-login-window { background: var(--glass-sheen), var(--auth-fill); }
 .kit-window-toolbar { background: var(--material-ultrathin); border-bottom: 1px solid var(--separator); }
 .kit-login-footer, .kit-dialog-footer { background: var(--material-ultrathin); border-top: 1px solid var(--separator); }
 .kit-dialog-body { padding: 20px; }
@@ -341,7 +341,7 @@ aside[data-sidebar-labels="opening"] :is(.liquid-panel, #resident-sidebar-conten
   .kit-login-body .min-h-10 { min-height: 32px; }
 }
 @media (max-width: 639px) {
-  .kit-login-window { border-radius: 28px; }
+  .kit-login-window { --container-radius: 28px; }
   .kit-login-window .kit-window-toolbar { min-height: 64px; padding-block: 12px; }
   .kit-login-window .kit-login-footer { padding-block: 8px; }
   .kit-laundry-flow > div { row-gap: 18px; }
