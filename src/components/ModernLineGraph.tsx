@@ -250,7 +250,7 @@ export function ModernLineGraph({ data, selectedMonth, onSelectMonth }: ModernLi
         </div>
         <div className="min-w-0">
           <h3 className="type-h4 text-neutral-900 dark:text-white font-bold">Biểu đồ tiêu thụ Điện & Nước</h3>
-          <p className="text-xs text-neutral-600 mt-0.5 dark:text-neutral-300">
+          <p className="text-xs text-neutral-600 mt-1 dark:text-neutral-300">
             {activeItem ? <>Sáu tháng gần nhất · đang xem <span className="font-num font-semibold whitespace-nowrap">tháng {activeItem.month}</span></> : 'Diễn biến chỉ số qua các chu kỳ tháng'}
           </p>
         </div>

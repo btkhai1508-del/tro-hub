@@ -33,7 +33,7 @@
   .resident-document-sheet { width: calc(min(100%, (100dvh - 220px) * 0.7071) * var(--document-zoom, 1)); }
 }
 @media (max-width: 639px) {
-  .resident-home { gap: 18px; }
+  .resident-home { gap: 16px; }
   .resident-home .apple-amount { font-size: clamp(28px, 9vw, 38px); overflow-wrap: anywhere; }
   .resident-laundry-icon .kit-asset-icon { width: 56px !important; height: 56px !important; }
   .resident-room-panel { align-self: start; }

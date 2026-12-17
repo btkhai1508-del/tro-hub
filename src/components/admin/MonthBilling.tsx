@@ -258,11 +258,11 @@ export default function MonthBilling({ month, months = [], onMonthChange }: { mo
               {rooms.map((r, i) => (
                 <Fragment key={r.roomId}>
                   {newHouse(i) && (
-                    <tr className="meter-house-row"><td colSpan={5} className="p-2 pt-4"><div className="rounded-xl bg-neutral-100 dark:bg-neutral-800 px-4 py-2.5 text-center text-base font-bold tracking-wide text-neutral-900 dark:text-white">{houseName(r.houseId)}</div></td></tr>
+                    <tr className="meter-house-row"><td colSpan={5} className="p-2 pt-4"><div className="rounded-xl bg-neutral-100 dark:bg-neutral-800 px-4 py-3 text-center text-base font-bold tracking-wide text-neutral-900 dark:text-white">{houseName(r.houseId)}</div></td></tr>
                   )}
                   <tr data-testid="month-room" data-room={r.roomName} className="hover:bg-neutral-50/50 dark:hover:bg-neutral-800/40 transition-colors">
                     <td className="p-3 font-bold text-neutral-900 dark:text-white">
-                      <span className="inline-flex items-center gap-1.5">{r.roomName}{r.paymentStatus === 'paid' && <span title="Phòng đã đóng tiền nên chỉ số được khoá. Bỏ Đã đóng ở mục Hoá đơn để sửa." className="inline-flex"><Lock size={13} aria-label="Đã đóng, chỉ số đã khoá" className="text-neutral-500" /></span>}</span>
+                      <span className="inline-flex items-center gap-1">{r.roomName}{r.paymentStatus === 'paid' && <span title="Phòng đã đóng tiền nên chỉ số được khoá. Bỏ Đã đóng ở mục Hoá đơn để sửa." className="inline-flex"><Lock size={13} aria-label="Đã đóng, chỉ số đã khoá" className="text-neutral-500" /></span>}</span>
                       {roomState(r)}
                     </td>
                     <td data-label="Điện cũ" className="p-2">{oldCell(r, 'e')}</td>

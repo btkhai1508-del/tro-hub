@@ -25,7 +25,7 @@ export function AccountDeleteDialog({ name, room, mode, busy, onCancel, onConfir
         <p className="apple-callout kit-text-secondary mt-2">
           {isAccount ? 'Người này sẽ không đăng nhập được nữa. Không thể hoàn tác.' : 'Người này sẽ ra khỏi phòng từ tháng hiện tại.'}
         </p>
-        <div className="mt-5 flex gap-2.5">
+        <div className="mt-5 flex gap-2">
           <button type="button" onClick={onCancel} disabled={busy} className="soft-button min-h-11 flex-1 px-4">Huỷ</button>
           <button type="button" onClick={onConfirm} disabled={busy} aria-busy={busy} className="min-h-11 flex-1 rounded-2xl bg-rose-600 px-4 font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{busy ? 'Đang xoá…' : isAccount ? 'Xoá tài khoản' : 'Xoá người ở'}</button>
         </div>

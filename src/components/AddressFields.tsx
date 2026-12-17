@@ -25,9 +25,9 @@ export function AddressFields({ value, onChange }: { value: string; onChange: (v
   const wards = provinces.find(item => item.n === parts.province)?.w || [];
 
   return (
-    <div className="kit-profile-field min-w-0 border-b border-black/[0.06] py-3.5 dark:border-white/[0.08] sm:col-span-2">
+    <div className="kit-profile-field min-w-0 border-b border-black/[0.06] py-4 dark:border-white/[0.08] sm:col-span-2">
       <dt className="apple-callout font-medium kit-text-secondary">Địa chỉ thường trú</dt>
-      <dd className="mt-1.5 grid gap-3 sm:grid-cols-2">
+      <dd className="mt-1 grid gap-3 sm:grid-cols-2">
         <label className="apple-callout kit-text-secondary block min-w-0">
           Tỉnh / Thành phố
           <select value={parts.province} onChange={event => update({ ...parts, province: event.target.value, ward: '' })} className="kit-field mt-1 w-full px-3">

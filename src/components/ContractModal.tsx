@@ -50,7 +50,7 @@ export function ContractModal() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={handleOpenFull}
@@ -76,7 +76,7 @@ export function ContractModal() {
           <button
             type="button"
             onClick={() => setActiveTab('contract')}
-            className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+            className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
               activeTab === 'contract'
                 ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs border border-slate-200 dark:border-slate-700'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
@@ -88,7 +88,7 @@ export function ContractModal() {
           <button
             type="button"
             onClick={() => setActiveTab('ct01')}
-            className={`py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+            className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
               activeTab === 'ct01'
                 ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs border border-slate-200 dark:border-slate-700'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
@@ -107,7 +107,7 @@ export function ContractModal() {
         </div>
 
         {/* Footer */}
-        <div className="shrink-0 p-3 sm:p-3.5 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-[#0f172a] flex items-center justify-between gap-2 flex-wrap">
+        <div className="shrink-0 p-3 sm:p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-[#0f172a] flex items-center justify-between gap-2 flex-wrap">
           <button
             type="button"
             onClick={closeContractModal}

@@ -8,7 +8,7 @@ const PLACEMENT = {
   // Wide screens in the app: the 16px strip under the floating sidebar (bottom-4), clear of the page content.
   corner: 'photo-credit fixed bottom-0 left-6 z-30 hidden lg:block',
   // Own small line under the contact line of the phone footer.
-  footer: 'photo-credit block pt-1.5 text-center',
+  footer: 'photo-credit block pt-2 text-center',
 } as const;
 
 /** "Ảnh: <tác giả> / Unsplash", required by Unsplash; nothing while the built-in wallpaper shows. */

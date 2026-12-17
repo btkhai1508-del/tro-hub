@@ -23,7 +23,7 @@ export function InvoicesAndPayment() {
 
   const statusBadge = (status: Invoice['status']) => {
     if (status === 'paid') return <span className="badge-paid"><CheckCircle2 size={13} />Đã thanh toán</span>;
-    if (status === 'pending') return <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-1 apple-callout font-semibold text-amber-700 dark:text-amber-300"><Clock3 size={13} />Chờ xác nhận</span>;
+    if (status === 'pending') return <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-3 py-1 apple-callout font-semibold text-amber-700 dark:text-amber-300"><Clock3 size={13} />Chờ xác nhận</span>;
     return <span className="badge-unpaid">Chưa thanh toán</span>;
   };
 
@@ -42,7 +42,7 @@ export function InvoicesAndPayment() {
       <section aria-label="Tổng quan hóa đơn" className="liquid-panel overflow-hidden">
         <div className="relative flex flex-col gap-6 p-5 sm:p-7 md:flex-row md:items-center md:justify-between">
           <div className="relative">
-            <div className="mb-5 flex items-center gap-2.5">
+            <div className="mb-5 flex items-center gap-2">
               <span className="glass-icon kit-text-secondary icon-plate"><IconWallet3D size={48} /></span>
               <span className="apple-body font-medium kit-text-secondary">{unpaidInvoices.length ? 'Tổng cần thanh toán' : 'Tổng quan thanh toán'}</span>
             </div>
@@ -55,11 +55,11 @@ export function InvoicesAndPayment() {
             </p>}
           </div>
           {currentUnpaidInvoice && (
-            <div className="relative flex flex-col gap-2.5 sm:flex-row md:self-end">
-              <button type="button" onClick={() => openInvoiceDetailModal(currentUnpaidInvoice)} className="soft-button inline-flex min-h-12 items-center justify-center gap-2.5 px-6 py-3.5 apple-control kit-text-secondary">
+            <div className="relative flex flex-col gap-2 sm:flex-row md:self-end">
+              <button type="button" onClick={() => openInvoiceDetailModal(currentUnpaidInvoice)} className="soft-button inline-flex min-h-12 items-center justify-center gap-2 px-6 py-4 apple-control kit-text-secondary">
                 <InvoiceSearch size={17} />Xem hóa đơn
               </button>
-              <button type="button" onClick={() => handlePay(currentUnpaidInvoice.id)} className="primary-button inline-flex min-h-12 items-center justify-center gap-2.5 px-6 py-3.5 apple-control">
+              <button type="button" onClick={() => handlePay(currentUnpaidInvoice.id)} className="primary-button inline-flex min-h-12 items-center justify-center gap-2 px-6 py-4 apple-control">
                 {paymentGateStatus === 'STOP' ? <LockKeyhole size={17} /> : <CreditCard size={17} />}
                 {paymentGateStatus === 'STOP' ? 'Xem thông tin thanh toán' : 'Thanh toán ngay'}<ArrowUpRight size={17} />
               </button>
@@ -69,7 +69,7 @@ export function InvoicesAndPayment() {
       </section>
 
       <section id="invoice-results" data-stage="list" aria-labelledby="invoice-list-heading" className="liquid-panel overflow-hidden">
-        <div className="flex items-center justify-between border-b border-black/[0.07] px-4 py-3.5 dark:border-white/10 sm:px-6">
+        <div className="flex items-center justify-between border-b border-black/[0.07] px-4 py-4 dark:border-white/10 sm:px-6">
           <h2 id="invoice-list-heading" className="kit-card-heading">Hóa đơn theo kỳ</h2>
           <span className="apple-callout kit-text-secondary">{invoices.length} kỳ hóa đơn</span>
         </div>
@@ -80,22 +80,22 @@ export function InvoicesAndPayment() {
           </div>
         ) : filteredInvoices.slice(0, visibleCount).map(invoice => (
           <article key={invoice.id} className="kit-list-row group flex flex-col gap-3 px-4 py-4 sm:px-6 md:flex-row md:items-center">
-            <button type="button" onClick={() => openInvoiceDetailModal(invoice)} aria-label={`Xem chi tiết hóa đơn tháng ${invoice.month}`} className="flex min-h-12 min-w-0 flex-1 items-start gap-3.5 rounded-2xl text-left sm:items-center">
+            <button type="button" onClick={() => openInvoiceDetailModal(invoice)} aria-label={`Xem chi tiết hóa đơn tháng ${invoice.month}`} className="flex min-h-12 min-w-0 flex-1 items-start gap-3 rounded-2xl text-left sm:items-center">
               <span className="glass-icon shrink-0 kit-text-secondary icon-plate"><IconWallet3D size={52} /></span>
               <span className="min-w-0">
                 <span className="flex flex-wrap items-center gap-2">
                   <span data-stage="item" className="apple-title3 font-semibold tracking-tight kit-text-primary">Tháng {invoice.month}</span>
                   {statusBadge(invoice.status)}
                 </span>
-                <span className="mt-1.5 block apple-callout leading-relaxed kit-text-secondary">Hạn nộp {invoice.dueDate}</span>
+                <span className="mt-1 block apple-callout leading-relaxed kit-text-secondary">Hạn nộp {invoice.dueDate}</span>
               </span>
             </button>
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200/50 pt-4 dark:border-white/10 md:border-0 md:pt-0">
               <span className="font-num apple-title1 font-semibold tracking-tight kit-text-primary">{currency(invoice.total)} <span className="apple-body font-normal kit-text-secondary">₫</span></span>
               <div className="flex flex-wrap items-center gap-2">
-                <button type="button" onClick={() => openInvoiceDetailModal(invoice)} className="soft-button inline-flex min-h-11 items-center gap-1 px-4 py-2.5 apple-control kit-text-secondary">Hóa đơn<ChevronRight size={15} /></button>
+                <button type="button" onClick={() => openInvoiceDetailModal(invoice)} className="soft-button inline-flex min-h-11 items-center gap-1 px-4 py-3 apple-control kit-text-secondary">Hóa đơn<ChevronRight size={15} /></button>
                 {invoice.status === 'unpaid' && (
-                  <button type="button" onClick={() => handlePay(invoice.id)} className="primary-button inline-flex min-h-11 items-center gap-2 px-4 py-2.5 apple-control">
+                  <button type="button" onClick={() => handlePay(invoice.id)} className="primary-button inline-flex min-h-11 items-center gap-2 px-4 py-3 apple-control">
                     {paymentGateStatus === 'STOP' ? <LockKeyhole size={14} /> : <CreditCard size={14} />}{paymentGateStatus === 'STOP' ? 'Xem thanh toán' : 'Thanh toán'}
                   </button>
                 )}

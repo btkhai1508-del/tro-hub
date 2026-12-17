@@ -40,7 +40,7 @@ export function NotificationModal() {
         {/* Header with Darker Bar & Clear Close X Button */}
         <div className="kit-window-toolbar flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-2">
-            <span className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeColorMap[activeNotification.type]} dark:bg-neutral-800 dark:border-neutral-700`}>
+            <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${badgeColorMap[activeNotification.type]} dark:bg-neutral-800 dark:border-neutral-700`}>
               {activeNotification.type === 'invoice' && 'Thông báo thanh toán'}
               {activeNotification.type === 'alert' && (/^quan trọng/i.test(String(activeNotification.title ?? '').trim()) ? 'Thông báo quan trọng' : 'Nhắc nhở cư dân')}
               {activeNotification.type === 'success' && 'Giao dịch thành công'}
@@ -96,8 +96,8 @@ export function NotificationModal() {
             type="button"
             onClick={closeNotificationModal}
             className={isInvoice
-              ? "soft-button px-5 py-2.5 text-xs text-neutral-600 dark:text-neutral-300 cursor-pointer"
-              : "primary-button px-6 py-2.5 text-xs cursor-pointer font-bold"
+              ? "soft-button px-5 py-3 text-xs text-neutral-600 dark:text-neutral-300 cursor-pointer"
+              : "primary-button px-6 py-3 text-xs cursor-pointer font-bold"
             }
           >
             {isInvoice ? 'Để sau' : 'Đã hiểu'}
@@ -107,7 +107,7 @@ export function NotificationModal() {
             <button
               type="button"
               onClick={handleAction}
-              className="min-h-11 primary-button px-5 py-2.5 text-xs flex items-center gap-1.5 shadow-sm cursor-pointer font-bold"
+              className="min-h-11 primary-button px-5 py-3 text-xs flex items-center gap-1 shadow-sm cursor-pointer font-bold"
             >
               <span>Thanh toán ngay</span>
               <ArrowRight size={14} />

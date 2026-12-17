@@ -298,18 +298,18 @@ export function InteractiveOnboardingTutorial() {
             </h4>
 
             {/* Inline Guidance Text - Phông to hơn dễ đọc */}
-            <p className="text-sm sm:text-[14.5px] text-white/90 mt-1.5 leading-relaxed drop-shadow-sm">
+            <p className="text-sm sm:text-[14.5px] text-white/90 mt-1 leading-relaxed drop-shadow-sm">
               {currentStep.text}
             </p>
 
             {/* Bottom Row: Tap Hint + Optional Back button */}
-            <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2 text-xs">
+            <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-xs">
               <div>
                 {!isFirstStep && (
                   <button
                     type="button"
                     onClick={handlePrev}
-                    className="pointer-events-auto px-2.5 py-1 rounded-lg text-white/80 hover:text-white hover:bg-white/20 transition-colors cursor-pointer font-medium"
+                    className="pointer-events-auto px-3 py-1 rounded-lg text-white/80 hover:text-white hover:bg-white/20 transition-colors cursor-pointer font-medium"
                   >
                     ← Quay lại
                   </button>
@@ -317,7 +317,7 @@ export function InteractiveOnboardingTutorial() {
               </div>
 
               {/* Tap to continue indicator */}
-              <div className="text-white/85 font-medium flex items-center gap-1.5 drop-shadow-sm">
+              <div className="text-white/85 font-medium flex items-center gap-1 drop-shadow-sm">
                 <span>{isLastStep ? 'Chạm bất kỳ để hoàn tất' : 'Chạm bất kỳ để tiếp tục'}</span>
                 <span>→</span>
               </div>

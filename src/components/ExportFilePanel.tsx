@@ -6,8 +6,8 @@ import { buildReportRows, monthsBetween, reportFileName, sheetName, type ReportR
 import { getVnMonthStr } from '../lib/utils';
 
 const fieldClass =
-  'w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-neutral-500';
-const labelClass = 'text-[11px] font-bold text-neutral-600 uppercase block mb-1.5 dark:text-neutral-300';
+  'w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-xl px-3 py-3 text-sm font-semibold outline-none focus:ring-2 focus:ring-neutral-500';
+const labelClass = 'text-[11px] font-bold text-neutral-600 uppercase block mb-1 dark:text-neutral-300';
 
 /** Month picker as two lists (Tháng / Năm), value 'MM/YYYY'; later than the current month cannot be picked. */
 function MonthPick({ label, value, max, onChange }: { label: string; value: string; max: string; onChange: (v: string) => void }) {
@@ -159,7 +159,7 @@ export function ExportFilePanel({ onBack }: { onBack: () => void }) {
 
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={run} disabled={busy || !chosen.length || !months.length}
-            className="py-2.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-bold cursor-pointer shadow-xs">
+            className="py-3 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-bold cursor-pointer shadow-xs">
             {busy ? 'Đang tạo file…' : 'Tải về'}
           </button>
           {message && (

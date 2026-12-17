@@ -108,7 +108,7 @@ export function AvatarCropper({ src, onCancel, onApply }: AvatarCropperProps) {
           Phóng to
           <input type="range" min={1} max={MAX_ZOOM} step={0.01} value={zoom} onChange={e => zoomTo(Number(e.target.value))} className="mt-1 block w-full" />
         </label>
-        <div className="mt-5 flex gap-2.5">
+        <div className="mt-5 flex gap-2">
           <button type="button" onClick={onCancel} className="soft-button min-h-11 flex-1 px-4">Huỷ</button>
           <button type="button" onClick={apply} disabled={!size} className="primary-button min-h-11 flex-1 px-4"><Check size={16} /><span>Dùng ảnh</span></button>
         </div>

@@ -55,20 +55,20 @@ function InvoiceDocumentDialog({ invoice }: { invoice: Invoice }) {
           {error ? <p role="alert" className="text-sm text-red-700">{error}</p> : <DocumentSheet doc={doc} />}
         </div>
 
-        <div className="shrink-0 px-4 sm:px-6 py-3 border-t border-neutral-200 bg-white flex flex-wrap items-center justify-between gap-2.5">
+        <div className="shrink-0 px-4 sm:px-6 py-3 border-t border-neutral-200 bg-white flex flex-wrap items-center justify-between gap-2">
           <DocumentActions doc={doc} />
           {invoice.status === 'unpaid' ? (
             <button
               type="button"
               onClick={handlePayNow}
-              className="primary-button min-h-11 px-4 py-2.5 flex items-center justify-center gap-1.5 font-bold cursor-pointer"
+              className="primary-button min-h-11 px-4 py-3 flex items-center justify-center gap-1 font-bold cursor-pointer"
               title={paymentGateStatus === 'STOP' ? 'Cổng thanh toán đang tạm đóng' : 'Quét mã VietQR thanh toán'}
             >
               {paymentGateStatus === 'STOP' ? <Lock size={16} className="text-amber-300" /> : <QrCode size={16} />}
               <span className="truncate">{paymentGateStatus === 'STOP' ? 'Thanh toán (Cổng đóng)' : 'Thanh toán ngay'}</span>
             </button>
           ) : (
-            <button type="button" onClick={closeInvoiceDetailModal} className="soft-button min-h-11 px-5 py-2.5 cursor-pointer font-medium">Đóng</button>
+            <button type="button" onClick={closeInvoiceDetailModal} className="soft-button min-h-11 px-5 py-3 cursor-pointer font-medium">Đóng</button>
           )}
         </div>
       </div>

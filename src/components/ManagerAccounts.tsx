@@ -72,14 +72,14 @@ export function ManagerAccounts() {
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <button type="button" onClick={() => setEditing({ id: m.id, name: m.full_name, houseIds: m.house_ids })} className="soft-button min-h-11 px-3 text-xs font-semibold inline-flex items-center gap-1.5">
+                <button type="button" onClick={() => setEditing({ id: m.id, name: m.full_name, houseIds: m.house_ids })} className="soft-button min-h-11 px-3 text-xs font-semibold inline-flex items-center gap-1">
                   <Pencil size={14} strokeWidth={1.8} />
                   <span>Sửa</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setStatus(m, m.status === 'locked' ? 'active' : 'locked')}
-                  className="soft-button min-h-11 px-3 text-xs font-semibold inline-flex items-center gap-1.5"
+                  className="soft-button min-h-11 px-3 text-xs font-semibold inline-flex items-center gap-1"
                 >
                   {m.status === 'locked' ? <Unlock size={14} /> : <Lock size={14} />}
                   <span>{m.status === 'locked' ? 'Mở khoá' : 'Khoá'}</span>
@@ -91,7 +91,7 @@ export function ManagerAccounts() {
         {editing && (
           <div className="kit-data-surface space-y-3 radius-card p-4">
             <h4 className="font-semibold text-neutral-900 dark:text-white">Sửa thông tin</h4>
-            <input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} aria-label="Họ tên" className="kit-field w-full rounded-xl px-3.5 py-2.5 text-sm" />
+            <input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} aria-label="Họ tên" className="kit-field w-full rounded-xl px-4 py-3 text-sm" />
             <div className="space-y-1">
               {houses.map((h) => (
                 <label key={h.id} className="flex min-h-11 items-center gap-2 text-sm">

@@ -69,7 +69,7 @@ export function PaymentQrPortal({
             </div>
 
             {/* Sharp Straight Square Pure QR Container */}
-            <div className="bg-white p-3.5 rounded-2xl shadow-sm inline-block max-w-full">
+            <div className="bg-white p-4 rounded-2xl shadow-sm inline-block max-w-full">
               {qrUrl ? (
                 <img
                   src={qrUrl}
@@ -83,7 +83,7 @@ export function PaymentQrPortal({
               )}
             </div>
 
-            <div className="w-full max-w-[285px] flex flex-col gap-2 mt-4 sm:mt-5">
+            <div className="w-full max-w-[284px] flex flex-col gap-2 mt-4 sm:mt-5">
               <button
                 type="button"
                 onClick={onSaveQR}
@@ -115,7 +115,7 @@ export function PaymentQrPortal({
                   <span className="kit-text-secondary font-normal">Người nhận</span>
                   <button type="button" aria-label="Sao chép người nhận"
                     onClick={() => handleCopy(recipientName, 'd-recipient')}
-                    className="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer text-right"
+                    className="group inline-flex items-center gap-1 px-3 py-1 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer text-right"
                   >
                     <span className="font-semibold kit-text-primary">{recipientName}</span>
                     {copiedKey === 'd-recipient' ? (
@@ -129,7 +129,7 @@ export function PaymentQrPortal({
                   <span className="kit-text-secondary font-normal">Ngân hàng</span>
                   <button type="button" aria-label="Sao chép tên ngân hàng"
                     onClick={() => handleCopy(bankName, 'd-bank')}
-                    className="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer text-right"
+                    className="group inline-flex items-center gap-1 px-3 py-1 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer text-right"
                   >
                     <span className="font-medium kit-text-primary">{bankName}</span>
                     {copiedKey === 'd-bank' ? (
@@ -143,7 +143,7 @@ export function PaymentQrPortal({
                   <span className="kit-text-secondary font-normal">Số tài khoản</span>
                   <button type="button" aria-label="Sao chép số tài khoản"
                     onClick={() => handleCopy(accountNumber, 'd-acc')}
-                    className="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer text-right"
+                    className="group inline-flex items-center gap-1 px-3 py-1 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer text-right"
                   >
                     <span className="font-semibold kit-text-primary tracking-wider font-num">{accountNumber}</span>
                     {copiedKey === 'd-acc' ? (
@@ -157,7 +157,7 @@ export function PaymentQrPortal({
                   <span className="kit-text-secondary font-normal">Nội dung CK</span>
                   <button type="button" aria-label="Sao chép nội dung chuyển khoản"
                     onClick={() => transferContent && handleCopy(transferContent, 'd-content')}
-                    className="group inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer text-right"
+                    className="group inline-flex items-center gap-1 px-3 py-1 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer text-right"
                   >
                     <span className="font-semibold kit-text-secondary font-num apple-callout">{transferContent || '…'}</span>
                     {copiedKey === 'd-content' ? (
@@ -199,8 +199,8 @@ export function PaymentQrPortal({
       )}
 
       {/* 2. MOBILE VIEW (under lg): Matches desktop layout identically */}
-      <div className="liquid-panel lg:hidden w-full max-w-[400px] flex flex-col px-4 pt-3.5 pb-4 relative">
-        <div className="w-full text-center mb-2.5">
+      <div className="liquid-panel lg:hidden w-full max-w-[400px] flex flex-col px-4 pt-4 pb-4 relative">
+        <div className="w-full text-center mb-2">
           <h2 className="apple-title3 font-semibold kit-text-primary">
             QR Thanh toán
           </h2>
@@ -228,13 +228,13 @@ export function PaymentQrPortal({
               type="button"
               onClick={onSaveQR}
               disabled={isSavingQR}
-              className="primary-button min-h-11 w-full py-2 px-3 apple-control flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer"
+              className="primary-button min-h-11 w-full py-2 px-3 apple-control flex items-center justify-center gap-1 text-xs font-semibold cursor-pointer"
             >
               <ImageDown size={15} />
               <span>{isSavingQR ? 'Đang lưu...' : 'Lưu ảnh QR'}</span>
             </button>
             {quickTransfer && (
-              <button type="button" onClick={quickTransfer.onClick} disabled={quickTransfer.busy} className="soft-button min-h-11 w-full py-2 px-3 apple-control flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer">
+              <button type="button" onClick={quickTransfer.onClick} disabled={quickTransfer.busy} className="soft-button min-h-11 w-full py-2 px-3 apple-control flex items-center justify-center gap-1 text-xs font-semibold cursor-pointer">
                 <Landmark size={15} />
                 <span>{quickTransfer.busy ? 'Đang mở...' : 'Chuyển khoản nhanh'}</span>
               </button>
@@ -244,19 +244,19 @@ export function PaymentQrPortal({
         </section>
 
         {/* Transaction Details - Exactly matching desktop template */}
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           <div>
             <h3 className="sr-only">
               Chi tiết giao dịch
             </h3>
-            <div className="border-t border-[#ebebed] dark:border-neutral-800 pt-2.5 space-y-1.5">
+            <div className="border-t border-[#ebebed] dark:border-neutral-800 pt-3 space-y-1">
               <div className="flex items-center justify-between apple-body text-xs sm:text-sm">
                 <span className="kit-text-secondary font-normal">Người nhận</span>
                 <button
                   type="button"
                   aria-label="Sao chép người nhận"
                   onClick={() => handleCopy(recipientName, 'm-rec')}
-                  className="group inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer text-right"
+                  className="group inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer text-right"
                 >
                   <span className="font-semibold kit-text-primary break-words">{recipientName}</span>
                   {copiedKey === 'm-rec' ? (
@@ -272,7 +272,7 @@ export function PaymentQrPortal({
                   type="button"
                   aria-label="Sao chép tên ngân hàng"
                   onClick={() => handleCopy(bankName, 'm-bank')}
-                  className="group inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer text-right"
+                  className="group inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer text-right"
                 >
                   <span className="font-semibold kit-text-primary">{bankName}</span>
                   {copiedKey === 'm-bank' ? (
@@ -288,7 +288,7 @@ export function PaymentQrPortal({
                   type="button"
                   aria-label="Sao chép số tài khoản"
                   onClick={() => handleCopy(accountNumber, 'm-acc')}
-                  className="group inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer text-right"
+                  className="group inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer text-right"
                 >
                   <span className="font-semibold kit-text-primary tracking-wider font-num">{accountNumber}</span>
                   {copiedKey === 'm-acc' ? (
@@ -304,7 +304,7 @@ export function PaymentQrPortal({
                   type="button"
                   aria-label="Sao chép nội dung chuyển khoản"
                   onClick={() => transferContent && handleCopy(transferContent, 'm-content')}
-                  className="group inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer text-right"
+                  className="group inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer text-right"
                 >
                   <span className="font-semibold kit-text-secondary font-num apple-callout">{transferContent || '…'}</span>
                   {copiedKey === 'm-content' ? (
@@ -363,7 +363,7 @@ export function PaymentDoneCard({ total, room, month, statusText, children }: Pa
         <span className="apple-headline kit-text-secondary mb-2">
           Số tiền đã thanh toán
         </span>
-        <div className="flex items-baseline gap-1.5">
+        <div className="flex items-baseline gap-1">
           <span className="text-[36px] sm:text-[40px] leading-none font-semibold tracking-tight font-num text-emerald-600 dark:text-emerald-400">
             {formatCurrency(total)}
           </span>

@@ -42,12 +42,12 @@ export function Contract() {
           <dl className="grid w-full grid-cols-2 gap-3"><div><dt className="apple-callout kit-text-secondary">Người thuê</dt><dd className="mt-1 break-words apple-body font-medium kit-text-primary">{profile.name || 'Chưa cập nhật'}</dd></div><div><dt className="apple-callout kit-text-secondary">Phòng</dt><dd className="mt-1 break-words apple-body font-medium kit-text-primary">{cleanRoom}</dd></div></dl>
           <div role="group" aria-label="Loại tài liệu" className="resident-document-types kit-segmented flex w-full items-stretch gap-1">
             <button type="button" aria-pressed={activeTab === 'contract'} onClick={() => { setActiveTab('contract'); setIsDocumentOpen(true); }}
-              className={`kit-segment min-w-0 flex-1 gap-2 px-3 py-2.5 apple-body ${activeTab === 'contract' ? 'kit-segment-active' : ''}`}>
+              className={`kit-segment min-w-0 flex-1 gap-2 px-3 py-3 apple-body ${activeTab === 'contract' ? 'kit-segment-active' : ''}`}>
               <IconContract3D size={25} />
               <span>Hợp đồng thuê phòng</span>
             </button>
             <button type="button" aria-pressed={activeTab === 'ct01'} onClick={() => { setActiveTab('ct01'); setIsDocumentOpen(true); }}
-              className={`kit-segment min-w-0 flex-1 gap-2 px-3 py-2.5 apple-body ${activeTab === 'ct01' ? 'kit-segment-active' : ''}`}>
+              className={`kit-segment min-w-0 flex-1 gap-2 px-3 py-3 apple-body ${activeTab === 'ct01' ? 'kit-segment-active' : ''}`}>
               <IconDeclaration3D size={25} />
               <span>Tờ khai cư trú (CT01)</span>
             </button>

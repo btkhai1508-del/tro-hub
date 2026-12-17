@@ -23,7 +23,7 @@
 .kit-page > section > div > a {
   background: var(--material-ultrathick);
   border-radius: 999px;
-  padding: 4px 10px;
+  padding: 4px 12px;
 }
 .kit-main { position: relative; min-height: 100svh; padding-top: 12px; }
 .kit-page-content { padding: 20px 16px 0; }
@@ -46,7 +46,7 @@ html.payment-scroll-lock, html.payment-scroll-lock body { overflow: hidden; over
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07), inset 0 1px 1px var(--liquid-edge), inset 0 -1px 1px rgba(0, 0, 0, 0.06);
 }
 .kit-dock {
-  padding: 6px;
+  padding: 8px;
   border: 1px solid var(--liquid-edge);
   border-radius: 28px;
   background: var(--glass-sheen), var(--material-ultrathick);
@@ -80,8 +80,8 @@ html.payment-scroll-lock, html.payment-scroll-lock body { overflow: hidden; over
 .kit-page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .kit-payment-header { justify-content: flex-start; }
 .kit-page-title { color: var(--text-primary); font-size: var(--apple-large-title); font-weight: 600; line-height: var(--apple-large-title-leading); letter-spacing: -0.02em; }
-.kit-page-description { margin-top: 6px; color: var(--text-secondary); font-size: var(--apple-body); line-height: var(--apple-body-leading); letter-spacing: -0.008em; }
-.kit-page-kicker { margin-bottom: 5px; color: var(--text-secondary); font-size: var(--apple-callout); font-weight: 500; line-height: var(--apple-callout-leading); letter-spacing: 0; text-transform: none; }
+.kit-page-description { margin-top: 4px; color: var(--text-secondary); font-size: var(--apple-body); line-height: var(--apple-body-leading); letter-spacing: -0.008em; }
+.kit-page-kicker { margin-bottom: 4px; color: var(--text-secondary); font-size: var(--apple-callout); font-weight: 500; line-height: var(--apple-callout-leading); letter-spacing: 0; text-transform: none; }
 .kit-card-heading { color: var(--text-primary); font-size: var(--apple-title2); font-weight: 600; line-height: var(--apple-title2-leading); letter-spacing: -0.02em; }
 .kit-inset {
   border: 1px solid var(--separator);
@@ -104,7 +104,7 @@ html.payment-scroll-lock, html.payment-scroll-lock body { overflow: hidden; over
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   min-height: 44px;
   min-width: 0;
   border: 1px solid transparent;
@@ -130,8 +130,8 @@ html.payment-scroll-lock, html.payment-scroll-lock body { overflow: hidden; over
   min-height: 48px;
   border: 1px solid var(--separator);
   border-radius: var(--radius-control);
-  padding-top: 11px;
-  padding-bottom: 11px;
+  padding-top: 12px;
+  padding-bottom: 12px;
   background: var(--control-fill);
   color: var(--text-primary);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.035);
@@ -187,7 +187,7 @@ html.payment-scroll-lock, html.payment-scroll-lock body { overflow: hidden; over
   }
   .kit-sidebar-scroll { scrollbar-width: thin; border-radius: inherit; }
   .kit-main { margin-left: 292px; padding-top: 24px; transition: margin-left 280ms cubic-bezier(0.25, 1, 0.5, 1); }
-  .kit-resident-collapsed .kit-main { margin-left: 137px; }
+  .kit-resident-collapsed .kit-main { margin-left: 136px; }
   .kit-toolbar { padding: 0 28px; }
   .kit-page-content { padding: 24px 28px 0; }
   .kit-payment-content { padding-top: 28px; }
@@ -211,8 +211,8 @@ html.payment-scroll-lock, html.payment-scroll-lock body { overflow: hidden; over
   transition-property: transform, border-color, background-color, color;
 }
 .kit-admin-dock-wrap { padding: 8px 12px max(12px, env(safe-area-inset-bottom)); pointer-events: none; }
-.kit-admin-dock { display: flex; align-items: stretch; gap: 3px; width: min(100%, 480px); margin-inline: auto; pointer-events: auto; }
-.kit-admin-dock-item { display: flex; min-width: 0; min-height: 58px; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 6px 2px; cursor: pointer; touch-action: manipulation; }
+.kit-admin-dock { display: flex; align-items: stretch; gap: 4px; width: min(100%, 480px); margin-inline: auto; pointer-events: auto; }
+.kit-admin-dock-item { display: flex; min-width: 0; min-height: 60px; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 4px; cursor: pointer; touch-action: manipulation; }
 .kit-admin-dock-item > span:last-child { font-size: 11px; line-height: 1.2; white-space: nowrap; font-weight: 500; }
 .kit-admin-dock .kit-nav-active > span:last-child { font-weight: 600; }
 .kit-admin-dock-divider { flex: 0 0 1px; margin: 12px 1px; background: var(--separator); }
@@ -294,7 +294,7 @@ aside[data-sidebar-labels="opening"] :is(.liquid-panel, #resident-sidebar-conten
   justify-content: space-between;
   gap: 12px;
   min-height: 48px;
-  padding: 12px 14px;
+  padding: 12px 16px;
   list-style: none;
   cursor: pointer;
 }
@@ -321,32 +321,32 @@ aside[data-sidebar-labels="opening"] :is(.liquid-panel, #resident-sidebar-conten
 /* Laptop and phone windows: tighten the login card so it fits without scrolling. */
 @media (max-height: 880px) {
   .kit-auth-shell { padding-block: max(12px, env(safe-area-inset-top)); }
-  .kit-login-window .kit-window-toolbar { min-height: 60px; padding-block: 10px; }
-  .kit-login-body { padding-top: 14px; padding-bottom: 18px; }
-  .kit-login-intro, .kit-login-tabs { margin-bottom: 14px; }
+  .kit-login-window .kit-window-toolbar { min-height: 60px; padding-block: 12px; }
+  .kit-login-body { padding-top: 16px; padding-bottom: 20px; }
+  .kit-login-intro, .kit-login-tabs { margin-bottom: 12px; }
   .kit-login-body .space-y-4 > :not(:last-child) { margin-block-end: 12px; }
   .kit-login-body :is(.kit-field, .primary-button) { min-height: 44px; }
-  .kit-login-body .soft-button { min-height: 46px; }
+  .kit-login-body .soft-button { min-height: 48px; }
   .kit-login-window .kit-login-footer { padding-block: 4px; }
 }
 /* Phones with the browser bar showing: drop the intro line and tighten further. */
 @media (max-height: 720px) {
   .kit-auth-shell { padding-block: max(8px, env(safe-area-inset-top)); }
-  .kit-login-window .kit-window-toolbar { min-height: 52px; padding-block: 6px; }
-  .kit-login-body { padding-top: 10px; padding-bottom: 14px; }
+  .kit-login-window .kit-window-toolbar { min-height: 52px; padding-block: 8px; }
+  .kit-login-body { padding-top: 12px; padding-bottom: 16px; }
   .kit-login-intro > p { display: none; }
-  .kit-login-intro, .kit-login-tabs { margin-bottom: 10px; }
-  .kit-login-body .space-y-4 > :not(:last-child) { margin-block-end: 10px; }
-  .kit-login-body :is(.kit-field, .primary-button, .soft-button) { min-height: 42px; }
+  .kit-login-intro, .kit-login-tabs { margin-bottom: 8px; }
+  .kit-login-body .space-y-4 > :not(:last-child) { margin-block-end: 8px; }
+  .kit-login-body :is(.kit-field, .primary-button, .soft-button) { min-height: 44px; }
   .kit-login-body .min-h-10 { min-height: 32px; }
 }
 @media (max-width: 639px) {
   .kit-login-window { --container-radius: 28px; }
   .kit-login-window .kit-window-toolbar { min-height: 64px; padding-block: 12px; }
   .kit-login-window .kit-login-footer { padding-block: 8px; }
-  .kit-laundry-flow > div { row-gap: 18px; }
+  .kit-laundry-flow > div { row-gap: 16px; }
   .kit-laundry-stats { gap: 8px; }
-  .kit-laundry-stats > div { flex-direction: row; align-items: center; gap: 8px; padding: 10px; }
+  .kit-laundry-stats > div { flex-direction: row; align-items: center; gap: 8px; padding: 12px; }
   .kit-laundry-stats > div > div:first-child { width: 30px; height: 30px; border: 0; background: transparent; }
   .kit-laundry-stats .kit-asset-icon { max-width: 28px; max-height: 28px; }
   .kit-laundry-stats > div > div:last-child > span:last-child { font-size: 20px; margin-top: 2px; }

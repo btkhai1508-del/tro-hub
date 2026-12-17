@@ -54,11 +54,11 @@ export function PaymentHistoryExportModal({ isOpen, onClose }: PaymentHistoryExp
 
           <div className="flex flex-wrap items-center justify-end gap-2">
             {/* Filter */}
-            <div className="order-last sm:order-none flex items-center bg-slate-100 dark:bg-slate-800/80 rounded-xl p-0.5 text-xs font-bold">
+            <div className="order-last sm:order-none flex items-center bg-slate-100 dark:bg-slate-800/80 rounded-xl p-1 text-xs font-bold">
               <button
                 onClick={() => setSelectedFilter('all')}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg transition-all cursor-pointer",
+                  "px-3 py-2 rounded-lg transition-all cursor-pointer",
                   selectedFilter === 'all' ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs" : "text-slate-500"
                 )}
               >
@@ -67,7 +67,7 @@ export function PaymentHistoryExportModal({ isOpen, onClose }: PaymentHistoryExp
               <button
                 onClick={() => setSelectedFilter('paid')}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg transition-all cursor-pointer",
+                  "px-3 py-2 rounded-lg transition-all cursor-pointer",
                   selectedFilter === 'paid' ? "bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-2xs" : "text-slate-500"
                 )}
               >
@@ -76,7 +76,7 @@ export function PaymentHistoryExportModal({ isOpen, onClose }: PaymentHistoryExp
               <button
                 onClick={() => setSelectedFilter('unpaid')}
                 className={cn(
-                  "px-3 py-1.5 rounded-lg transition-all cursor-pointer",
+                  "px-3 py-2 rounded-lg transition-all cursor-pointer",
                   selectedFilter === 'unpaid' ? "bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-400 shadow-2xs" : "text-slate-500"
                 )}
               >

@@ -118,7 +118,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
       >
         {/* Modal Top Header */}
         <div className="kit-window-toolbar shrink-0 flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
-          <div className="flex items-center gap-3.5">
+          <div className="flex items-center gap-3">
             {type === 'meter' && <IconMeter3D size={44} className="shrink-0" />}
             {type === 'vehicle' && <IconVehicle3D size={44} className="shrink-0" />}
             {type === 'wifi' && <IconWifi3D size={44} className="shrink-0" />}
@@ -137,7 +137,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
                 {type === 'rules' && 'Nội quy nhà trọ & PCCC'}
                 {type === 'hotline' && 'Hotline Ban quản lý & Hỗ trợ'}
               </h2>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
                 {cleanRoom} · Tòa nhà {profile.room?.building || 'Phong Lan'}
               </p>
             </div>
@@ -166,7 +166,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
                 {/* Electricity Card */}
                 <div className="p-4 sm:p-5 rounded-2xl bg-neutral-50/80 dark:bg-neutral-900/60 border border-neutral-200/80 dark:border-neutral-800 space-y-3">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5 text-neutral-900 dark:text-white font-bold text-sm">
+                    <div className="flex items-center gap-2 text-neutral-900 dark:text-white font-bold text-sm">
                       <IconElectricity3D size={28} className="shrink-0" />
                       <span>Đồng hồ Điện</span>
                     </div>
@@ -175,7 +175,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
                     </span>
                   </div>
 
-                  <div className="space-y-1.5 pt-1">
+                  <div className="space-y-1 pt-1">
                     <div className="flex justify-between text-xs text-neutral-500 dark:text-neutral-400">
                       <span>Chỉ số đầu kỳ:</span>
                       <span className="font-mono font-semibold text-neutral-700 dark:text-neutral-200">1.350 kWh</span>
@@ -194,7 +194,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
                 {/* Water Card */}
                 <div className="p-4 sm:p-5 rounded-2xl bg-neutral-50/80 dark:bg-neutral-900/60 border border-neutral-200/80 dark:border-neutral-800 space-y-3">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5 text-neutral-900 dark:text-white font-bold text-sm">
+                    <div className="flex items-center gap-2 text-neutral-900 dark:text-white font-bold text-sm">
                       <IconWater3D size={28} className="shrink-0" />
                       <span>Đồng hồ Nước</span>
                     </div>
@@ -203,7 +203,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
                     </span>
                   </div>
 
-                  <div className="space-y-1.5 pt-1">
+                  <div className="space-y-1 pt-1">
                     <div className="flex justify-between text-xs text-neutral-500 dark:text-neutral-400">
                       <span>Chỉ số đầu kỳ:</span>
                       <span className="font-mono font-semibold text-neutral-700 dark:text-neutral-200">70 m³</span>
@@ -223,7 +223,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
 
               {/* Meter Schedule Info */}
               <div className="kit-inset p-4 flex items-start gap-3">
-                <IconClock3D size={28} className="shrink-0 mt-0.5" />
+                <IconClock3D size={28} className="shrink-0 mt-1" />
                 <div className="text-xs space-y-1">
                   <p className="font-bold text-neutral-900 dark:text-white">Lịch ghi chốt chỉ số định kỳ</p>
                   <p className="text-neutral-500 dark:text-neutral-400 leading-relaxed">
@@ -243,7 +243,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
                     <span>Yêu cầu kiểm tra lại chỉ số của bạn đã được gửi tới Ban quản lý. Chúng tôi sẽ kiểm tra trong 24h!</span>
                   </div>
                 ) : (
-                  <div className="space-y-2.5">
+                  <div className="space-y-2">
                     <textarea
                       aria-label="Ghi chú kiểm tra chỉ số điện nước" value={meterNote}
                       onChange={(e) => setMeterNote(e.target.value)}
@@ -277,7 +277,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
                 <div className="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-neutral-700">
                   <div>
                     <span className="text-[10px] text-neutral-400 uppercase font-bold tracking-wider block">Phương tiện đăng ký</span>
-                    <h3 className="text-base font-bold text-neutral-900 dark:text-white mt-0.5">
+                    <h3 className="text-base font-bold text-neutral-900 dark:text-white mt-1">
                       {profile.vehicle.type || 'Honda Vision (Xe máy)'}
                     </h3>
                   </div>
@@ -288,35 +288,35 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <span className="text-neutral-400 block mb-0.5">Biển số xe:</span>
-                    <span className="font-mono font-bold text-neutral-900 dark:text-white text-sm bg-white dark:bg-neutral-900 px-2.5 py-1 rounded-md border border-neutral-200 dark:border-neutral-700 inline-block shadow-2xs">
+                    <span className="text-neutral-400 block mb-1">Biển số xe:</span>
+                    <span className="font-mono font-bold text-neutral-900 dark:text-white text-sm bg-white dark:bg-neutral-900 px-3 py-1 rounded-md border border-neutral-200 dark:border-neutral-700 inline-block shadow-2xs">
                       {profile.vehicle.plateNumber || '59-X1 888.88'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-neutral-400 block mb-0.5">Vị trí đỗ xe:</span>
+                    <span className="text-neutral-400 block mb-1">Vị trí đỗ xe:</span>
                     <span className="font-semibold text-neutral-800 dark:text-neutral-200">
                       {profile.vehicle.parkingSlot || 'Hầm B1 — Ô đỗ xe cư dân'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-neutral-400 block mb-0.5">Mã thẻ quẹt từ:</span>
+                    <span className="text-neutral-400 block mb-1">Mã thẻ quẹt từ:</span>
                     <span className="font-mono font-semibold text-neutral-700 dark:text-neutral-300">PL-CARD-{cleanRoom.replace(/[^\w]/g, '')}</span>
                   </div>
                   <div>
-                    <span className="text-neutral-400 block mb-0.5">Phí giữ xe tháng:</span>
+                    <span className="text-neutral-400 block mb-1">Phí giữ xe tháng:</span>
                     <span className="font-semibold text-neutral-800 dark:text-neutral-200">120.000 ₫/tháng</span>
                   </div>
                 </div>
               </div>
 
               {/* Parking Rules */}
-              <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-700/80 space-y-2.5 text-xs">
+              <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-700/80 space-y-2 text-xs">
                 <h4 className="font-bold text-neutral-900 dark:text-white flex items-center gap-2">
                   <ShieldCheck size={16} className="text-emerald-600" />
                   <span>Quy định an toàn bãi giữ xe</span>
                 </h4>
-                <ul className="space-y-1.5 text-neutral-600 dark:text-neutral-300 list-disc list-inside leading-relaxed">
+                <ul className="space-y-1 text-neutral-600 dark:text-neutral-300 list-disc list-inside leading-relaxed">
                   <li>Tốc độ di chuyển trong khu vực hầm không vượt quá 10 km/h.</li>
                   <li>Đỗ xe đúng vạch ô quy định của phòng, luôn khóa cổ xe trước khi lên phòng.</li>
                   <li>Xe máy điện / xe đạp điện cần thông báo trước nếu sạc pin tại khu vực trạm sạc chung.</li>
@@ -335,7 +335,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
               {/* 5GHz High Speed */}
               <div className="kit-inset p-4 sm:p-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2">
                     <Wifi size={20} className="text-neutral-700 dark:text-neutral-200" />
                     <div>
                       <h3 className="font-bold text-sm text-neutral-900 dark:text-white">PhongLan_Residents_5G</h3>
@@ -355,7 +355,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
                   <button
                     type="button"
                     onClick={() => copyToClipboard('ecostay_phonglan', 'wifi5g')}
-                    className="min-h-11 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-xs font-semibold text-neutral-700 dark:text-neutral-200 transition-colors cursor-pointer"
+                    className="min-h-11 flex items-center gap-1 px-3 py-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-xs font-semibold text-neutral-700 dark:text-neutral-200 transition-colors cursor-pointer"
                   >
                     {copiedKey === 'wifi5g' ? (
                       <>
@@ -375,7 +375,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
               {/* 2.4GHz Wide Range */}
               <div className="kit-inset p-4 sm:p-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2">
                     <Wifi size={20} className="text-neutral-500" />
                     <div>
                       <h3 className="font-bold text-sm text-neutral-900 dark:text-white">PhongLan_CuDan_2.4G</h3>
@@ -392,7 +392,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
                   <button
                     type="button"
                     onClick={() => copyToClipboard('phonglan_trungkinh', 'wifi24g')}
-                    className="min-h-11 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-xs font-semibold text-neutral-700 dark:text-neutral-200 transition-colors cursor-pointer"
+                    className="min-h-11 flex items-center gap-1 px-3 py-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-xs font-semibold text-neutral-700 dark:text-neutral-200 transition-colors cursor-pointer"
                   >
                     {copiedKey === 'wifi24g' ? (
                       <>
@@ -424,7 +424,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
             <div className="space-y-6">
 
               {/* Form to submit request */}
-              <form onSubmit={handleCreateTicket} className="kit-inset p-4 sm:p-5 space-y-3.5">
+              <form onSubmit={handleCreateTicket} className="kit-inset p-4 sm:p-5 space-y-3">
                 <h3 className="text-sm font-bold text-neutral-900 dark:text-white flex items-center gap-2">
                   <Wrench size={16} className="text-amber-600" />
                   <span>Gửi yêu cầu sửa chữa thiết bị</span>
@@ -445,7 +445,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
                     <select
                       aria-label="Loại sự cố" value={mCategory}
                       onChange={(e) => setMCategory(e.target.value)}
-                      className="kit-field w-full text-xs p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white"
+                      className="kit-field w-full text-xs p-3 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white"
                     >
                       <option value="Điện & Đèn chiếu sáng">Điện & Đèn chiếu sáng</option>
                       <option value="Hệ thống Cấp & Thoát nước">Hệ thống Cấp & Thoát nước</option>
@@ -463,7 +463,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
                     <select
                       aria-label="Mức độ ưu tiên" value={mUrgency}
                       onChange={(e) => setMUrgency(e.target.value as any)}
-                      className="kit-field w-full text-xs p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white"
+                      className="kit-field w-full text-xs p-3 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white"
                     >
                       <option value="normal">Bình thường (Xử lý trong 24h)</option>
                       <option value="urgent">Cần gấp (Xử lý trong ngày)</option>
@@ -504,14 +504,14 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
                   {tickets.map((t) => (
                     <div
                       key={t.id}
-                      className="p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800/40 flex items-start justify-between gap-3 text-xs"
+                      className="p-4 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800/40 flex items-start justify-between gap-3 text-xs"
                     >
                       <div>
                         <div className="flex items-center gap-2 mb-1">
                           <span className="font-bold text-neutral-900 dark:text-white">{t.category}</span>
                           <span className="text-[10px] text-neutral-400 font-mono">#{t.id}</span>
                           {t.urgency === 'urgent' && (
-                            <span className="text-[9px] px-1.5 py-0.2 rounded bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 font-bold">
+                            <span className="text-[9px] px-2 py-0 rounded bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 font-bold">
                               Gấp
                             </span>
                           )}
@@ -567,7 +567,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
                 </span>
 
                 <div className="space-y-2 text-xs">
-                  <div className="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
                     <div>
                       <span className="text-[10px] text-neutral-400 block">Họ tên chủ nhà:</span>
                       <span className="font-bold text-neutral-900 dark:text-white">{residentHouse.landlord}</span>
@@ -575,14 +575,14 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
                     <button
                       type="button"
                       onClick={() => copyToClipboard(residentHouse.landlord, 'landlord_name')}
-                      className="min-h-11 p-1.5 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+                      className="min-h-11 p-2 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
                       title="Sao chép tên chủ nhà"
                     >
                       {copiedKey === 'landlord_name' ? <Check size={16} className="text-emerald-600" /> : <Copy size={16} />}
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
                     <div>
                       <span className="text-[10px] text-neutral-400 block">Số CCCD chủ nhà:</span>
                       <span className="font-mono font-bold text-neutral-900 dark:text-white">{residentHouse.landlordCccd}</span>
@@ -590,14 +590,14 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
                     <button
                       type="button"
                       onClick={() => copyToClipboard(residentHouse.landlordCccd, 'landlord_cccd')}
-                      className="min-h-11 p-1.5 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+                      className="min-h-11 p-2 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
                       title="Sao chép CCCD"
                     >
                       {copiedKey === 'landlord_cccd' ? <Check size={16} className="text-emerald-600" /> : <Copy size={16} />}
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
                     <div>
                       <span className="text-[10px] text-neutral-400 block">Địa chỉ nhà trọ:</span>
                       <span className="font-medium text-neutral-900 dark:text-white">{residentHouse.address}</span>
@@ -605,7 +605,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
                     <button
                       type="button"
                       onClick={() => copyToClipboard(residentHouse.address, 'address')}
-                      className="min-h-11 p-1.5 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+                      className="min-h-11 p-2 rounded-lg text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
                       title="Sao chép địa chỉ"
                     >
                       {copiedKey === 'address' ? <Check size={16} className="text-emerald-600" /> : <Copy size={16} />}
@@ -638,7 +638,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
             <div className="space-y-4 text-xs leading-relaxed">
 
               {/* Rule 1: Giờ giấc */}
-              <div className="kit-inset p-4 space-y-1.5">
+              <div className="kit-inset p-4 space-y-1">
                 <h4 className="font-bold text-neutral-900 dark:text-white text-sm">
                   1. Giờ giấc & An ninh ra vào
                 </h4>
@@ -648,7 +648,7 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
               </div>
 
               {/* Rule 2: Trật tự */}
-              <div className="kit-inset p-4 space-y-1.5">
+              <div className="kit-inset p-4 space-y-1">
                 <h4 className="font-bold text-neutral-900 dark:text-white text-sm">
                   2. Trật tự & Văn minh nếp sống
                 </h4>
@@ -658,8 +658,8 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
               </div>
 
               {/* Rule 3: PCCC */}
-              <div className="p-4 rounded-2xl bg-rose-500/5 dark:bg-rose-950/20 border border-rose-500/20 dark:border-rose-900/40 space-y-1.5">
-                <h4 className="font-bold text-rose-700 dark:text-rose-400 text-sm flex items-center gap-1.5">
+              <div className="p-4 rounded-2xl bg-rose-500/5 dark:bg-rose-950/20 border border-rose-500/20 dark:border-rose-900/40 space-y-1">
+                <h4 className="font-bold text-rose-700 dark:text-rose-400 text-sm flex items-center gap-1">
                   <AlertTriangle size={16} />
                   <span>3. An toàn Phòng cháy chữa cháy (PCCC)</span>
                 </h4>
@@ -669,8 +669,8 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
               </div>
 
               {/* Rule 4: Vệ sinh */}
-              <div className="p-4 rounded-2xl bg-emerald-500/5 dark:bg-emerald-950/20 border border-emerald-500/20 dark:border-emerald-900/40 space-y-1.5">
-                <h4 className="font-bold text-emerald-800 dark:text-emerald-400 text-sm flex items-center gap-1.5">
+              <div className="p-4 rounded-2xl bg-emerald-500/5 dark:bg-emerald-950/20 border border-emerald-500/20 dark:border-emerald-900/40 space-y-1">
+                <h4 className="font-bold text-emerald-800 dark:text-emerald-400 text-sm flex items-center gap-1">
                   <IconCleanliness3D size={20} />
                   <span>4. Vệ sinh chung & Rác thải</span>
                 </h4>
@@ -686,13 +686,13 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
               7. HOTLINE BQL & KHẨN CẤP (HOTLINE)
              ========================================================================= */}
           {type === 'hotline' && (
-            <div className="space-y-3.5">
+            <div className="space-y-3">
 
               {/* Landlord Card */}
               <div className="kit-inset p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <span className="text-[10px] text-neutral-400 uppercase font-bold tracking-wider block">Quản lý & Chủ nhà</span>
-                  <h3 className="text-base font-bold text-neutral-900 dark:text-white mt-0.5">Bùi Trung Khải</h3>
+                  <h3 className="text-base font-bold text-neutral-900 dark:text-white mt-1">Bùi Trung Khải</h3>
                   <p className="text-xs font-mono font-bold text-neutral-700 dark:text-neutral-300 mt-1">{formatPhoneSpaced(contactPhone)}</p>
                 </div>
 
@@ -720,18 +720,18 @@ export function UtilityDetailModal({ type, isOpen, onClose, onOpenContract }: Ut
               <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-700/80 flex items-center justify-between gap-3 text-xs">
                 <div>
                   <h4 className="font-bold text-neutral-900 dark:text-white">Kỹ thuật Điện - Nước 24/7</h4>
-                  <p className="text-neutral-500 dark:text-neutral-400 text-[11px] mt-0.5">Xử lý sự cố rò rỉ nước, mất điện phòng, chập điện khẩn cấp</p>
+                  <p className="text-neutral-500 dark:text-neutral-400 text-[11px] mt-1">Xử lý sự cố rò rỉ nước, mất điện phòng, chập điện khẩn cấp</p>
                 </div>
                 <a
                   href={`tel:${contactPhone}`}
-                  className="px-3.5 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold hover:bg-neutral-200 transition-colors shrink-0"
+                  className="px-4 py-2 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold hover:bg-neutral-200 transition-colors shrink-0"
                 >
                   {formatPhoneSpaced(contactPhone)}
                 </a>
               </div>
 
               {/* Emergency Numbers */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
                 <a
                   href="tel:114"
                   className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-center block hover:border-rose-400 transition-colors"

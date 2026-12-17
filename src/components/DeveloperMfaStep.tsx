@@ -75,7 +75,7 @@ export function DeveloperMfaStep({ mode, challenge, phone, password, onDone, onC
   if (recoveryCodes) {
     return (
       <div className="space-y-4">
-        <div className="flex items-center gap-2.5 kit-text-primary">
+        <div className="flex items-center gap-2 kit-text-primary">
           <ShieldCheck aria-hidden="true" size={20} />
           <h2 className="apple-title2 apple-strong">Mã khôi phục</h2>
         </div>
@@ -96,7 +96,7 @@ export function DeveloperMfaStep({ mode, challenge, phone, password, onDone, onC
 
   return (
     <form onSubmit={submit} aria-busy={busy} className="space-y-4">
-      <div className="flex items-center gap-2.5 kit-text-primary">
+      <div className="flex items-center gap-2 kit-text-primary">
         <ShieldCheck aria-hidden="true" size={20} />
         <h2 className="apple-title2 apple-strong">{mode === 'setup' ? 'Bật xác thực 2 bước' : 'Xác thực 2 bước'}</h2>
       </div>
@@ -104,7 +104,7 @@ export function DeveloperMfaStep({ mode, challenge, phone, password, onDone, onC
       {mode === 'setup' && (
         <div className="space-y-3">
           <p className="apple-callout kit-text-secondary">Quét mã bằng Google Authenticator hoặc ứng dụng Mật khẩu trên iPhone.</p>
-          <div className="mx-auto flex h-[220px] w-[220px] items-center justify-center rounded-2xl bg-white p-2.5 shadow-sm">
+          <div className="mx-auto flex h-[220px] w-[220px] items-center justify-center rounded-2xl bg-white p-3 shadow-sm">
             {qr ? <img src={qr} alt="Mã QR xác thực 2 bước" width={200} height={200} className="h-[200px] w-[200px]" /> : <span aria-hidden="true" className="ui-spinner h-6 w-6" />}
           </div>
           {secret && (
@@ -139,13 +139,13 @@ export function DeveloperMfaStep({ mode, challenge, phone, password, onDone, onC
           pattern={useRecovery ? undefined : '\\d{6}'}
           placeholder={useRecovery ? 'XXXX-XXXX-XXXX' : '••••••'}
           aria-describedby={error ? 'mfa-error' : undefined}
-          className="kit-field min-h-12 w-full px-3.5 text-center font-num text-[22px] tracking-[0.35em]"
+          className="kit-field min-h-12 w-full px-4 text-center font-num text-[22px] tracking-[0.35em]"
         />
       </div>
 
       {error && (
-        <div id="mfa-error" role="alert" className="flex items-start gap-2 rounded-2xl border border-rose-200/80 bg-rose-50/90 p-3.5 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-950/70 dark:text-rose-200">
-          <AlertCircle aria-hidden="true" size={17} className="mt-0.5 shrink-0" />
+        <div id="mfa-error" role="alert" className="flex items-start gap-2 rounded-2xl border border-rose-200/80 bg-rose-50/90 p-4 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-950/70 dark:text-rose-200">
+          <AlertCircle aria-hidden="true" size={17} className="mt-1 shrink-0" />
           <span>{error}</span>
         </div>
       )}

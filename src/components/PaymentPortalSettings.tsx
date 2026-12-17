@@ -10,8 +10,8 @@ interface House { id: string; name: string }
 interface Bank { bin: string; code: string; shortName: string; name: string }
 
 const fieldClass =
-  'w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-xl px-3 py-2.5 text-sm font-semibold outline-none focus:ring-2 focus:ring-neutral-500 placeholder:text-neutral-400 dark:placeholder:text-neutral-500';
-const labelClass = 'text-[11px] font-bold text-neutral-600 uppercase block mb-1.5 dark:text-neutral-300';
+  'w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-xl px-3 py-3 text-sm font-semibold outline-none focus:ring-2 focus:ring-neutral-500 placeholder:text-neutral-400 dark:placeholder:text-neutral-500';
+const labelClass = 'text-[11px] font-bold text-neutral-600 uppercase block mb-1 dark:text-neutral-300';
 
 /**
  * Chủ trọ sets, per house, the bank and account residents pay rent into.
@@ -149,7 +149,7 @@ export function PaymentPortalSettings({ onBack }: { onBack: () => void }) {
                 placeholder="Ví dụ 0902371800"
                 className={cn(fieldClass, 'font-num tracking-wider')}
               />
-              {accountNo && !accountValid && <p className="mt-1.5 text-xs text-rose-600">Số tài khoản phải có 6–19 chữ số.</p>}
+              {accountNo && !accountValid && <p className="mt-1 text-xs text-rose-600">Số tài khoản phải có 6–19 chữ số.</p>}
             </div>
             {saved?.accountName && (
               <p className="text-xs text-neutral-600 dark:text-neutral-300">
@@ -157,8 +157,8 @@ export function PaymentPortalSettings({ onBack }: { onBack: () => void }) {
               </p>
             )}
 
-            <div className="border-t border-neutral-200 dark:border-neutral-800 pt-4 flex items-start gap-2.5 text-xs text-neutral-700 dark:text-neutral-200">
-              <Landmark size={16} className="shrink-0 mt-0.5" />
+            <div className="border-t border-neutral-200 dark:border-neutral-800 pt-4 flex items-start gap-2 text-xs text-neutral-700 dark:text-neutral-200">
+              <Landmark size={16} className="shrink-0 mt-1" />
               {saved?.zaloCheckout && !changed ? (
                 <span>Chuyển khoản nhanh qua Zalo <b>đang bật</b> cho nhà này: tài khoản trùng với tài khoản đã đăng ký Zalo Checkout.</span>
               ) : (

@@ -102,8 +102,8 @@ export function RegisterLinkPage() {
 
         <div className="kit-login-body px-5 pb-7 pt-6 sm:px-7 sm:pb-8 sm:pt-7">
           {!online && (
-            <div role="alert" className="mb-4 flex items-start gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/90 p-3.5 text-sm font-medium text-amber-900 dark:border-amber-500/20 dark:bg-amber-950/60 dark:text-amber-200">
-              <AlertCircle aria-hidden="true" size={17} className="mt-0.5 shrink-0" />
+            <div role="alert" className="mb-4 flex items-start gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/90 p-4 text-sm font-medium text-amber-900 dark:border-amber-500/20 dark:bg-amber-950/60 dark:text-amber-200">
+              <AlertCircle aria-hidden="true" size={17} className="mt-1 shrink-0" />
               <span>{OFFLINE_MESSAGE}</span>
             </div>
           )}
@@ -117,8 +117,8 @@ export function RegisterLinkPage() {
           {state.kind === 'error' && (
             <div className="space-y-4">
               <h1 className="apple-title1 apple-strong kit-text-primary">Không mở được link</h1>
-              <div role="alert" className="flex items-start gap-2 rounded-2xl border border-rose-200/80 bg-rose-50/90 p-3.5 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-950/70 dark:text-rose-200">
-                <AlertCircle aria-hidden="true" size={17} className="mt-0.5 shrink-0" />
+              <div role="alert" className="flex items-start gap-2 rounded-2xl border border-rose-200/80 bg-rose-50/90 p-4 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-950/70 dark:text-rose-200">
+                <AlertCircle aria-hidden="true" size={17} className="mt-1 shrink-0" />
                 <span className="leading-relaxed">{state.message}</span>
               </div>
               <button type="button" onClick={() => navigate('/login', { replace: true })} className="soft-button min-h-12 w-full px-4 apple-control">Về trang đăng nhập</button>
@@ -134,11 +134,11 @@ export function RegisterLinkPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_auto]">
                 <div className="min-w-0">
                   <label htmlFor="reg-link-name" className="mb-2 block apple-headline kit-text-primary">Họ và tên</label>
-                  <input id="reg-link-name" type="text" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} className="kit-field min-h-12 w-full px-3.5" />
+                  <input id="reg-link-name" type="text" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} className="kit-field min-h-12 w-full px-4" />
                 </div>
                 <div className="min-w-0">
                   <label htmlFor="reg-link-phone" className="mb-2 block apple-headline kit-text-primary">Số điện thoại</label>
-                  <input id="reg-link-phone" type="tel" inputMode="tel" autoComplete="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} className="kit-field min-h-12 w-full px-3.5 font-num" />
+                  <input id="reg-link-phone" type="tel" inputMode="tel" autoComplete="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} className="kit-field min-h-12 w-full px-4 font-num" />
                   <PhoneHint value={phone} />
                 </div>
                 <div className="min-w-0">
@@ -158,14 +158,14 @@ export function RegisterLinkPage() {
                 <div className="min-w-0">
                   <label htmlFor="reg-link-house" className="mb-2 block apple-headline kit-text-primary">Căn trọ</label>
                   <div className="relative flex items-center">
-                    <input id="reg-link-house" readOnly aria-readonly="true" title={state.link.houseName} value={state.link.houseName} className="kit-field min-h-12 w-full cursor-not-allowed pl-3.5 pr-10 opacity-80" />
+                    <input id="reg-link-house" readOnly aria-readonly="true" title={state.link.houseName} value={state.link.houseName} className="kit-field min-h-12 w-full cursor-not-allowed pl-4 pr-10 opacity-80" />
                     <Lock aria-hidden="true" size={16} className="pointer-events-none absolute right-3.5 kit-text-secondary" />
                   </div>
                 </div>
                 <div className="min-w-0">
                   <label htmlFor="reg-link-room" className="mb-2 block apple-headline kit-text-primary">Số phòng</label>
                   <div className="relative flex items-center">
-                    <input id="reg-link-room" readOnly aria-readonly="true" value={state.link.room} className="kit-field min-h-12 w-full cursor-not-allowed pl-3.5 pr-9 font-num opacity-80" />
+                    <input id="reg-link-room" readOnly aria-readonly="true" value={state.link.room} className="kit-field min-h-12 w-full cursor-not-allowed pl-4 pr-9 font-num opacity-80" />
                     <Lock aria-hidden="true" size={16} className="pointer-events-none absolute right-3.5 kit-text-secondary" />
                   </div>
                 </div>
@@ -173,23 +173,23 @@ export function RegisterLinkPage() {
 
               <div>
                 <label htmlFor="reg-link-email" className="mb-2 block apple-headline kit-text-primary">Email (tùy chọn)</label>
-                <input id="reg-link-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="kit-field min-h-12 w-full px-3.5" />
+                <input id="reg-link-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="kit-field min-h-12 w-full px-4" />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="min-w-0">
                   <label htmlFor="reg-link-password" className="mb-2 block apple-headline kit-text-primary">Mật khẩu</label>
-                  <input id="reg-link-password" type="password" minLength={6} autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="kit-field min-h-12 w-full px-3.5" />
+                  <input id="reg-link-password" type="password" minLength={6} autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} className="kit-field min-h-12 w-full px-4" />
                 </div>
                 <div className="min-w-0">
                   <label htmlFor="reg-link-confirm" className="mb-2 block apple-headline kit-text-primary">Nhập lại mật khẩu</label>
-                  <input id="reg-link-confirm" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} className="kit-field min-h-12 w-full px-3.5" />
+                  <input id="reg-link-confirm" type="password" autoComplete="new-password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} className="kit-field min-h-12 w-full px-4" />
                 </div>
               </div>
 
               {error && (
-                <div id="reg-link-error" role="alert" className="flex items-start gap-2 rounded-2xl border border-rose-200/80 bg-rose-50/90 p-3.5 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-950/70 dark:text-rose-200">
-                  <AlertCircle aria-hidden="true" size={17} className="mt-0.5 shrink-0" />
+                <div id="reg-link-error" role="alert" className="flex items-start gap-2 rounded-2xl border border-rose-200/80 bg-rose-50/90 p-4 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-950/70 dark:text-rose-200">
+                  <AlertCircle aria-hidden="true" size={17} className="mt-1 shrink-0" />
                   <span className="leading-relaxed">{error}</span>
                 </div>
               )}

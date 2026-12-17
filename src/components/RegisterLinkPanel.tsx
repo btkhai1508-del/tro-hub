@@ -93,14 +93,14 @@ export function RegisterLinkPanel({ houses, houseId, setHouseId, rooms }: {
         {houses.length > 1 && (
           <div className="min-w-0">
             <label htmlFor="reg-link-house-pick" className="mb-2 block apple-headline kit-text-primary">Căn trọ</label>
-            <select id="reg-link-house-pick" value={houseId} onChange={(e) => setHouseId(e.target.value)} className="kit-field min-h-12 w-full cursor-pointer px-3.5">
+            <select id="reg-link-house-pick" value={houseId} onChange={(e) => setHouseId(e.target.value)} className="kit-field min-h-12 w-full cursor-pointer px-4">
               {houses.map((h) => <option key={h.id} value={h.id} className="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white">{h.name}</option>)}
             </select>
           </div>
         )}
         <div className="min-w-0">
           <label htmlFor="reg-link-room-pick" className="mb-2 block apple-headline kit-text-primary">Số phòng</label>
-          <select id="reg-link-room-pick" value={roomId} onChange={(e) => { setRoomId(e.target.value); setCreated(null); }} className="kit-field min-h-12 w-full cursor-pointer px-3.5">
+          <select id="reg-link-room-pick" value={roomId} onChange={(e) => { setRoomId(e.target.value); setCreated(null); }} className="kit-field min-h-12 w-full cursor-pointer px-4">
             <option value="" disabled>Chọn phòng</option>
             {rooms.map((r) => (
               <option key={r.id} value={String(r.id)} disabled={r.occupants >= r.capacity} className="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white">
@@ -112,8 +112,8 @@ export function RegisterLinkPanel({ houses, houseId, setHouseId, rooms }: {
       </div>
 
       {error && (
-        <div role="alert" className="kit-feedback flex items-start gap-2 rounded-2xl border border-rose-200/80 bg-rose-50/90 p-3.5 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-950/70 dark:text-rose-200">
-          <AlertCircle aria-hidden="true" size={17} className="mt-0.5 shrink-0" />
+        <div role="alert" className="kit-feedback flex items-start gap-2 rounded-2xl border border-rose-200/80 bg-rose-50/90 p-4 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-950/70 dark:text-rose-200">
+          <AlertCircle aria-hidden="true" size={17} className="mt-1 shrink-0" />
           <span className="leading-relaxed">{error}</span>
         </div>
       )}
@@ -149,7 +149,7 @@ export function RegisterLinkPanel({ houses, houseId, setHouseId, rooms }: {
         ) : (
           <ul className="liquid-panel-subtle divide-y divide-neutral-200/70 radius-card dark:divide-white/10">
             {links.map((l) => (
-              <li key={l.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
+              <li key={l.id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <div className="min-w-0">
                   <p className="font-num text-[14px] font-semibold kit-text-primary">Phòng {l.room}</p>
                   <p className="text-[12.5px] kit-text-secondary">Hết hạn {dateVn(l.expiresAt)}</p>

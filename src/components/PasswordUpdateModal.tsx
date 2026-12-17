@@ -140,7 +140,7 @@ export function PasswordUpdateModal({ isOpen, onClose, onSuccess, forced = false
           )}
 
           {/* Input Fields */}
-          <div className="space-y-3.5 pt-1">
+          <div className="space-y-3 pt-1">
 
             {/* Field 1: Mật khẩu hiện tại */}
             <div>
@@ -153,7 +153,7 @@ export function PasswordUpdateModal({ isOpen, onClose, onSuccess, forced = false
                   id="password-curPass" value={curPass}
                   onChange={e => setCurPass(e.target.value)}
                   required
-                  className="kit-field w-full px-3.5 py-2.5 rounded-xl bg-white/25 dark:bg-white/5 border border-neutral-200 dark:border-neutral-700 text-xs font-mono font-medium text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-700 dark:focus:ring-white pr-10"
+                  className="kit-field w-full px-4 py-3 rounded-xl bg-white/25 dark:bg-white/5 border border-neutral-200 dark:border-neutral-700 text-xs font-mono font-medium text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-700 dark:focus:ring-white pr-10"
                   placeholder={forced ? 'Mật khẩu tạm chủ trọ gửi' : 'Mật khẩu hiện tại (1)'}
                 />
                 <button
@@ -179,7 +179,7 @@ export function PasswordUpdateModal({ isOpen, onClose, onSuccess, forced = false
                   onChange={e => setNewPass(e.target.value)}
                   required
                   placeholder="Nhập ít nhất 6 ký tự"
-                  className="kit-field w-full px-3.5 py-2.5 rounded-xl bg-white/25 dark:bg-white/5 border border-neutral-200 dark:border-neutral-700 text-xs font-mono font-medium text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-700 dark:focus:ring-white pr-10"
+                  className="kit-field w-full px-4 py-3 rounded-xl bg-white/25 dark:bg-white/5 border border-neutral-200 dark:border-neutral-700 text-xs font-mono font-medium text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-700 dark:focus:ring-white pr-10"
                 />
                 <button
                   type="button"
@@ -204,7 +204,7 @@ export function PasswordUpdateModal({ isOpen, onClose, onSuccess, forced = false
                   onChange={e => setConfirmPass(e.target.value)}
                   required
                   placeholder="Nhập lại mật khẩu mới"
-                  className="kit-field w-full px-3.5 py-2.5 rounded-xl bg-white/25 dark:bg-white/5 border border-neutral-200 dark:border-neutral-700 text-xs font-mono font-medium text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-700 dark:focus:ring-white pr-10"
+                  className="kit-field w-full px-4 py-3 rounded-xl bg-white/25 dark:bg-white/5 border border-neutral-200 dark:border-neutral-700 text-xs font-mono font-medium text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-neutral-700 dark:focus:ring-white pr-10"
                 />
                 <button
                   type="button"
@@ -220,7 +220,7 @@ export function PasswordUpdateModal({ isOpen, onClose, onSuccess, forced = false
           </div>
 
           {/* Action Buttons */}
-          <div className="pt-3 flex flex-col-reverse sm:flex-row items-center gap-2.5">
+          <div className="pt-3 flex flex-col-reverse sm:flex-row items-center gap-2">
             <button
               type="button"
               onClick={forced ? logoutUser : handlePostpone}

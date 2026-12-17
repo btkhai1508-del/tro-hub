@@ -55,7 +55,7 @@ export function ResidentPasswordReset({ target, onClose }: { target: ResetTarget
             <h2 id="reset-password-title" className="apple-title2 font-semibold kit-text-primary break-words">Đặt lại mật khẩu cho {target.name}?</h2>
             <p className="apple-callout kit-text-secondary mt-2">Mật khẩu cũ sẽ hết hiệu lực.</p>
             {error && <p role="alert" className="mt-3 rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">{error}</p>}
-            <div className="mt-5 flex gap-2.5">
+            <div className="mt-5 flex gap-2">
               <button type="button" onClick={close} disabled={busy} className="soft-button min-h-11 flex-1 px-4">Huỷ</button>
               <button type="button" onClick={confirm} disabled={busy} aria-busy={busy} className="primary-button min-h-11 flex-1 px-4">
                 {busy ? 'Đang đặt lại…' : 'Đặt lại'}

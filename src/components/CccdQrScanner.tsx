@@ -279,7 +279,7 @@ export function CccdQrScanner({ onClose, onResult, phoneHandoff = true, autoScan
           <button type="button" onClick={onClose} aria-label="Đóng" className="kit-dialog-close"><X size={18} /></button>
         </div>
         {mode === 'zalo' ? (
-          <div className="grid gap-2.5">
+          <div className="grid gap-2">
             <button type="button" onClick={scanWithZalo} className="primary-button flex min-h-12 w-full items-center justify-center gap-2 px-4 apple-control font-semibold">
               <QrCode size={18} /><span>Quét mã QR</span>
             </button>

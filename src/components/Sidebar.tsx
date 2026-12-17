@@ -32,11 +32,11 @@ export function Sidebar() {
   };
 
   return (
-    <aside aria-label="Thanh điều hướng chính" data-sidebar-labels={labelPhase} className={cn('kit-sidebar fixed bottom-4 left-4 top-4 z-40 hidden flex-col lg:flex', collapsed ? 'w-[105px]' : 'w-[260px]')}>
+    <aside aria-label="Thanh điều hướng chính" data-sidebar-labels={labelPhase} className={cn('kit-sidebar fixed bottom-4 left-4 top-4 z-40 hidden flex-col lg:flex', collapsed ? 'w-[104px]' : 'w-[260px]')}>
       <div className="kit-sidebar-panel h-full min-h-0">
         <div id="resident-sidebar-content" className={cn('kit-sidebar-scroll flex h-full min-h-0 flex-col overflow-x-hidden overflow-y-auto overscroll-contain py-5', isSidebarCollapsed ? 'px-3' : 'px-4')}>
           <div className={cn('mb-3 flex min-h-16 shrink-0 items-center gap-2', isSidebarCollapsed ? 'justify-center' : 'px-2')}>
-            <NavLink data-brand-target="brand" to="/" aria-label="Trọ-Hub · Trang chủ" className={cn('flex min-w-0 flex-1 items-center gap-2.5', isSidebarCollapsed && 'justify-center')}>
+            <NavLink data-brand-target="brand" to="/" aria-label="Trọ-Hub · Trang chủ" className={cn('flex min-w-0 flex-1 items-center gap-2', isSidebarCollapsed && 'justify-center')}>
               <div data-brand-logo className="flex h-11 w-11 shrink-0 items-center justify-center">
                 <IconHome3D size={52} />
               </div>
@@ -60,8 +60,8 @@ export function Sidebar() {
                 <a href={`https://zalo.me/${contactPhone}`} target="_blank" rel="noopener noreferrer" aria-label="Nhắn Zalo cho quản lý" title="Nhắn Zalo cho quản lý" className="kit-toolbar-control flex h-11 w-11 items-center justify-center rounded-xl"><img src="/brand/zalo-logo.png" alt="" className="h-6 w-6 object-contain" /></a>
               </> : <>
                 <p className="apple-subheadline kit-text-secondary mb-2 font-semibold">Ban quản lý</p>
-                <button type="button" onClick={handleCopyPhone} className="kit-toolbar-control -mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center gap-2.5 rounded-xl px-2 apple-body kit-text-secondary" aria-label={hasCopiedPhone ? 'Đã sao chép số điện thoại quản lý' : 'Sao chép số điện thoại quản lý'}><PhoneCall size={16} strokeWidth={1.7} /><span className="flex-1 text-left font-medium">{formatPhoneSpaced(contactPhone)}</span>{hasCopiedPhone ? <Check size={14} /> : <Copy size={13} />}</button>
-                <a href={`https://zalo.me/${contactPhone}`} target="_blank" rel="noopener noreferrer" className="kit-toolbar-control -mx-2 flex min-h-11 items-center gap-2.5 rounded-xl px-2 apple-body kit-text-secondary"><img src="/brand/zalo-logo.png" alt="" className="h-5 w-5 object-contain" /><span className="flex-1">Nhắn qua Zalo</span><ArrowUpRight size={14} /></a>
+                <button type="button" onClick={handleCopyPhone} className="kit-toolbar-control -mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center gap-2 rounded-xl px-2 apple-body kit-text-secondary" aria-label={hasCopiedPhone ? 'Đã sao chép số điện thoại quản lý' : 'Sao chép số điện thoại quản lý'}><PhoneCall size={16} strokeWidth={1.7} /><span className="flex-1 text-left font-medium">{formatPhoneSpaced(contactPhone)}</span>{hasCopiedPhone ? <Check size={14} /> : <Copy size={13} />}</button>
+                <a href={`https://zalo.me/${contactPhone}`} target="_blank" rel="noopener noreferrer" className="kit-toolbar-control -mx-2 flex min-h-11 items-center gap-2 rounded-xl px-2 apple-body kit-text-secondary"><img src="/brand/zalo-logo.png" alt="" className="h-5 w-5 object-contain" /><span className="flex-1">Nhắn qua Zalo</span><ArrowUpRight size={14} /></a>
               </>}
             </div>
 

@@ -83,10 +83,10 @@ export function DocumentActions({ doc, downloadLabel = 'Tải PDF', className = 
   };
 
   return (
-    <div className={`flex flex-col gap-1.5 ${className}`}>
+    <div className={`flex flex-col gap-1 ${className}`}>
       <div className="flex flex-wrap items-center gap-2">
         {canPrintDocuments && (
-          <button type="button" disabled={!doc || busy} onClick={() => run(() => printDocument(doc!))} className={`${dark ? 'primary-button' : 'soft-button'} min-h-11 px-4 py-2.5`}>
+          <button type="button" disabled={!doc || busy} onClick={() => run(() => printDocument(doc!))} className={`${dark ? 'primary-button' : 'soft-button'} min-h-11 px-4 py-3`}>
             <Printer size={16} />
             <span>In</span>
           </button>
@@ -96,7 +96,7 @@ export function DocumentActions({ doc, downloadLabel = 'Tải PDF', className = 
             const result = await saveDocument(doc!);
             if (result.message) setMessage({ ok: result.ok, text: result.message });
           })}
-          className="primary-button min-h-11 px-4 py-2.5">
+          className="primary-button min-h-11 px-4 py-3">
           <Download size={16} />
           <span>{busy ? 'Đang tạo PDF…' : downloadLabel}</span>
         </button>

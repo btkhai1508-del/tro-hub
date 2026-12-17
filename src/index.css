@@ -215,8 +215,8 @@
   .liquid-chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    padding: 0.4rem 0.75rem;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
     border-radius: 999px;
     background: var(--liquid-fill-subtle);
     border: 1px solid var(--liquid-edge);
@@ -254,17 +254,17 @@
   .dark .primary-button { background: linear-gradient(180deg, #ffffff, #dedede); color: #171717; }
   .soft-button:disabled, .primary-button:disabled { opacity: 0.5; transform: none; box-shadow: none; }
   .apple-grouped-list { overflow: hidden; }
-  .apple-grouped-row { padding: 1rem 1.125rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--liquid-stroke); }
+  .apple-grouped-row { padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--liquid-stroke); }
   .apple-grouped-row:last-child { border-bottom: none; }
   .badge-unpaid, .badge-paid {
     border-radius: 999px;
-    padding: 0.35rem 0.65rem;
+    padding: 0.25rem 0.75rem;
     font-size: 0.75rem;
     line-height: 1.3;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.25rem;
     white-space: nowrap;
   }
   .badge-unpaid { background: #fff1ed; color: #b94827; border: 1px solid #f8d9ca; }

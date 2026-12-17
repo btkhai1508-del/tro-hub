@@ -40,10 +40,10 @@ export function Home() {
                 <span className="glass-icon h-11 w-11 rounded-[16px] text-neutral-700 dark:text-neutral-300 icon-plate"><IconWallet3D size={48} /></span>
                 <div>
                   <h2 className="kit-card-heading apple-title2 apple-strong">Chi phí phòng thuê</h2>
-                  <p className="mt-0.5 apple-callout kit-text-secondary">{unpaid.length > 1 ? `${unpaid.length} hoá đơn chưa thanh toán` : currentInvoice ? `Kỳ tháng ${currentInvoice.month}` : 'Chưa có dữ liệu tháng này'}</p>
+                  <p className="mt-1 apple-callout kit-text-secondary">{unpaid.length > 1 ? `${unpaid.length} hoá đơn chưa thanh toán` : currentInvoice ? `Kỳ tháng ${currentInvoice.month}` : 'Chưa có dữ liệu tháng này'}</p>
                 </div>
               </div>
-              {currentInvoice && <span className={cn('inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 apple-callout font-medium', isPaid ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : isPending ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'bg-neutral-500/10 text-neutral-700 dark:text-neutral-300')}>
+              {currentInvoice && <span className={cn('inline-flex items-center gap-1 rounded-full px-3 py-2 apple-callout font-medium', isPaid ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : isPending ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300' : 'bg-neutral-500/10 text-neutral-700 dark:text-neutral-300')}>
                 {isPaid ? <CheckCircle2 size={14} /> : <Clock3 size={14} />}
                 {isPaid ? (paidDay(currentInvoice?.paidAt) ? `Đã thanh toán: ${paidDay(currentInvoice?.paidAt)}` : 'Đã thanh toán') : isPending ? 'Chờ xác nhận' : 'Chưa thanh toán'}
               </span>}
@@ -55,12 +55,12 @@ export function Home() {
                 <span data-stage="amount" className="apple-amount font-num">{(isUnpaid ? totalOwed : currentInvoice.total).toLocaleString('vi-VN')}</span>
                 <span className="apple-title2 font-normal kit-text-secondary">₫</span>
               </div> : null}
-              {currentInvoice && <p className="mt-3 flex flex-wrap items-center gap-1.5 apple-callout kit-text-secondary">
+              {currentInvoice && <p className="mt-3 flex flex-wrap items-center gap-1 apple-callout kit-text-secondary">
                 <Clock3 size={13} /> Hạn thanh toán: <span className="font-medium text-neutral-700 dark:text-neutral-200">{currentInvoice.dueDate || 'Chưa cập nhật'}</span>
               </p>}
             </div>
 
-            <div data-tutorial="billing-pay-btn" className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 border-t border-neutral-900/[0.06] dark:border-white/[0.08] pt-5">
+            <div data-tutorial="billing-pay-btn" className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 border-t border-neutral-900/[0.06] dark:border-white/[0.08] pt-5">
               {isUnpaid && <button type="button" onClick={() => navigate(`/payment?invoiceId=${currentInvoice.id}`)} className="primary-button min-h-12 px-5 flex items-center justify-center gap-2 text-sm w-full sm:w-auto font-semibold cursor-pointer">
                 {paymentGateStatus === 'STOP' ? <LockKeyhole size={16} /> : <CreditCard size={16} />}
                 {paymentGateStatus === 'STOP' ? 'Thông tin thanh toán' : 'Thanh toán ngay'}

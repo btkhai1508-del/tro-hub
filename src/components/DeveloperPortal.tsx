@@ -159,14 +159,14 @@ export function DeveloperPortal() {
             <h1 className="apple-title1 font-bold kit-text-primary truncate">Cung cấp dịch vụ</h1>
           </div>
           <div className="flex shrink-0 gap-2">
-          <button type="button" onClick={() => setPasswordOpen(true)} aria-label="Đổi mật khẩu" className="soft-button min-h-11 min-w-11 px-3 inline-flex items-center justify-center gap-1.5 text-sm font-semibold">
+          <button type="button" onClick={() => setPasswordOpen(true)} aria-label="Đổi mật khẩu" className="soft-button min-h-11 min-w-11 px-3 inline-flex items-center justify-center gap-1 text-sm font-semibold">
             <KeyRound size={16} /> <span className="hidden sm:inline">Mật khẩu</span>
           </button>
           <button
             type="button"
             onClick={() => { logoutUser(); navigate('/login'); }}
             aria-label="Đăng xuất"
-            className="soft-button min-h-11 min-w-11 shrink-0 px-3 inline-flex items-center justify-center gap-1.5 text-sm font-semibold"
+            className="soft-button min-h-11 min-w-11 shrink-0 px-3 inline-flex items-center justify-center gap-1 text-sm font-semibold"
             title={profile.name}
           >
             <LogOut size={16} /> <span className="hidden sm:inline">Đăng xuất</span>
@@ -178,7 +178,7 @@ export function DeveloperPortal() {
           {([['Chủ trọ', String(totals.landlords)], ['Căn', String(totals.houses)], ['Phòng', String(totals.rooms)], ['Phí/tháng', money(totals.fee)]] as const).map(([label, value], i) => (
             <div key={label} className={cn('min-w-0 px-2 text-center', i > 0 && 'border-l border-black/[0.08] dark:border-white/[0.1]')}>
               <dt className="text-[11px] font-semibold uppercase tracking-wide kit-text-secondary truncate">{label}</dt>
-              <dd className="mt-0.5 text-base sm:text-xl font-bold kit-text-primary font-num truncate">{value}</dd>
+              <dd className="mt-1 text-base sm:text-xl font-bold kit-text-primary font-num truncate">{value}</dd>
             </div>
           ))}
         </dl>
@@ -275,14 +275,14 @@ export function DeveloperPortal() {
                     {open && (
                       <div className="space-y-4 px-2 pb-4">
                         <div className="flex flex-wrap gap-2">
-                          <button type="button" onClick={() => navigate(`/developer/chu-tro/${l.id}`)} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+                          <button type="button" onClick={() => navigate(`/developer/chu-tro/${l.id}`)} className="soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold">
                             <Pencil size={14} /> Sửa
                           </button>
-                          <button type="button" onClick={() => toggleLock(l)} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+                          <button type="button" onClick={() => toggleLock(l)} className="soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold">
                             {l.status === 'locked' ? <Unlock size={15} /> : <Lock size={15} />}
                             {l.status === 'locked' ? 'Mở khoá' : 'Khoá'}
                           </button>
-                          <button type="button" onClick={() => navigate(`/developer/chu-tro/${l.id}/can-moi`)} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+                          <button type="button" onClick={() => navigate(`/developer/chu-tro/${l.id}/can-moi`)} className="soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold">
                             <Plus size={16} /> Căn trọ
                           </button>
                         </div>
@@ -293,8 +293,8 @@ export function DeveloperPortal() {
                 {l.houses.length > 0 && (
                   <ul className="space-y-3">
                     {l.houses.map((h) => (
-                      <li key={h.id} className="flex flex-wrap items-start gap-2.5 sm:flex-nowrap">
-                        <Building2 size={16} className="mt-0.5 shrink-0 kit-text-secondary" />
+                      <li key={h.id} className="flex flex-wrap items-start gap-2 sm:flex-nowrap">
+                        <Building2 size={16} className="mt-1 shrink-0 kit-text-secondary" />
                         <div className="min-w-0 flex-1">
                           <p className="apple-body font-medium kit-text-primary">
                             {h.name} <span className="kit-text-secondary font-normal">· {h.abbreviation}{h.pay_no != null && <> · mã căn <span className="font-num">{pad3(h.pay_no)}</span></>}</span>
@@ -312,16 +312,16 @@ export function DeveloperPortal() {
                         </div>
                         {h.delete_after ? (
                           <div className="flex w-full shrink-0 flex-wrap justify-end gap-2 sm:w-auto">
-                            <button type="button" onClick={() => backup(h)} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+                            <button type="button" onClick={() => backup(h)} className="soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold">
                               <Download size={14} /> Sao lưu
                             </button>
-                            <button type="button" onClick={() => restore(h)} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+                            <button type="button" onClick={() => restore(h)} className="soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold">
                               <RotateCcw size={14} /> Khôi phục
                             </button>
                           </div>
                         ) : (
                           <div className="flex w-full shrink-0 flex-wrap justify-end gap-2 sm:w-auto">
-                            <button type="button" onClick={() => navigate(`/developer/can/${encodeURIComponent(h.id)}`)} aria-label={`Sửa căn ${h.name}`} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+                            <button type="button" onClick={() => navigate(`/developer/can/${encodeURIComponent(h.id)}`)} aria-label={`Sửa căn ${h.name}`} className="soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold">
                               <Pencil size={14} /> Sửa
                             </button>
                             <button type="button" onClick={() => setDeleteHouse(h)} aria-label={`Xoá căn ${h.name}`} className={deleteBtn}>
@@ -543,7 +543,7 @@ function DeveloperMfaCard() {
       {data ? (
         <ul className="mt-3 divide-y divide-neutral-200/70 dark:divide-white/10">
           {data.developers.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-1 py-2.5">
+            <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-1 py-3">
               <div className="min-w-0">
                 <p className="truncate text-[14px] font-semibold kit-text-primary">{r.name}{r.id === data.me && ' (bạn)'}</p>
                 <p className="text-[12.5px] kit-text-secondary">
@@ -689,7 +689,7 @@ function StorageCard() {
     return (data?.owners ?? []).filter((o) => !q || o.name.toLowerCase().includes(q) || o.phone.includes(q.replace(/\s/g, '')));
   }, [data, query]);
 
-  const btn = 'soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold disabled:opacity-50';
+  const btn = 'soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold disabled:opacity-50';
   const dangerBtn = (key: string) => cn(btn, armed === key && 'bg-rose-600 text-white');
 
   return (
@@ -796,14 +796,14 @@ function StorageCard() {
                       {rep.report?.warnings?.map((w) => <p key={w} className="mt-1 text-amber-700 dark:text-amber-300">{w}</p>)}
                       {rep.report && rep.report.tables.length > 0 && (
                         <table className="mt-2 w-full text-left font-num">
-                          <thead><tr className="kit-text-secondary"><th className="py-0.5 font-semibold">Bảng</th><th className="py-0.5 text-right font-semibold">D1</th><th className="py-0.5 text-right font-semibold">Kho riêng</th><th className="w-6" /></tr></thead>
+                          <thead><tr className="kit-text-secondary"><th className="py-1 font-semibold">Bảng</th><th className="py-1 text-right font-semibold">D1</th><th className="py-1 text-right font-semibold">Kho riêng</th><th className="w-6" /></tr></thead>
                           <tbody>
                             {rep.report.tables.map((t) => (
                               <tr key={t.table} className="border-t border-black/[0.06] dark:border-white/[0.08]">
-                                <td className="py-0.5">{t.table}</td>
-                                <td className="py-0.5 text-right">{t.d1Count}</td>
-                                <td className="py-0.5 text-right">{t.doCount}</td>
-                                <td className="py-0.5 text-right">{t.ok ? <Check size={13} className="inline text-emerald-600" /> : <X size={13} className="inline text-rose-600" />}</td>
+                                <td className="py-1">{t.table}</td>
+                                <td className="py-1 text-right">{t.d1Count}</td>
+                                <td className="py-1 text-right">{t.doCount}</td>
+                                <td className="py-1 text-right">{t.ok ? <Check size={13} className="inline text-emerald-600" /> : <X size={13} className="inline text-rose-600" />}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -848,14 +848,14 @@ function Dialog({ title, subtitle, onClose, busy, children, footer }: {
         <div className="flex items-start justify-between gap-3 px-5 pt-5 sm:px-6">
           <div className="min-w-0">
             <h2 id="dev-dialog-title" className="apple-title2 font-semibold kit-text-primary">{title}</h2>
-            {subtitle && <p className="apple-callout kit-text-secondary mt-0.5">{subtitle}</p>}
+            {subtitle && <p className="apple-callout kit-text-secondary mt-1">{subtitle}</p>}
           </div>
           <button type="button" onClick={onClose} disabled={busy} aria-label="Đóng" className="soft-button h-11 w-11 shrink-0 inline-flex items-center justify-center">
             <X size={18} />
           </button>
         </div>
         <div className="kit-dialog-body min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6">{children}</div>
-        <div className="kit-dialog-footer flex gap-2.5 border-t border-black/[0.06] px-5 pt-4 dark:border-white/[0.08] sm:px-6">{footer}</div>
+        <div className="kit-dialog-footer flex gap-2 border-t border-black/[0.06] px-5 pt-4 dark:border-white/[0.08] sm:px-6">{footer}</div>
       </div>
     </div>
   );
@@ -880,15 +880,15 @@ function EditorPage({ title, subtitle, onClose, busy, children, footer }: {
   }, []);
   return (
     <main className="relative z-10 mx-auto w-full max-w-3xl px-4 pb-16 pt-4 sm:pt-8">
-      <button type="button" onClick={onClose} disabled={busy} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+      <button type="button" onClick={onClose} disabled={busy} className="soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold">
         <ChevronLeft size={17} /> Quay lại
       </button>
       <header className="mt-4 mb-4 min-w-0">
         <h1 ref={heading} tabIndex={-1} className="apple-title1 font-bold kit-text-primary outline-none">{title}</h1>
-        {subtitle && <p className="apple-callout kit-text-secondary mt-0.5">{subtitle}</p>}
+        {subtitle && <p className="apple-callout kit-text-secondary mt-1">{subtitle}</p>}
       </header>
       <section className="liquid-panel radius-panel p-4 sm:p-6">{children}</section>
-      {footer && <div className="mt-4 flex gap-2.5">{footer}</div>}
+      {footer && <div className="mt-4 flex gap-2">{footer}</div>}
     </main>
   );
 }
@@ -1151,7 +1151,7 @@ function LandlordEditDialog({ landlord, onClose, onChanged, onOpenDelete }: { la
         ) : (
           <p className="apple-callout kit-text-secondary">Khi chủ trọ quên mật khẩu hoặc nghi bị lộ: tạo mật khẩu tạm, mọi thiết bị của họ bị đăng xuất ngay.</p>
         )}
-        <button type="button" disabled={busy} onClick={reset} className={cn('soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold', confirm === 'reset' && 'text-rose-600')}>
+        <button type="button" disabled={busy} onClick={reset} className={cn('soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold', confirm === 'reset' && 'text-rose-600')}>
           <KeyRound size={15} /> {confirm === 'reset' ? 'Bấm lần nữa: mật khẩu cũ sẽ ngừng' : 'Đặt lại mật khẩu'}
         </button>
       </div>
@@ -1169,7 +1169,7 @@ function LandlordEditDialog({ landlord, onClose, onChanged, onOpenDelete }: { la
           </button>
         )}
         {canDelete && (
-          <button type="button" disabled={busy} onClick={remove} className={cn('soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold', confirm === 'delete' && 'text-rose-600')}>
+          <button type="button" disabled={busy} onClick={remove} className={cn('soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold', confirm === 'delete' && 'text-rose-600')}>
             <Trash2 size={15} /> {confirm === 'delete' ? 'Bấm lần nữa để xoá hẳn' : 'Xoá chủ trọ'}
           </button>
         )}
@@ -1369,25 +1369,25 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
       busy={busy}
       footer={
         <>
-          <button type="button" onClick={() => (step ? (setError(''), setStep(step - 1)) : onClose())} disabled={busy} className="soft-button min-h-11 flex-1 px-4 inline-flex items-center justify-center gap-1.5">
+          <button type="button" onClick={() => (step ? (setError(''), setStep(step - 1)) : onClose())} disabled={busy} className="soft-button min-h-11 flex-1 px-4 inline-flex items-center justify-center gap-1">
             {step ? <><ChevronLeft size={17} /> Quay lại</> : 'Huỷ'}
           </button>
           <button
             type="button"
             onClick={isLast ? submit : next}
             disabled={busy}
-            className="primary-button min-h-11 flex-1 px-4 font-semibold inline-flex items-center justify-center gap-1.5"
+            className="primary-button min-h-11 flex-1 px-4 font-semibold inline-flex items-center justify-center gap-1"
           >
             {isLast ? <><Check size={17} /> {busy ? 'Đang tạo…' : `Tạo căn trọ (${rooms.length} phòng)`}</> : <>Tiếp <ChevronRight size={17} /></>}
           </button>
         </>
       }
     >
-      <ol className="mb-5 grid grid-cols-4 gap-1.5" aria-label="Các bước">
+      <ol className="mb-5 grid grid-cols-4 gap-1" aria-label="Các bước">
         {STEPS.map((label, i) => (
           <li key={label} aria-current={i === step ? 'step' : undefined}>
             <div className={cn('h-1 rounded-full', i <= step ? 'bg-neutral-900 dark:bg-white' : 'bg-black/10 dark:bg-white/15')} />
-            <p className={cn('mt-1.5 text-[13px] leading-[18px] truncate', i === step ? 'kit-text-primary font-semibold' : 'kit-text-secondary')}>
+            <p className={cn('mt-1 text-[13px] leading-[18px] truncate', i === step ? 'kit-text-primary font-semibold' : 'kit-text-secondary')}>
               {i + 1}. {label}
             </p>
           </li>
@@ -1485,7 +1485,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
               return (
                 <div key={floor} className="border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
                   <p className="text-[13px] leading-[18px] font-semibold kit-text-secondary mb-2">{floorLabel(floor, ground && scheme === 'floor')}</p>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-1">
                     {rooms.filter((r) => r.floor === floor).map((r) => (
                       <button
                         key={r.key}
@@ -1493,7 +1493,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
                         onClick={() => setEditing(editing === r.key ? null : r.key)}
                         aria-pressed={editing === r.key}
                         className={cn(
-                          'min-h-11 min-w-[64px] rounded-xl border px-2.5 text-left transition-colors',
+                          'min-h-11 min-w-[64px] rounded-xl border px-3 text-left transition-colors',
                           duplicates.has(r.name) ? 'border-rose-500 text-rose-600' : 'border-black/10 dark:border-white/15',
                           editing === r.key ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900' : 'kit-text-primary hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                         )}
@@ -1525,7 +1525,7 @@ function HouseWizard({ landlord, onClose, onCreated }: { landlord: Landlord; onC
         <div className="space-y-5">
           <ModulePicker catalog={catalog} value={picked} onChange={setModules} rooms={rooms.length} />
 
-          <dl className="border-t border-black/[0.06] pt-4 dark:border-white/[0.08] grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 apple-callout">
+          <dl className="border-t border-black/[0.06] pt-4 dark:border-white/[0.08] grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 apple-callout">
             <dt className="kit-text-secondary">Căn trọ</dt>
             <dd className="kit-text-primary font-medium">{name} · {abbr}</dd>
             <dt className="kit-text-secondary">Địa chỉ</dt>
@@ -1595,7 +1595,7 @@ function ModulePicker({ catalog, value, onChange, rooms }: { catalog: ServiceMod
           const on = Boolean(m.core) || value.includes(m.key);
           return (
             <li key={m.key}>
-              <label className={cn('flex min-h-12 items-center gap-3 py-1.5', m.core ? 'cursor-default' : 'cursor-pointer')}>
+              <label className={cn('flex min-h-12 items-center gap-3 py-2', m.core ? 'cursor-default' : 'cursor-pointer')}>
                 <input type="checkbox" className="h-5 w-5 shrink-0" checked={on} disabled={Boolean(m.core)} onChange={() => toggle(m.key)} />
                 <span className="min-w-0 flex-1 apple-body kit-text-primary">
                   {m.label}
@@ -1798,7 +1798,7 @@ function HouseDeleteDialog({ house, onClose, onDone }: { house: Pick<House, 'id'
             onClick={remove}
             disabled={busy}
             aria-label={`Xoá căn ${house.name}`}
-            className={cn('min-h-11 flex-1 rounded-2xl px-4 text-sm font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50', armed ? 'bg-rose-600 text-white' : 'soft-button text-rose-600')}
+            className={cn('min-h-11 flex-1 rounded-2xl px-4 text-sm font-semibold inline-flex items-center justify-center gap-1 disabled:opacity-50', armed ? 'bg-rose-600 text-white' : 'soft-button text-rose-600')}
           >
             <Trash2 size={15} /> {busy ? 'Đang xoá…' : houseDeleteLabel(mode, armed)}
           </button>
@@ -1811,7 +1811,7 @@ function HouseDeleteDialog({ house, onClose, onDone }: { house: Pick<House, 'id'
           type="button"
           disabled={busy}
           onClick={async () => { const problem = await downloadBackup(house.id); setNotice(problem ? { ok: false, text: problem } : { ok: true, text: 'Đã tải bản sao lưu.' }); }}
-          className="soft-button min-h-11 px-4 text-sm font-semibold inline-flex items-center gap-1.5"
+          className="soft-button min-h-11 px-4 text-sm font-semibold inline-flex items-center gap-1"
         >
           <Download size={15} /> Tải sao lưu
         </button>
@@ -1821,7 +1821,7 @@ function HouseDeleteDialog({ house, onClose, onDone }: { house: Pick<House, 'id'
   );
 }
 
-const deleteBtn = 'min-h-11 shrink-0 rounded-2xl border border-rose-500/50 px-3 text-sm font-semibold text-rose-600 inline-flex items-center gap-1.5 transition-colors hover:bg-rose-500/10 disabled:opacity-50 dark:text-rose-400';
+const deleteBtn = 'min-h-11 shrink-0 rounded-2xl border border-rose-500/50 px-3 text-sm font-semibold text-rose-600 inline-flex items-center gap-1 transition-colors hover:bg-rose-500/10 disabled:opacity-50 dark:text-rose-400';
 
 /**
  * "Xoá chủ trọ" box: deletes only the landlord. Houses are deleted from the list (Xoá beside each house's Sửa);
@@ -1869,8 +1869,8 @@ function LandlordDeleteDialog({ landlord, onClose, onDeleted, onLock }: {
             </p>
             <ul className="space-y-2">
               {landlord.houses.map((h) => (
-                <li key={h.id} className="flex items-start gap-2.5 rounded-2xl bg-black/[0.03] p-3 dark:bg-white/[0.05]">
-                  <Building2 size={16} className="mt-0.5 shrink-0 kit-text-secondary" />
+                <li key={h.id} className="flex items-start gap-2 rounded-2xl bg-black/[0.03] p-3 dark:bg-white/[0.05]">
+                  <Building2 size={16} className="mt-1 shrink-0 kit-text-secondary" />
                   <div className="min-w-0 flex-1">
                     <p className="apple-body font-medium kit-text-primary">{h.name} <span className="kit-text-secondary font-normal">· {h.abbreviation}</span></p>
                     <p className="text-[13px] leading-[18px] kit-text-secondary font-num">{h.room_count} phòng · {h.resident_count} người ở</p>
@@ -1895,7 +1895,7 @@ function LandlordDeleteDialog({ landlord, onClose, onDeleted, onLock }: {
               disabled={busy}
               onClick={remove}
               aria-label={`Xoá chủ trọ ${landlord.full_name}`}
-              className={cn('min-h-11 rounded-2xl px-4 text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-50', armed ? 'bg-rose-600 text-white' : 'border border-rose-500/50 text-rose-600 hover:bg-rose-500/10 dark:text-rose-400')}
+              className={cn('min-h-11 rounded-2xl px-4 text-sm font-semibold inline-flex items-center gap-1 disabled:opacity-50', armed ? 'bg-rose-600 text-white' : 'border border-rose-500/50 text-rose-600 hover:bg-rose-500/10 dark:text-rose-400')}
             >
               <Trash2 size={15} /> {busy ? 'Đang xoá…' : armed ? 'Bấm lần nữa để xoá hẳn' : 'Xoá chủ trọ'}
             </button>
@@ -2078,7 +2078,7 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
                 type="button"
                 onClick={async () => { const problem = await downloadBackup(houseId); setNotice(problem ? { ok: false, text: problem } : { ok: true, text: 'Đã tải bản sao lưu.' }); }}
                 disabled={busy}
-                className="soft-button min-h-11 px-4 text-sm font-semibold inline-flex items-center gap-1.5"
+                className="soft-button min-h-11 px-4 text-sm font-semibold inline-flex items-center gap-1"
               >
                 <Download size={15} /> Tải sao lưu
               </button>
@@ -2086,7 +2086,7 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
                 type="button"
                 onClick={deleteHouse}
                 disabled={busy}
-                className={cn('min-h-11 rounded-2xl px-4 text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-50', confirmHouseDelete ? 'bg-rose-600 text-white' : 'soft-button text-rose-600')}
+                className={cn('min-h-11 rounded-2xl px-4 text-sm font-semibold inline-flex items-center gap-1 disabled:opacity-50', confirmHouseDelete ? 'bg-rose-600 text-white' : 'soft-button text-rose-600')}
               >
                 <Trash2 size={15} /> {houseDeleteLabel(deleteMode, confirmHouseDelete)}
               </button>
@@ -2109,7 +2109,7 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
             return (
               <div key={label} className="border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
                 <p className="text-[13px] leading-[18px] font-semibold kit-text-secondary mb-2">{label}</p>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1">
                   {onFloor.map((r) => (
                     <button
                       key={r.id}
@@ -2117,7 +2117,7 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
                       onClick={() => pick(r)}
                       aria-pressed={selected === r.id}
                       className={cn(
-                        'min-h-11 min-w-[64px] rounded-xl border border-black/10 px-2.5 text-left transition-colors dark:border-white/15',
+                        'min-h-11 min-w-[64px] rounded-xl border border-black/10 px-3 text-left transition-colors dark:border-white/15',
                         selected === r.id ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900' : 'kit-text-primary hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                       )}
                     >
@@ -2131,7 +2131,7 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
                       onClick={() => addRoom(floor)}
                       disabled={busy}
                       aria-label={`Thêm phòng ở ${label}`}
-                      className="min-h-11 min-w-[64px] rounded-xl border border-dashed border-black/20 px-2.5 kit-text-secondary inline-flex items-center justify-center gap-1 text-sm font-semibold dark:border-white/25"
+                      className="min-h-11 min-w-[64px] rounded-xl border border-dashed border-black/20 px-3 kit-text-secondary inline-flex items-center justify-center gap-1 text-sm font-semibold dark:border-white/25"
                     >
                       <Plus size={15} /> Phòng
                     </button>
@@ -2154,7 +2154,7 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
                       </Field>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <button type="button" onClick={() => saveRoom(editing)} disabled={busy} className="primary-button min-h-11 px-4 text-sm font-semibold inline-flex items-center gap-1.5">
+                      <button type="button" onClick={() => saveRoom(editing)} disabled={busy} className="primary-button min-h-11 px-4 text-sm font-semibold inline-flex items-center gap-1">
                         <Check size={15} /> Lưu
                       </button>
                       <button type="button" onClick={() => setSelected(null)} disabled={busy} className="soft-button min-h-11 px-4 text-sm font-semibold">Huỷ</button>
@@ -2163,7 +2163,7 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
                         onClick={() => deleteRoom(editing)}
                         disabled={busy || editing.occupants > 0}
                         title={editing.occupants > 0 ? 'Phòng đang có người ở' : undefined}
-                        className={cn('min-h-11 rounded-2xl px-4 text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-50', confirmDelete ? 'bg-rose-600 text-white' : 'soft-button text-rose-600')}
+                        className={cn('min-h-11 rounded-2xl px-4 text-sm font-semibold inline-flex items-center gap-1 disabled:opacity-50', confirmDelete ? 'bg-rose-600 text-white' : 'soft-button text-rose-600')}
                       >
                         <Trash2 size={15} /> {confirmDelete ? `Bấm lần nữa để xoá ${editing.name}` : 'Xoá phòng'}
                       </button>
@@ -2177,11 +2177,11 @@ function HouseEditor({ houseId, onClose, onDeleted }: { houseId: string; onClose
             );
           })}
           <div className="flex flex-wrap gap-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.08]">
-            <button type="button" onClick={addFloor} disabled={busy || floors >= 50} className="soft-button min-h-11 px-4 text-sm font-semibold inline-flex items-center gap-1.5">
+            <button type="button" onClick={addFloor} disabled={busy || floors >= 50} className="soft-button min-h-11 px-4 text-sm font-semibold inline-flex items-center gap-1">
               <Plus size={15} /> Thêm tầng
             </button>
             {topFloorEmpty && (
-              <button type="button" onClick={removeFloor} disabled={busy} className="soft-button min-h-11 px-4 text-sm font-semibold text-rose-600 inline-flex items-center gap-1.5">
+              <button type="button" onClick={removeFloor} disabled={busy} className="soft-button min-h-11 px-4 text-sm font-semibold text-rose-600 inline-flex items-center gap-1">
                 <Trash2 size={15} /> Bỏ tầng {floors} (đang trống)
               </button>
             )}
@@ -2253,7 +2253,7 @@ function BillingCard() {
         </div>
         <div className="flex gap-2">
           <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className={cn(inputClass, 'w-auto font-num')} aria-label="Tháng" />
-          <button type="button" onClick={() => setSettingsOpen(true)} className="soft-button min-h-11 shrink-0 whitespace-nowrap px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+          <button type="button" onClick={() => setSettingsOpen(true)} className="soft-button min-h-11 shrink-0 whitespace-nowrap px-3 inline-flex items-center gap-1 text-sm font-semibold">
             <Settings size={16} /> Cài đặt
           </button>
         </div>
@@ -2311,11 +2311,11 @@ function BillingCard() {
               </p>
             </div>
             <div className="flex shrink-0 gap-2">
-              <button type="button" onClick={() => setQrFor(inv)} disabled={!ready} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold disabled:opacity-50">
+              <button type="button" onClick={() => setQrFor(inv)} disabled={!ready} className="soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold disabled:opacity-50">
                 <QrCode size={15} /> QR
               </button>
               {inv.status === 'unpaid' && (
-                <button type="button" onClick={() => simulate(inv)} disabled={busy} title="Chạy đúng luồng webhook với một giao dịch giả, không có tiền thật" className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+                <button type="button" onClick={() => simulate(inv)} disabled={busy} title="Chạy đúng luồng webhook với một giao dịch giả, không có tiền thật" className="soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold">
                   <Zap size={15} /> Giả lập chuyển khoản
                 </button>
               )}
@@ -2327,7 +2327,7 @@ function BillingCard() {
       {data && data.events.length > 0 && (
         <details className="mt-4 border-t border-black/[0.06] pt-4 dark:border-white/[0.08]">
           <summary className="cursor-pointer apple-headline kit-text-primary">Tiền về qua webhook SePay <span className="apple-callout font-normal kit-text-secondary">· {data.events.length} giao dịch gần nhất</span></summary>
-          <ul className="mt-2 space-y-1.5">
+          <ul className="mt-2 space-y-1">
             {data.events.map((e) => (
               <li key={e.sepay_id} className="flex items-start justify-between gap-3 apple-callout">
                 <span className="min-w-0 kit-text-secondary">
@@ -2346,7 +2346,7 @@ function BillingCard() {
       {data && data.payments.length > 0 && (
         <details className="mt-4 border-t border-black/[0.06] pt-4 dark:border-white/[0.08]">
           <summary className="cursor-pointer apple-headline kit-text-primary mb-2">Thanh toán phí dịch vụ <span className="apple-callout font-normal kit-text-secondary">· {data.payments.length} khoản gần nhất</span></summary>
-          <ul className="space-y-1.5">
+          <ul className="space-y-1">
             {data.payments.map((p) => (
               <li key={p.id} className="flex items-start justify-between gap-3 apple-callout">
                 <span className="min-w-0 kit-text-secondary">
@@ -2374,7 +2374,7 @@ function BillingCard() {
               alt={`Mã QR chuyển ${money(qrFor.amount - qrFor.received)} nội dung ${qrFor.code}`}
               className="w-56 h-auto rounded-xl bg-white p-2"
             />
-            <dl className="w-full grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 apple-callout">
+            <dl className="w-full grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 apple-callout">
               <dt className="kit-text-secondary">Ngân hàng</dt><dd className="kit-text-primary">{s.bankName}</dd>
               <dt className="kit-text-secondary">Số tài khoản</dt><dd className="kit-text-primary font-num">{s.accountNo}</dd>
               <dt className="kit-text-secondary">Nội dung</dt><dd className="kit-text-primary font-num font-bold">{qrFor.code}</dd>
@@ -2471,7 +2471,7 @@ function SepayLine({ status, manual, onOpen }: { status?: SepayStatus; manual?: 
   if (!connected && manual) {
     return (
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[13px] leading-[18px] kit-text-secondary inline-flex items-center gap-1.5 min-w-0">
+        <p className="text-[13px] leading-[18px] kit-text-secondary inline-flex items-center gap-1 min-w-0">
           <Landmark size={14} className="shrink-0" />
           <span className="truncate">
             {manual.lastEventAt
@@ -2479,7 +2479,7 @@ function SepayLine({ status, manual, onOpen }: { status?: SepayStatus; manual?: 
               : <><b className="text-amber-700 dark:text-amber-300">Chờ webhook đầu tiên</b> · key ••{manual.keyHint}</>}
           </span>
         </p>
-        <button type="button" onClick={onOpen} className="soft-button min-h-11 shrink-0 whitespace-nowrap px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+        <button type="button" onClick={onOpen} className="soft-button min-h-11 shrink-0 whitespace-nowrap px-3 inline-flex items-center gap-1 text-sm font-semibold">
           <Link2 size={14} /> SePay
         </button>
       </div>
@@ -2487,7 +2487,7 @@ function SepayLine({ status, manual, onOpen }: { status?: SepayStatus; manual?: 
   }
   return (
     <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-      <p className="text-[13px] leading-[18px] kit-text-secondary inline-flex items-center gap-1.5 min-w-0">
+      <p className="text-[13px] leading-[18px] kit-text-secondary inline-flex items-center gap-1 min-w-0">
         <Landmark size={14} className="shrink-0" />
         {connected
           ? <span className="truncate">
@@ -2497,7 +2497,7 @@ function SepayLine({ status, manual, onOpen }: { status?: SepayStatus; manual?: 
             </span>
           : <span>Chưa kết nối SePay</span>}
       </p>
-      <button type="button" onClick={onOpen} className="soft-button min-h-11 shrink-0 whitespace-nowrap px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+      <button type="button" onClick={onOpen} className="soft-button min-h-11 shrink-0 whitespace-nowrap px-3 inline-flex items-center gap-1 text-sm font-semibold">
         <Link2 size={14} /> {connected ? 'SePay' : 'Kết nối SePay'}
       </button>
     </div>
@@ -2598,7 +2598,7 @@ function ManualWebhookPanel({ landlord, webhookUrl, initial }: { landlord: Landl
           <Zap size={16} /> {manual ? (confirm === 'new' ? 'Bấm lần nữa: key cũ sẽ ngừng' : 'Tạo key mới') : 'Tạo URL và key'}
         </button>
         {manual && (
-          <button type="button" disabled={busy} onClick={remove} className={cn('soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold', confirm === 'delete' && 'text-rose-600')}>
+          <button type="button" disabled={busy} onClick={remove} className={cn('soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold', confirm === 'delete' && 'text-rose-600')}>
             <Trash2 size={14} /> {confirm === 'delete' ? 'Bấm lần nữa để xoá' : 'Xoá key'}
           </button>
         )}
@@ -2718,10 +2718,10 @@ function SepayDialog({ landlord, overview, onClose }: { landlord: Landlord; over
               : 'Chưa có webhook. Bấm Đồng bộ sau khi chủ trọ liên kết tài khoản ngân hàng.'}
           </p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={busy} onClick={refresh} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+            <button type="button" disabled={busy} onClick={refresh} className="soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold">
               <RefreshCw size={14} /> Đồng bộ
             </button>
-            <button type="button" disabled={busy} onClick={disconnect} className={cn('soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold', confirmOff && 'text-rose-600')}>
+            <button type="button" disabled={busy} onClick={disconnect} className={cn('soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold', confirmOff && 'text-rose-600')}>
               <Unplug size={14} /> {confirmOff ? 'Bấm lần nữa để ngắt' : 'Ngắt kết nối'}
             </button>
           </div>
@@ -2740,13 +2740,13 @@ function SepayDialog({ landlord, overview, onClose }: { landlord: Landlord; over
             <div className="space-y-2">
               <p className="rounded-2xl bg-black/[0.04] p-3 text-[13px] leading-[18px] font-num break-all kit-text-secondary dark:bg-white/[0.06]">{link}</p>
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={copy} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+                <button type="button" onClick={copy} className="soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold">
                   <Copy size={14} /> Chép link
                 </button>
-                <a href={link} target="_blank" rel="noopener noreferrer" className="primary-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+                <a href={link} target="_blank" rel="noopener noreferrer" className="primary-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold">
                   <Link2 size={14} /> Mở trang SePay
                 </a>
-                <button type="button" disabled={busy} onClick={refresh} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+                <button type="button" disabled={busy} onClick={refresh} className="soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold">
                   <RefreshCw size={14} /> Kiểm tra
                 </button>
               </div>
@@ -2813,7 +2813,7 @@ function BankHubBlock({ landlord }: { landlord: Landlord }) {
       {view?.configured && (
         <div className="mt-2 flex flex-wrap gap-2">
           {!company && (
-            <button type="button" disabled={busy} onClick={() => run('company', () => 'Đã tạo công ty Bank Hub.')} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+            <button type="button" disabled={busy} onClick={() => run('company', () => 'Đã tạo công ty Bank Hub.')} className="soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold">
               <Plus size={14} /> Tạo công ty Bank Hub
             </button>
           )}
@@ -2822,13 +2822,13 @@ function BankHubBlock({ landlord }: { landlord: Landlord }) {
               type="button"
               disabled={busy}
               onClick={() => run('link-token', (d) => { setHosted(d.hostedLinkUrl); window.open(d.hostedLinkUrl, '_blank', 'noopener,noreferrer'); return 'Đã tạo link liên kết ngân hàng (dùng một lần). Xong thì bấm Đồng bộ tài khoản.'; })}
-              className="primary-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold"
+              className="primary-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold"
             >
               <Link2 size={14} /> Mở liên kết ngân hàng
             </button>
           )}
           {company && (
-            <button type="button" disabled={busy} onClick={() => run('sync', (d) => `Đã đồng bộ ${d.count} tài khoản.`)} className="soft-button min-h-11 px-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+            <button type="button" disabled={busy} onClick={() => run('sync', (d) => `Đã đồng bộ ${d.count} tài khoản.`)} className="soft-button min-h-11 px-3 inline-flex items-center gap-1 text-sm font-semibold">
               <RefreshCw size={14} /> Đồng bộ tài khoản
             </button>
           )}

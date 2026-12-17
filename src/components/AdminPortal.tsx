@@ -183,7 +183,7 @@ function PersonGlyph({ filled }: { filled: boolean }) {
 function RoomOccupancy({ count, capacity }: { count: number; capacity: number }) {
   return (
     <div className="flex items-center gap-2" role="img" aria-label={`${count} trên ${capacity} người đang ở`}>
-      <span className="flex flex-wrap items-center gap-0.5">
+      <span className="flex flex-wrap items-center gap-1">
         {Array.from({ length: capacity }, (_, i) => <PersonGlyph key={i} filled={i < count} />)}
       </span>
       <span aria-hidden="true" className="font-num text-xs font-semibold text-neutral-600 dark:text-neutral-300 whitespace-nowrap">{count}/{capacity}</span>
@@ -268,7 +268,7 @@ function WorkerNotifTargets({ houses, target, onTarget, picked, onPicked }: {
                     type="button"
                     onClick={() => { playSound('click'); toggle(h.id, room); }}
                     className={cn(
-                      "px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 font-num",
+                      "px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 font-num",
                       has(h.id, room)
                         ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs"
                         : "bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 hover:border-neutral-400"
@@ -2104,7 +2104,7 @@ export function AdminPortal() {
       aria-label="Kỳ tháng"
       value={selectedMonth}
       onChange={e => setSelectedMonth(e.target.value)}
-      className="bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold text-xs p-2.5 rounded-xl border border-transparent dark:border-neutral-700 outline-none cursor-pointer"
+      className="bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold text-xs p-3 rounded-xl border border-transparent dark:border-neutral-700 outline-none cursor-pointer"
     >
       {months.map(m => <option key={m} value={m} className="bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white">Tháng {m}</option>)}
     </select>
@@ -2118,7 +2118,7 @@ export function AdminPortal() {
 
       {portalToast && (
         <div role={portalToast.type === 'error' ? 'alert' : 'status'}
-          className="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl depth-elevated-shadow backdrop-blur-md border flex items-center gap-2.5 text-sm font-semibold transition-all"
+          className="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl depth-elevated-shadow backdrop-blur-md border flex items-center gap-2 text-sm font-semibold transition-all"
           style={{
             backgroundColor: portalToast.type === 'error' ? 'rgba(239, 68, 68, 0.95)' : portalToast.type === 'success' ? 'rgba(16, 185, 129, 0.95)' : 'rgba(30, 41, 59, 0.95)',
             color: '#fff',
@@ -2137,7 +2137,7 @@ export function AdminPortal() {
         data-sidebar-labels={sidebarLabelPhase}
         className={cn(
           "hidden lg:flex flex-col fixed left-4 top-4 bottom-4 z-40 transition-all duration-300 ease-out select-none",
-          isSidebarCollapsed ? "w-[105px]" : "w-[260px]"
+          isSidebarCollapsed ? "w-[104px]" : "w-[260px]"
         )}
       >
         <div className={cn(
@@ -2181,9 +2181,9 @@ export function AdminPortal() {
                   <IconHome3D size={48} />
                 </div>
                 <div data-brand-copy className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1">
                     <span data-brand-title className="apple-title2 kit-text-primary block truncate whitespace-nowrap font-semibold">Trọ-Hub</span>
-                    <span className="admin-role-badge px-1.5 py-0.2 text-[10px] font-bold rounded-md font-num border uppercase">
+                    <span className="admin-role-badge px-2 py-0 text-[10px] font-bold rounded-md font-num border uppercase">
                       Admin
                     </span>
                   </div>
@@ -2197,7 +2197,7 @@ export function AdminPortal() {
             {/* Nav Items */}
             <nav className={cn(
               "w-full transition-all duration-300",
-              sidebarCollapsedLayout ? "flex flex-col items-center space-y-3" : "space-y-1.5"
+              sidebarCollapsedLayout ? "flex flex-col items-center space-y-3" : "space-y-1"
             )}>
               {[
                 { key: 'dashboard', label: 'Tổng quan', icon: NavigationHome },
@@ -2242,18 +2242,18 @@ export function AdminPortal() {
           </div>
 
           {/* Bottom Section: Controls & Logout */}
-          <div className="w-full space-y-2.5 pt-3 border-t border-neutral-900/5 dark:border-white/10">
+          <div className="w-full space-y-2 pt-3 border-t border-neutral-900/5 dark:border-white/10">
             {!sidebarCollapsedLayout ? (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {/* 1. Month Selector - 3D Glassmorphism Card with Functional Previous/Next Arrows */}
-                <div className="soft-surface p-2 sm:p-2.5 radius-card relative overflow-hidden group">
+                <div className="soft-surface p-2 sm:p-3 radius-card relative overflow-hidden group">
                   <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/80 dark:via-white/10 to-transparent" />
-                  <div className="flex items-center justify-between gap-1.5">
+                  <div className="flex items-center justify-between gap-1">
                     {/* Clickable Month Label with Dropdown Overlay */}
                     <div className="flex items-center gap-2 min-w-0 flex-1 relative cursor-pointer">
                       <NavIcons.Calendar size={18} className="text-neutral-900 dark:text-white shrink-0" />
                       <div className="min-w-0 flex-1">
-                        <span className="text-[9px] text-neutral-600 dark:text-neutral-200 uppercase tracking-wider block font-bold leading-none mb-0.5">
+                        <span className="text-[9px] text-neutral-600 dark:text-neutral-200 uppercase tracking-wider block font-bold leading-none mb-1">
                           Kỳ tháng
                         </span>
                         <div className="flex items-center gap-1">
@@ -2332,7 +2332,7 @@ export function AdminPortal() {
                   {!workerMode && <button
                     type="button"
                     onClick={() => loadTabContent(activeMenu, selectedMonth)}
-                    className="soft-surface h-10 px-2 radius-card relative overflow-hidden flex items-center justify-center gap-1.5 text-xs font-bold text-neutral-700 dark:text-neutral-200 hover:text-neutral-900 dark:hover:text-white transition-all cursor-pointer group"
+                    className="soft-surface h-10 px-2 radius-card relative overflow-hidden flex items-center justify-center gap-1 text-xs font-bold text-neutral-700 dark:text-neutral-200 hover:text-neutral-900 dark:hover:text-white transition-all cursor-pointer group"
                     title="Làm mới dữ liệu từ Google Sheets"
                   >
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/80 dark:via-white/10 to-transparent" />
@@ -2346,7 +2346,7 @@ export function AdminPortal() {
                   <div className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/80 dark:via-white/10 to-transparent" />
                   <div>
                     <p className="text-[10px] text-neutral-600 dark:text-neutral-200 font-bold uppercase tracking-wider">Cổng thanh toán</p>
-                    <p className={cn("text-xs font-black uppercase font-num mt-0.5", gateMixed ? "text-amber-600 dark:text-amber-400" : paymentGate === 'START' ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400")}>
+                    <p className={cn("text-xs font-black uppercase font-num mt-1", gateMixed ? "text-amber-600 dark:text-amber-400" : paymentGate === 'START' ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400")}>
                       {gateMixed ? 'Một số căn đang mở thu' : (paymentGate === 'START' ? 'Mở' : 'Tắt')}
                     </p>
                   </div>
@@ -2461,7 +2461,7 @@ export function AdminPortal() {
           ========================================================================= */}
       <main className={cn(
         "admin-workspace dock-clear flex-1 min-w-0 p-4 sm:p-6 md:p-7 lg:pb-6 min-h-screen relative z-10 w-auto",
-        isSidebarCollapsed ? "lg:ml-[137px]" : "lg:ml-[292px]"
+        isSidebarCollapsed ? "lg:ml-[136px]" : "lg:ml-[292px]"
       )}>
 
         {/* Welcome Header */}
@@ -2494,11 +2494,11 @@ export function AdminPortal() {
                 <ChevronLeft size={13} className="stroke-[2.5]" />
               </button>
 
-              <div className="relative flex min-h-11 min-w-0 flex-1 items-center gap-1.5 px-1 cursor-pointer">
+              <div className="relative flex min-h-11 min-w-0 flex-1 items-center gap-1 px-1 cursor-pointer">
                 <Calendar size={15} className="text-neutral-900 dark:text-white shrink-0" />
                 <div>
                   <span className="text-[9px] text-neutral-600 uppercase tracking-wider block font-semibold leading-none dark:text-neutral-300">Kỳ tháng</span>
-                  <div className="flex items-center gap-0.5">
+                  <div className="flex items-center gap-1">
                     <span className="text-xs font-bold text-neutral-900 dark:text-neutral-100">{selectedMonth}</span>
                     <ChevronDown size={11} className="text-neutral-900 dark:text-white shrink-0" />
                   </div>
@@ -2539,7 +2539,7 @@ export function AdminPortal() {
                 playSound('click');
                 toggleTheme();
               }}
-              className="admin-header-theme soft-button min-h-11 px-3 rounded-2xl flex items-center gap-1.5 text-neutral-700 dark:text-neutral-200 text-xs font-semibold cursor-pointer"
+              className="admin-header-theme soft-button min-h-11 px-3 rounded-2xl flex items-center gap-1 text-neutral-700 dark:text-neutral-200 text-xs font-semibold cursor-pointer"
               title={`Chế độ màn hình: ${mode === 'light' ? 'Chế độ Sáng' : mode === 'dark' ? 'Chế độ Tối' : 'Tự động (Theo giờ)'}`}
             >
               {mode === 'light' ? (
@@ -2586,7 +2586,7 @@ export function AdminPortal() {
         </div>}
 
         {activeMenu === 'utilities' && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 mb-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mb-6">
             {[
               { key: 'accountManagement', label: 'Quản lý tài khoản', icon: IconProfile3D },
               { key: 'createNotification', label: 'Tạo thông báo', icon: IconNotification3D },
@@ -2606,7 +2606,7 @@ export function AdminPortal() {
                     playSound('click');
                     setActiveMenu(item.key as any);
                   }}
-                  className="admin-utility-card soft-card p-4 min-h-28 flex flex-col items-center justify-center gap-2.5 text-xs sm:text-sm font-semibold text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:border-neutral-400/80 transition-all cursor-pointer relative group"
+                  className="admin-utility-card soft-card p-4 min-h-28 flex flex-col items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:border-neutral-400/80 transition-all cursor-pointer relative group"
                 >
                   <div className="transition-transform duration-200">
                     <Icon size={42} />
@@ -2624,7 +2624,7 @@ export function AdminPortal() {
                 logoutUser();
                 navigate('/login');
               }}
-              className="admin-utility-card soft-card p-4 min-h-28 flex flex-col items-center justify-center gap-2.5 text-xs sm:text-sm font-semibold text-rose-600 hover:bg-rose-50/50 dark:hover:bg-rose-950/20 hover:border-rose-300 transition-all cursor-pointer group"
+              className="admin-utility-card soft-card p-4 min-h-28 flex flex-col items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-rose-600 hover:bg-rose-50/50 dark:hover:bg-rose-950/20 hover:border-rose-300 transition-all cursor-pointer group"
             >
               <div className="transition-transform duration-200">
                 <IconLogout3D size={42} />
@@ -2636,7 +2636,7 @@ export function AdminPortal() {
 
         {rowPop && activeMenu === 'billing' && createPortal(
           rowPop.kind === 'menu' ? (
-            <div role="menu" style={{ left: Math.min(rowPop.x, window.innerWidth - 220), top: Math.min(rowPop.y, window.innerHeight - 110) }} className="kit-popover fixed z-[95] w-52 p-1.5 text-sm font-semibold" onClick={(e) => e.stopPropagation()}>
+            <div role="menu" style={{ left: Math.min(rowPop.x, window.innerWidth - 220), top: Math.min(rowPop.y, window.innerHeight - 110) }} className="kit-popover fixed z-[95] w-52 p-2 text-sm font-semibold" onClick={(e) => e.stopPropagation()}>
               <button role="menuitem" type="button" className="flex min-h-10 w-full cursor-pointer items-center rounded-xl px-3 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800" onClick={() => { const it = rowPop.item; setRowPop(null); openBillingInvoice(it); }}>Xem chi tiết hoá đơn</button>
               {selectionOn && <button role="menuitem" type="button" className="flex min-h-10 w-full cursor-pointer items-center rounded-xl px-3 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800" onClick={() => { const it = rowPop.item; setRowPop(null); togglePicked(it); }}>{pickedBilling.has(billingKey(rowPop.item)) ? 'Bỏ chọn phòng' : 'Chọn phòng'}</button>}
             </div>
@@ -2644,10 +2644,10 @@ export function AdminPortal() {
             <div role="tooltip" style={{ left: Math.min(rowPop.x + 14, window.innerWidth - 270), top: Math.min(rowPop.y + 14, window.innerHeight - 250) }} className="kit-popover pointer-events-none fixed z-[95] w-64 p-3 text-xs">
               <p className="mb-2 font-bold text-neutral-900 dark:text-white">Phòng {rowPop.item.roomName || rowPop.item.room}{rowPop.item.name ? ` · ${rowPop.item.name}` : ''}</p>
               {([['Tiền phòng', rowPop.item.tienPhong], ['Điện', rowPop.item.tienDien], ['Nước', rowPop.item.tienNuoc], ['Rác', rowPop.item.tienRac], ['Net', rowPop.item.tienNet], ['Xe', rowPop.item.tienXe]] as [string, number][]).filter(([, v]) => v).map(([label, v]) => (
-                <div key={label} className="flex justify-between py-0.5 text-neutral-700 dark:text-neutral-200"><span>{label}</span><span className="tabular-nums">{fmt(v)} đ</span></div>
+                <div key={label} className="flex justify-between py-1 text-neutral-700 dark:text-neutral-200"><span>{label}</span><span className="tabular-nums">{fmt(v)} đ</span></div>
               ))}
-              <div className="mt-1 flex justify-between border-t border-neutral-200 pt-1.5 font-bold text-neutral-900 dark:border-neutral-700 dark:text-white"><span>Tổng cộng</span><span className="tabular-nums">{fmt(rowPop.item.tongTien)} đ</span></div>
-              <p className="mt-1.5 text-neutral-500 dark:text-neutral-400">{rowPop.item.paymentStatus === 'paid' ? `Đã đóng${rowPop.item.paidAt ? ` ngày ${paidDay(rowPop.item.paidAt)}` : ''}` : rowPop.item.draft ? 'Chưa tạo hoá đơn' : 'Chưa đóng'}</p>
+              <div className="mt-1 flex justify-between border-t border-neutral-200 pt-2 font-bold text-neutral-900 dark:border-neutral-700 dark:text-white"><span>Tổng cộng</span><span className="tabular-nums">{fmt(rowPop.item.tongTien)} đ</span></div>
+              <p className="mt-1 text-neutral-500 dark:text-neutral-400">{rowPop.item.paymentStatus === 'paid' ? `Đã đóng${rowPop.item.paidAt ? ` ngày ${paidDay(rowPop.item.paidAt)}` : ''}` : rowPop.item.draft ? 'Chưa tạo hoá đơn' : 'Chưa đóng'}</p>
             </div>
           ),
           document.body
@@ -2688,9 +2688,9 @@ export function AdminPortal() {
                   {/* Top row */}
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div className="flex items-start gap-4">
-                      <IconWallet3D size={52} className="shrink-0 drop-shadow-xs mt-0.5" />
+                      <IconWallet3D size={52} className="shrink-0 drop-shadow-xs mt-1" />
                       <div>
-                        <div className="flex items-center gap-2 mb-1.5">
+                        <div className="flex items-center gap-2 mb-1">
                           <span className="badge-paid text-[10px] py-0.5 inline-flex items-center gap-1">
                             <CheckCircle2 size={11} />
                             <span>Kỳ thu phí {selectedMonth}</span>
@@ -2704,7 +2704,7 @@ export function AdminPortal() {
 
                     <div className={cn("text-left sm:text-right transition-opacity duration-[175ms] ease-in-out motion-reduce:transition-none", revenueFade.hidden && "opacity-0")}>
                       <span className="text-[10px] text-neutral-600 block uppercase font-medium dark:text-neutral-300">Tiến độ thu</span>
-                      <span className="type-button font-num text-emerald-600 block mt-0.5 font-bold">
+                      <span className="type-button font-num text-emerald-600 block mt-1 font-bold">
                         {revenueView.paid} / {revenueView.total} Phòng
                       </span>
                     </div>
@@ -2712,7 +2712,7 @@ export function AdminPortal() {
 
                   {/* Middle row: Big Amount */}
                   <div className={cn("transition-opacity duration-[175ms] ease-in-out motion-reduce:transition-none", revenueFade.hidden && "opacity-0")}>
-                    <div data-stage="amount" data-testid="revenue-amount" className="type-display font-num tracking-tight flex items-baseline gap-1.5 font-bold text-neutral-900 dark:text-white">
+                    <div data-stage="amount" data-testid="revenue-amount" className="type-display font-num tracking-tight flex items-baseline gap-1 font-bold text-neutral-900 dark:text-white">
                       {fmt(revenueView.amount)}
                       <span className="text-2xl font-normal text-neutral-600 dark:text-neutral-300">₫</span>
                     </div>
@@ -2806,7 +2806,7 @@ export function AdminPortal() {
                       <button
                         type="button"
                         onClick={() => openRoomDetail(r.room, r.houseId)}
-                        className="admin-room-open min-h-11 px-3.5 py-1.5 rounded-xl bg-neutral-900 dark:bg-neutral-600 text-white font-bold text-base hover:bg-neutral-700 dark:hover:bg-neutral-500 transition-colors"
+                        className="admin-room-open min-h-11 px-4 py-2 rounded-xl bg-neutral-900 dark:bg-neutral-600 text-white font-bold text-base hover:bg-neutral-700 dark:hover:bg-neutral-500 transition-colors"
                         aria-label={'Mở chi tiết phòng ' + r.room}
                       >
                         {r.room}
@@ -2839,9 +2839,9 @@ export function AdminPortal() {
 
                     {/* While searching, show who in the room matched and by what (name, phone, plate, CCCD). */}
                     {searchHits(r).length > 0 && (
-                      <ul className="flex flex-col gap-1.5" aria-label="Kết quả khớp tìm kiếm">
+                      <ul className="flex flex-col gap-1" aria-label="Kết quả khớp tìm kiếm">
                         {searchHits(r).map(h => (
-                          <li key={h.key} className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-800">
+                          <li key={h.key} className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs dark:border-neutral-700 dark:bg-neutral-800">
                             <span className="truncate font-semibold text-neutral-900 dark:text-white">{h.name}</span>
                             {h.detail && <span className="shrink-0 font-num font-bold text-neutral-700 dark:text-neutral-200">{h.detail}</span>}
                           </li>
@@ -2862,8 +2862,8 @@ export function AdminPortal() {
         {/* Room Detail Editor: compact, the key numbers fit a laptop screen without scrolling */}
         {sourceReady && activeMenu === 'roomDetail' && currentRoomData && (() => {
           const room = currentRoomData;
-          const inputCls = 'w-full min-w-0 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg px-2.5 py-1.5 text-xs font-bold outline-none focus:ring-2 focus:ring-neutral-500 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 disabled:cursor-not-allowed disabled:bg-neutral-100/70 dark:disabled:bg-neutral-800/50';
-          const labelCls = 'text-[10px] font-bold text-neutral-600 dark:text-neutral-300 uppercase block mb-0.5';
+          const inputCls = 'w-full min-w-0 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-900 dark:text-white rounded-lg px-3 py-2 text-xs font-bold outline-none focus:ring-2 focus:ring-neutral-500 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 disabled:cursor-not-allowed disabled:bg-neutral-100/70 dark:disabled:bg-neutral-800/50';
+          const labelCls = 'text-[10px] font-bold text-neutral-600 dark:text-neutral-300 uppercase block mb-1';
           const setMeter = (kind: 'dien' | 'nuoc', which: 'Cu' | 'Moi', value: string) => {
             const next = { ...room, [`${kind}${which}`]: Number(value) || 0 };
             const used = Math.max(0, (Number(next[`${kind}Moi`]) || 0) - (Number(next[`${kind}Cu`]) || 0));
@@ -2885,7 +2885,7 @@ export function AdminPortal() {
             </div>
           );
           const sheetFee = (field: 'tienRac' | 'tienNet' | 'tienXe', label: string) => workerMode ? line(label, room[field]) : (
-            <div className="flex items-center justify-between gap-3 py-0.5">
+            <div className="flex items-center justify-between gap-3 py-1">
               <span className="text-xs text-neutral-700 dark:text-neutral-200">{label}</span>
               {moneyInput(room[field], n => setCurrentRoomData(withRoomTotal({ ...room, [field]: n })), label)}
             </div>
@@ -2912,7 +2912,7 @@ export function AdminPortal() {
                   playSound('click');
                   setActiveMenu(roomDetailFrom); // back along the way in: Hoá đơn → hoá đơn phòng → chi tiết phòng
                 }}
-                className="soft-button min-h-11 py-1.5 px-3 text-xs flex items-center gap-2 cursor-pointer font-bold"
+                className="soft-button min-h-11 py-2 px-3 text-xs flex items-center gap-2 cursor-pointer font-bold"
               >
                 <ArrowLeft size={16} />
                 <span>Quay lại</span>
@@ -3023,7 +3023,7 @@ export function AdminPortal() {
 
                 {/* Meters: old / new / used / money, one row per meter */}
                 <section className="soft-card p-3 sm:p-4" aria-label="Chỉ số điện nước">
-                  <div className="grid grid-cols-[3.25rem_minmax(0,1fr)_minmax(0,1fr)_minmax(3.5rem,auto)] items-center gap-x-2 gap-y-1.5">
+                  <div className="grid grid-cols-[3.25rem_minmax(0,1fr)_minmax(0,1fr)_minmax(3.5rem,auto)] items-center gap-x-2 gap-y-1">
                     <span />
                     <span className={labelCls}>Cũ</span>
                     <span className={labelCls}>Mới</span>
@@ -3052,7 +3052,7 @@ export function AdminPortal() {
                   <span className="text-xs font-bold text-neutral-700 dark:text-neutral-200">Tổng tháng {selectedMonth}{estimate ? ' (ước tính)' : ''}</span>
                   <span data-testid="room-detail-total" className="whitespace-nowrap tabular-nums text-2xl font-black font-num text-neutral-900 dark:text-white">{fmt(room.tongTien)} đ</span>
                 </div>
-                <div className="flex items-center justify-between gap-3 py-0.5">
+                <div className="flex items-center justify-between gap-3 py-1">
                   <span className="text-xs text-neutral-700 dark:text-neutral-200">Tiền phòng</span>
                   {moneyInput(workerMode ? room.roomPrice : room.tienPhong, tienPhong => {
                     if (workerMode) {
@@ -3074,7 +3074,7 @@ export function AdminPortal() {
                     {sheetFee('tienXe', 'Giữ xe')}
                   </>}
                 {line('Chi phí khác', room.tienKhac)}
-                <div className="flex items-center justify-between gap-3 pt-1.5 mt-1 border-t border-neutral-100 dark:border-neutral-800">
+                <div className="flex items-center justify-between gap-3 pt-2 mt-1 border-t border-neutral-100 dark:border-neutral-800">
                   <span className="text-xs text-neutral-700 dark:text-neutral-200">Tiền cọc <span className="text-[11px] text-neutral-500 dark:text-neutral-400">(không cộng vào tổng)</span></span>
                   {moneyInput(workerMode ? room.roomDeposit : room.tienCoc, n => setCurrentRoomData(workerMode ? { ...room, roomDeposit: n, tienCoc: n } : { ...room, tienCoc: n }), 'Tiền cọc')}
                 </div>
@@ -3086,7 +3086,7 @@ export function AdminPortal() {
                       {services.map(svc => {
                         const on = !optOut.includes(svc.id);
                         return (
-                          <li key={svc.id} className="flex items-center justify-between gap-2 py-0.5">
+                          <li key={svc.id} className="flex items-center justify-between gap-2 py-1">
                             <span className="min-w-0 text-xs text-neutral-800 dark:text-neutral-100 truncate">
                               {svc.name} <span className="whitespace-nowrap tabular-nums text-[11px] text-neutral-500 dark:text-neutral-400">{fmt(svc.price)} đ/{svc.per === 'person' ? 'người' : svc.per === 'vehicle' ? 'xe' : 'phòng'}</span>
                             </span>
@@ -3115,7 +3115,7 @@ export function AdminPortal() {
                     if (workerMode && roomSaveSummary(room, roomBaselineRef.current).length === 0) { saveRoomWorker(); return; }
                     setConfirmRoomSave(true);
                   }}
-                  className="primary-button mt-3 min-h-11 py-2.5 px-6 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer shadow-md w-full disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="primary-button mt-3 min-h-11 py-3 px-6 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer shadow-md w-full disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <Save size={18} />
                   <span>{workerMode && isSavingRoom ? 'Đang lưu…' : 'Lưu thay đổi'}</span>
@@ -3126,7 +3126,7 @@ export function AdminPortal() {
                     data-testid="room-checkout"
                     disabled={isSavingRoom || checkingOut}
                     onClick={() => setConfirmCheckout(true)}
-                    className="soft-button mt-2 min-h-11 py-2.5 px-6 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer w-full text-rose-600 dark:text-rose-400 disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="soft-button mt-2 min-h-11 py-3 px-6 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer w-full text-rose-600 dark:text-rose-400 disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     <LogOut size={18} />
                     <span>{checkingOut ? 'Đang trả phòng…' : 'Trả phòng'}</span>
@@ -3207,17 +3207,17 @@ export function AdminPortal() {
               )} />}
             {visibleBilling.length === 0 && !isLoading && !adminLoadError && <AdminEmptyState filtered={Boolean(adminSearch || collectionFilter !== 'all' || (workerMode && houseFilter !== 'all'))} title="Chưa có khoản thu trong kỳ" />}
             {/* Mobile View: No Horizontal Scrolling, Touch-Friendly Cards */}
-            <div className="block md:hidden space-y-3.5 font-apple">
+            <div className="block md:hidden space-y-3 font-apple">
               {visibleBilling.map(item => {
                 const isPaid = item.paymentStatus === 'paid';
                 return (
-                  <div key={`${item.houseId || ''}|${item.room}`} data-testid="billing-card" onClick={() => openBillingInvoice(item)} className="soft-card p-4 space-y-3.5 font-apple cursor-pointer">
+                  <div key={`${item.houseId || ''}|${item.room}`} data-testid="billing-card" onClick={() => openBillingInvoice(item)} className="soft-card p-4 space-y-3 font-apple cursor-pointer">
                     {/* Header: tick box, room and QR on the left, payment state on the right. The whole card opens the room invoice. */}
-                    <div className="flex items-center justify-between gap-2 border-b border-neutral-100 dark:border-neutral-800 pb-2.5 font-apple">
+                    <div className="flex items-center justify-between gap-2 border-b border-neutral-100 dark:border-neutral-800 pb-3 font-apple">
                       <div className="flex items-center gap-3 min-w-0">
                       {selectionOn && <input type="checkbox" checked={pickedBilling.has(billingKey(item))} onChange={(e) => togglePicked(item, (e.nativeEvent as MouseEvent).shiftKey === true)} onClick={(e) => e.stopPropagation()} aria-label={`Chọn phòng ${item.room}`} className="h-5 w-5 shrink-0 cursor-pointer" />}
                       <button type="button" onClick={(e) => { e.stopPropagation(); openBillingInvoice(item); }} aria-label={`Xem hoá đơn phòng ${item.roomName || item.room}`} className="min-h-11 shrink-0 cursor-pointer font-apple">
-                        <span className="px-3.5 py-1.5 rounded-xl bg-neutral-900 dark:bg-neutral-600 text-white font-bold text-base font-apple whitespace-nowrap">
+                        <span className="px-4 py-2 rounded-xl bg-neutral-900 dark:bg-neutral-600 text-white font-bold text-base font-apple whitespace-nowrap">
                           {invoiceRoomLabel(item)}
                         </span>
                       </button>
@@ -3268,7 +3268,7 @@ export function AdminPortal() {
                     </div></details>
 
                     {/* Total Row */}
-                    <div className="flex items-center justify-between pt-0.5 font-apple">
+                    <div className="flex items-center justify-between pt-1 font-apple">
                       <span className="text-sm font-semibold text-neutral-700 dark:text-neutral-200 font-apple">Tổng cộng:</span>
                       <span className="whitespace-nowrap tabular-nums text-xl font-bold font-apple text-neutral-900 dark:text-white">
                         {fmt(item.tongTien)} đ
@@ -3371,12 +3371,12 @@ export function AdminPortal() {
             <aside className="resident-document-options soft-card p-4 space-y-4">
               <div role="group" aria-label="Loại tài liệu" className="resident-document-types kit-segmented flex w-full items-stretch gap-1">
                 <button type="button" aria-pressed={contractDocType === 'contract'} onClick={() => setContractDocType('contract')}
-                  className={cn('kit-segment min-w-0 flex-1 gap-2 px-3 py-2.5 apple-body', contractDocType === 'contract' && 'kit-segment-active')}>
+                  className={cn('kit-segment min-w-0 flex-1 gap-2 px-3 py-3 apple-body', contractDocType === 'contract' && 'kit-segment-active')}>
                   <IconContract3D size={25} />
                   <span>Hợp đồng thuê phòng</span>
                 </button>
                 <button type="button" aria-pressed={contractDocType === 'ct01'} onClick={() => setContractDocType('ct01')}
-                  className={cn('kit-segment min-w-0 flex-1 gap-2 px-3 py-2.5 apple-body', contractDocType === 'ct01' && 'kit-segment-active')}>
+                  className={cn('kit-segment min-w-0 flex-1 gap-2 px-3 py-3 apple-body', contractDocType === 'ct01' && 'kit-segment-active')}>
                   <IconDeclaration3D size={25} />
                   <span>Tờ khai cư trú (CT01)</span>
                 </button>
@@ -3386,7 +3386,7 @@ export function AdminPortal() {
                 <select
                   value={contractHouse}
                   onChange={e => { setContractHouse(e.target.value as any); setContractRoom(''); }}
-                  className="w-full bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold text-xs p-2.5 rounded-xl border border-transparent dark:border-neutral-700 outline-none cursor-pointer"
+                  className="w-full bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold text-xs p-3 rounded-xl border border-transparent dark:border-neutral-700 outline-none cursor-pointer"
                 >
                   <option value="TRUNG_KIM" className="bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white">Nhà trọ Trung Kim (116/32)</option>
                   <option value="LVC" className="bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white">Nhà trọ 109/6 (Lê Văn Chí)</option>
@@ -3395,7 +3395,7 @@ export function AdminPortal() {
                   aria-label="Chọn phòng để điền tài liệu"
                   value={contractRoom}
                   onChange={e => setContractRoom(e.target.value)}
-                  className="w-full bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold text-xs p-2.5 rounded-xl border border-transparent dark:border-neutral-700 outline-none cursor-pointer"
+                  className="w-full bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold text-xs p-3 rounded-xl border border-transparent dark:border-neutral-700 outline-none cursor-pointer"
                 >
                   <option value="">Mẫu trống</option>
                   {contractRooms.map((r: any) => <option key={r.room} value={r.room}>Phòng {r.room}{r.nguoi1 ? ` – ${r.nguoi1}` : ''}</option>)}
@@ -3448,7 +3448,7 @@ export function AdminPortal() {
                     aria-label="Chọn căn"
                     value={selectedInvoiceRoom?.houseId || invoiceHouse}
                     onChange={e => { const h = e.target.value; setInvoiceHouse(h); setInvoiceRoom(roomsList.find((r: any) => r.houseId === h)?.room || ''); }}
-                    className="w-full min-w-0 bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold text-xs p-2.5 rounded-xl border border-transparent dark:border-neutral-700 outline-none cursor-pointer"
+                    className="w-full min-w-0 bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold text-xs p-3 rounded-xl border border-transparent dark:border-neutral-700 outline-none cursor-pointer"
                   >
                     {accountTargets.houses.map(h => <option key={h.id} value={h.id} className="bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white">{h.name}</option>)}
                   </select>
@@ -3457,7 +3457,7 @@ export function AdminPortal() {
                   aria-label="Chọn phòng"
                   value={selectedInvoiceRoom ? `${selectedInvoiceRoom.houseId || ''}|${selectedInvoiceRoom.room}` : ''}
                   onChange={e => { const [h, ...rest] = e.target.value.split('|'); setInvoiceHouse(h); setInvoiceRoom(rest.join('|')); }}
-                  className={cn("w-full min-w-0 bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold text-xs p-2.5 rounded-xl border border-transparent dark:border-neutral-700 outline-none cursor-pointer", !(workerMode && accountTargets.houses.length > 0) && "col-span-2 md:col-span-1")}
+                  className={cn("w-full min-w-0 bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold text-xs p-3 rounded-xl border border-transparent dark:border-neutral-700 outline-none cursor-pointer", !(workerMode && accountTargets.houses.length > 0) && "col-span-2 md:col-span-1")}
                 >
                   {roomsList.filter((r: any) => !workerMode || !accountTargets.houses.length || r.houseId === (selectedInvoiceRoom?.houseId || invoiceHouse)).map((r: any) => <option key={`${r.houseId || ''}|${r.room}`} value={`${r.houseId || ''}|${r.room}`} className="bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white">Phòng {r.room}{r.nguoi1 ? ` – ${r.nguoi1}` : ''}</option>)}
                 </select>
@@ -3466,12 +3466,12 @@ export function AdminPortal() {
               <div className="admin-invoice-actions grid grid-cols-2 md:grid-cols-1 gap-2">
                 {invoiceLinkTarget && (
                   <button type="button" onClick={copyInvoiceLink} disabled={linkBusy}
-                    className={cn(workerMode ? 'primary-button' : 'soft-button', 'min-h-11 px-4 py-2.5')} aria-label="Sao chép link thanh toán"><span className="md:hidden">Sao chép link</span><span className="hidden md:inline">Sao chép link thanh toán</span></button>
+                    className={cn(workerMode ? 'primary-button' : 'soft-button', 'min-h-11 px-4 py-3')} aria-label="Sao chép link thanh toán"><span className="md:hidden">Sao chép link</span><span className="hidden md:inline">Sao chép link thanh toán</span></button>
                 )}
                 {/* Worker mode: edit this room's invoice (the room editor for the month shown), between copy link and print. */}
                 {workerMode && selectedInvoiceRoom && (
                   <button type="button" data-testid="invoice-edit" onClick={() => openRoomDetail(selectedInvoiceRoom.room, selectedInvoiceRoom.houseId, 'invoices')}
-                    className="primary-button min-h-11 px-4 py-2.5 inline-flex items-center gap-2"><Pencil size={16} /><span>Sửa hoá đơn</span></button>
+                    className="primary-button min-h-11 px-4 py-3 inline-flex items-center gap-2"><Pencil size={16} /><span>Sửa hoá đơn</span></button>
                 )}
                 <DocumentActions doc={selectedInvoiceRoom ? invoiceDoc : null} downloadLabel="Lưu PDF" dark={workerMode} />
                 {linkMessage && <p role={linkMessage.ok ? 'status' : 'alert'} className={`col-span-2 md:col-span-1 text-xs ${linkMessage.ok ? 'text-neutral-600 dark:text-neutral-300' : 'text-red-700 dark:text-red-300'} break-all`}>{linkMessage.text}</p>}
@@ -3759,7 +3759,7 @@ export function AdminPortal() {
                     setDeclarationHouse(h);
                     loadDeclaration(selectedMonth, h);
                   }}
-                  className="bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold text-xs p-2.5 rounded-xl border border-transparent dark:border-neutral-700 outline-none cursor-pointer"
+                  className="bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold text-xs p-3 rounded-xl border border-transparent dark:border-neutral-700 outline-none cursor-pointer"
                 >
                   <option value="TRUNG_KIM" className="bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white">Hộ KD Trung Kim (116/32)</option>
                   <option value="LVC" className="bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white">Nhà trọ 109/6 (Lê Văn Chí)</option>
@@ -3782,7 +3782,7 @@ export function AdminPortal() {
 
             <div className="soft-card p-4 sm:p-6">
               {/* Only the day is chosen; month and year are the declaration month's. Saved right after a change. */}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <label htmlFor="declaration-sig-day" className="text-[11px] font-bold uppercase text-neutral-600 dark:text-neutral-300">Ngày ký</label>
                 <div className="flex items-center gap-2 text-sm font-semibold text-neutral-900 dark:text-white">
                   <span aria-hidden="true">Ngày</span>
@@ -3845,7 +3845,7 @@ export function AdminPortal() {
               {/* Success Notification Alert */}
               {notifSuccessMsg && (
                 <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 flex items-center justify-between gap-3 duration-200">
-                  <div className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
+                  <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold">
                     <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
                     <span>{notifSuccessMsg}</span>
                   </div>
@@ -3915,7 +3915,7 @@ export function AdminPortal() {
                                 );
                               }}
                               className={cn(
-                                "px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 font-num",
+                                "px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 font-num",
                                 isSelected
                                   ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-xs"
                                   : "bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 hover:border-neutral-400"
@@ -3947,7 +3947,7 @@ export function AdminPortal() {
                 {/* 3. MỤC NỘI DUNG */}
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 mb-1">
                       Tiêu đề thông báo <span className="text-rose-500">*</span>
                     </label>
                     <input
@@ -3955,12 +3955,12 @@ export function AdminPortal() {
                       value={notifTitle}
                       onChange={e => setNotifTitle(e.target.value)}
                       placeholder="Nhập tiêu đề thông báo..."
-                      className="w-full px-4 py-2.5 rounded-2xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-sm font-bold text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-900 dark:focus:ring-white"
+                      className="w-full px-4 py-3 rounded-2xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-sm font-bold text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-neutral-900 dark:focus:ring-white"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 mb-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-300 mb-1">
                       Nội dung chi tiết <span className="text-rose-500">*</span>
                     </label>
                     <textarea
@@ -3987,7 +3987,7 @@ export function AdminPortal() {
                         setNotifScheduleMode('none');
                       }}
                       className={cn(
-                        "p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between",
+                        "p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between",
                         notifScheduleMode === 'none'
                           ? "bg-neutral-100 dark:bg-neutral-800/90 border-neutral-900 dark:border-white text-neutral-950 dark:text-white font-bold shadow-xs"
                           : "bg-white dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 text-neutral-700 dark:text-neutral-300"
@@ -4006,7 +4006,7 @@ export function AdminPortal() {
                         setNotifScheduleMode('scheduled');
                       }}
                       className={cn(
-                        "p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between",
+                        "p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between",
                         notifScheduleMode === 'scheduled'
                           ? "bg-neutral-100 dark:bg-neutral-800/90 border-neutral-900 dark:border-white text-neutral-950 dark:text-white font-bold shadow-xs"
                           : "bg-white dark:bg-neutral-900/60 border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 text-neutral-700 dark:text-neutral-300"
@@ -4021,7 +4021,7 @@ export function AdminPortal() {
 
                   {notifScheduleMode === 'scheduled' && (
                     <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 space-y-2 duration-200">
-                      <span className="text-xs font-bold text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-neutral-700 dark:text-neutral-300 flex items-center gap-1">
                         <Clock size={14} className="text-neutral-900 dark:text-white" />
                         <span>Thời gian kích hoạt gửi:</span>
                       </span>
@@ -4029,7 +4029,7 @@ export function AdminPortal() {
                         type="datetime-local"
                         value={notifScheduledDate}
                         onChange={e => setNotifScheduledDate(e.target.value)}
-                        className="px-4 py-2.5 rounded-xl bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs font-bold text-neutral-900 dark:text-white outline-none focus:ring-1 focus:ring-neutral-900 dark:focus:ring-white cursor-pointer"
+                        className="px-4 py-3 rounded-xl bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs font-bold text-neutral-900 dark:text-white outline-none focus:ring-1 focus:ring-neutral-900 dark:focus:ring-white cursor-pointer"
                       />
                     </div>
                   )}
@@ -4043,7 +4043,7 @@ export function AdminPortal() {
                       playSound('click');
                       setActiveMenu('utilities');
                     }}
-                    className="w-full sm:w-auto px-5 py-2.5 rounded-2xl text-xs font-bold text-neutral-700 hover:text-neutral-800 dark:text-neutral-200 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
+                    className="w-full sm:w-auto px-5 py-3 rounded-2xl text-xs font-bold text-neutral-700 hover:text-neutral-800 dark:text-neutral-200 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
                   >
                     Hủy bỏ
                   </button>
@@ -4052,7 +4052,7 @@ export function AdminPortal() {
                     type="button"
                     disabled={isSendingNotif}
                     onClick={handleSendNotification}
-                    className="w-full sm:w-auto px-6 py-2.5 rounded-2xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer disabled:opacity-50"
+                    className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer disabled:opacity-50"
                   >
                     {isSendingNotif ? (
                       <RefreshCw size={15} className="animate-spin" />
@@ -4090,7 +4090,7 @@ export function AdminPortal() {
               </button>
 
               <div className="flex items-center gap-3">
-                <span className="text-xs font-semibold text-neutral-600 flex items-center gap-1.5 dark:text-neutral-300">
+                <span className="text-xs font-semibold text-neutral-600 flex items-center gap-1 dark:text-neutral-300">
                   <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                   <span>Máy giặt & lịch đặt</span>
                 </span>
@@ -4099,7 +4099,7 @@ export function AdminPortal() {
                   onClick={fetchAdminLaundry}
                   aria-label="Cập nhật trạng thái máy giặt sấy"
                   disabled={laundryLoading}
-                  className="soft-button px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="soft-button px-3 py-2 text-xs font-semibold flex items-center gap-1 cursor-pointer"
                 >
                   <RefreshCw size={14} className={cn(laundryLoading && "animate-spin text-neutral-600")} />
                   <span className="hidden sm:inline">Cập nhật</span>
@@ -4109,14 +4109,14 @@ export function AdminPortal() {
 
             {/* Action Flash Message */}
             {laundryActionMsg && (
-              <div className="p-3.5 rounded-2xl bg-neutral-50 dark:bg-neutral-950/40 text-neutral-800 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800 text-xs font-bold flex items-center gap-2">
+              <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-950/40 text-neutral-800 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800 text-xs font-bold flex items-center gap-2">
                 <CheckCircle2 size={16} />
                 <span>{laundryActionMsg}</span>
               </div>
             )}
 
             {/* Overview Metric Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="soft-card p-4 space-y-1">
                 <span className="text-[10px] uppercase font-bold text-neutral-600 block dark:text-neutral-300">Doanh thu hôm nay</span>
                 <span className="text-xl font-bold font-num text-emerald-600 dark:text-emerald-400">
@@ -4175,7 +4175,7 @@ export function AdminPortal() {
                                 {isWasher ? 'Máy giặt' : 'Máy sấy'} • {m.cycleMinutes}p
                               </span>
                             </div>
-                            <h4 className="text-sm font-bold text-neutral-900 dark:text-white mt-0.5">
+                            <h4 className="text-sm font-bold text-neutral-900 dark:text-white mt-1">
                               {m.name}
                             </h4>
                           </div>
@@ -4183,12 +4183,12 @@ export function AdminPortal() {
 
                         {/* Status Badge */}
                         {m.status === 'RUNNING' ? (
-                          <span className="badge-unpaid text-xs py-1 px-2.5">
+                          <span className="badge-unpaid text-xs py-1 px-3">
                             <span className="w-2 h-2 rounded-full bg-rose-500"></span>
                             <span>Đang chạy ({minsLeft}p)</span>
                           </span>
                         ) : (
-                          <span className="badge-paid text-xs py-1 px-2.5">
+                          <span className="badge-paid text-xs py-1 px-3">
                             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                             <span>Sẵn sàng</span>
                           </span>
@@ -4197,7 +4197,7 @@ export function AdminPortal() {
 
                       {/* Power Switch & Price Bar */}
                       <div className="admin-machine-power kit-data-surface p-3 radius-card flex flex-wrap items-center justify-between gap-3 text-xs">
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex items-center gap-2">
                           <span className="text-neutral-700 dark:text-neutral-200 font-medium">Ổ điện thông minh:</span>
                           <span className={cn(
                             "font-bold text-[11px] px-2 py-0.5 rounded uppercase font-num",
@@ -4221,7 +4221,7 @@ export function AdminPortal() {
 
                       {/* Admin Actions */}
                       <div className="admin-laundry-actions pt-2 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1">
                           <span className="text-xs text-neutral-600 dark:text-neutral-300">Giá:</span>
                           <input
                             type="number"
@@ -4240,7 +4240,7 @@ export function AdminPortal() {
                           <button
                             type="button"
                             onClick={() => handleAdminForceStart(m.machineId)} aria-label={`Bật ngay máy ${m.machineId}`}
-                            className="primary-button px-3 py-1.5 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                            className="primary-button px-3 py-2 text-xs font-bold flex items-center gap-1 cursor-pointer"
                             title="Kích hoạt chạy ngay cho khách"
                           >
                             <Play size={12} />
@@ -4250,7 +4250,7 @@ export function AdminPortal() {
                           <button
                             type="button"
                             onClick={() => handleAdminReset(m.machineId)} aria-label={`Đặt lại máy ${m.machineId}`}
-                            className="soft-button px-3 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 flex items-center gap-1 cursor-pointer"
+                            className="soft-button px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 flex items-center gap-1 cursor-pointer"
                             title="Reset về Sẵn Sàng & tắt điện"
                           >
                             <RotateCcw size={12} />
@@ -4434,7 +4434,7 @@ export function AdminPortal() {
                       <p className="apple-headline kit-text-primary">Chưa có yêu cầu tài khoản nào</p>
                     </div>
                   ) : (
-                    <div className="space-y-2.5">
+                    <div className="space-y-2">
                       {shownAccounts.map((acc) => {
                         const isApproved = acc.status === 'approved';
                         const isRejected = acc.status === 'rejected';
@@ -4455,9 +4455,9 @@ export function AdminPortal() {
                                 setViewingAccount(acc);
                               }
                             }}
-                            className={cn("kit-data-surface radius-card p-3.5 sm:p-4 flex items-start lg:items-center gap-3 hover:border-neutral-400/80 transition-all cursor-pointer group", acc.status === 'pending' && shownAccounts.filter(a => a.status === 'pending').slice(-1)[0]?.id === acc.id && shownAccounts.some(a => a.status !== 'pending') && "mb-4 border-b-2 border-amber-400/60")}
+                            className={cn("kit-data-surface radius-card p-4 sm:p-4 flex items-start lg:items-center gap-3 hover:border-neutral-400/80 transition-all cursor-pointer group", acc.status === 'pending' && shownAccounts.filter(a => a.status === 'pending').slice(-1)[0]?.id === acc.id && shownAccounts.some(a => a.status !== 'pending') && "mb-4 border-b-2 border-amber-400/60")}
                           >
-                            <div className="flex items-start gap-2.5 sm:gap-3 min-w-0 flex-1">
+                            <div className="flex items-start gap-2 sm:gap-3 min-w-0 flex-1">
                               <div className="shrink-0">
                                 <IconProfile3D size={36} />
                               </div>
@@ -4478,7 +4478,7 @@ export function AdminPortal() {
                                     {isApproved ? 'Đã xét duyệt' : isRejected ? 'Chưa xét duyệt' : 'Chờ xét duyệt'}
                                   </span>
                                 </div>
-                                <span className="inline-flex max-w-full items-center whitespace-nowrap px-2 py-0.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold text-xs font-num">
+                                <span className="inline-flex max-w-full items-center whitespace-nowrap px-2 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white font-bold text-xs font-num">
                                   {acc.houseName && <span className="min-w-0 truncate">{acc.houseName}</span>}
                                   {acc.roomNumber && <span className="shrink-0">{acc.houseName ? '\u00a0·\u00a0' : ''}<span className="sm:hidden">P.</span><span className="hidden sm:inline">Phòng </span>{acc.roomNumber}</span>}
                                 </span>
@@ -4491,7 +4491,7 @@ export function AdminPortal() {
                             </div>
 
                             {/* Actions: a narrow column on the right on phones, a row on wider screens; delete is last, set apart. */}
-                            <div className="flex shrink-0 flex-col items-center gap-1.5 sm:flex-row sm:gap-2" onClick={(e) => e.stopPropagation()}>
+                            <div className="flex shrink-0 flex-col items-center gap-1 sm:flex-row sm:gap-2" onClick={(e) => e.stopPropagation()}>
                               <button
                                 type="button"
                                 onClick={() => {
@@ -4640,15 +4640,15 @@ export function AdminPortal() {
                     className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
                   >
                     {adminRegError && (
-                      <div role="alert" className="col-span-full kit-feedback flex items-start gap-2 rounded-2xl border border-rose-200/80 bg-rose-50/90 p-3.5 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-950/70 dark:text-rose-200">
-                        <AlertCircle aria-hidden="true" size={17} className="mt-0.5 shrink-0" />
+                      <div role="alert" className="col-span-full kit-feedback flex items-start gap-2 rounded-2xl border border-rose-200/80 bg-rose-50/90 p-4 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-950/70 dark:text-rose-200">
+                        <AlertCircle aria-hidden="true" size={17} className="mt-1 shrink-0" />
                         <span className="leading-relaxed">{adminRegError}</span>
                       </div>
                     )}
 
                     {adminRegSuccess && (
-                      <div role="status" className="col-span-full kit-feedback flex items-start gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/90 p-3.5 text-sm text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-950/70 dark:text-emerald-200">
-                        <CheckCircle2 aria-hidden="true" size={17} className="mt-0.5 shrink-0" />
+                      <div role="status" className="col-span-full kit-feedback flex items-start gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/90 p-4 text-sm text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-950/70 dark:text-emerald-200">
+                        <CheckCircle2 aria-hidden="true" size={17} className="mt-1 shrink-0" />
                         <span className="leading-relaxed">{adminRegSuccess}</span>
                       </div>
                     )}
@@ -4663,7 +4663,7 @@ export function AdminPortal() {
                         placeholder="Họ và tên của cư dân"
                         value={adminRegName}
                         onChange={(e) => setAdminRegName(e.target.value)}
-                        className="kit-field min-h-12 w-full px-3.5"
+                        className="kit-field min-h-12 w-full px-4"
                       />
                     </div>
 
@@ -4678,7 +4678,7 @@ export function AdminPortal() {
                           placeholder="09xx xxx xxx"
                           value={adminRegPhone}
                           onChange={(e) => setAdminRegPhone(e.target.value)}
-                          className="kit-field min-h-12 w-full px-3.5 font-num"
+                          className="kit-field min-h-12 w-full px-4 font-num"
                         />
                         {isWorkerStaff && <PhoneHint value={adminRegPhone} />}
                       </div>
@@ -4692,7 +4692,7 @@ export function AdminPortal() {
                         placeholder="ban@example.com"
                         value={adminRegEmail}
                         onChange={(e) => setAdminRegEmail(e.target.value)}
-                        className="kit-field min-h-12 w-full px-3.5"
+                        className="kit-field min-h-12 w-full px-4"
                       />
                     </div>
 
@@ -4706,7 +4706,7 @@ export function AdminPortal() {
                             accountTargets.setHouseId(e.target.value);
                             setAdminRegRoom('');
                           }}
-                          className="kit-field min-h-12 w-full px-3.5 cursor-pointer"
+                          className="kit-field min-h-12 w-full px-4 cursor-pointer"
                         >
                           {accountTargets.houses.map(h => (
                             <option key={h.id} value={h.id} className="bg-white dark:bg-neutral-900 text-neutral-900 dark:text-white">{h.name}</option>
@@ -4723,7 +4723,7 @@ export function AdminPortal() {
                           required
                           value={adminRegRoom}
                           onChange={(e) => setAdminRegRoom(e.target.value)}
-                          className="kit-field min-h-12 w-full px-3.5 cursor-pointer"
+                          className="kit-field min-h-12 w-full px-4 cursor-pointer"
                         >
                           <option value="" disabled>Chọn phòng thuê</option>
                           {isWorkerStaff ? (
@@ -4758,7 +4758,7 @@ export function AdminPortal() {
                           placeholder="Ít nhất 6 ký tự"
                           value={adminRegPassword}
                           onChange={(e) => setAdminRegPassword(e.target.value)}
-                          className="kit-field min-h-12 w-full px-3.5"
+                          className="kit-field min-h-12 w-full px-4"
                         />
                       </div>
                       <div className="min-w-0 order-7 lg:order-none">
@@ -4771,7 +4771,7 @@ export function AdminPortal() {
                           placeholder="Nhập lại mật khẩu"
                           value={adminRegConfirmPass}
                           onChange={(e) => setAdminRegConfirmPass(e.target.value)}
-                          className="kit-field min-h-12 w-full px-3.5"
+                          className="kit-field min-h-12 w-full px-4"
                         />
                       </div>
                     </div>
@@ -4834,27 +4834,27 @@ export function AdminPortal() {
                       <dt className="kit-text-secondary">Họ và tên</dt>
                       <dd className="font-semibold kit-text-primary">{viewingAccount.name}</dd>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-[var(--separator)] pt-2.5">
+                    <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-[var(--separator)] pt-3">
                       <dt className="kit-text-secondary">Số phòng đăng ký</dt>
                       <dd className="font-num font-bold kit-text-primary">Phòng {viewingAccount.roomNumber}</dd>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-[var(--separator)] pt-2.5">
+                    <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-[var(--separator)] pt-3">
                       <dt className="kit-text-secondary">Số điện thoại</dt>
                       <dd className="font-num font-semibold kit-text-primary">{viewingAccount.phone}</dd>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-[var(--separator)] pt-2.5">
+                    <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-[var(--separator)] pt-3">
                       <dt className="kit-text-secondary">Email liên hệ</dt>
                       <dd className="break-all font-medium kit-text-primary">{viewingAccount.email || 'Chưa cập nhật'}</dd>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-[var(--separator)] pt-2.5">
+                    <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-[var(--separator)] pt-3">
                       <dt className="kit-text-secondary">Ngày đăng ký</dt>
                       <dd className="font-num font-medium kit-text-primary">{viewingAccount.createdAt}</dd>
                     </div>
-                    <div className="flex flex-wrap justify-between items-center gap-x-4 gap-y-1 border-t border-[var(--separator)] pt-2.5">
+                    <div className="flex flex-wrap justify-between items-center gap-x-4 gap-y-1 border-t border-[var(--separator)] pt-3">
                       <dt className="kit-text-secondary">Trạng thái</dt>
                       <dd>
                         <span className={cn(
-                          "text-xs font-semibold px-2.5 py-1 rounded-full",
+                          "text-xs font-semibold px-3 py-1 rounded-full",
                           viewingAccount.status === 'approved'
                             ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                             : viewingAccount.status === 'rejected'
@@ -4875,7 +4875,7 @@ export function AdminPortal() {
                         setViewingAccount({ ...viewingAccount, status: 'rejected' });
                         setAccountStatus(viewingAccount, 'rejected', `Đã đánh dấu chưa duyệt tài khoản ${viewingAccount.name}`);
                       }}
-                      className="soft-button min-h-11 px-4 py-2.5 text-rose-600 dark:text-rose-400 font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="soft-button min-h-11 px-4 py-3 text-rose-600 dark:text-rose-400 font-semibold flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <X size={17} />
                       <span>Chưa duyệt</span>
@@ -4887,7 +4887,7 @@ export function AdminPortal() {
                         setViewingAccount({ ...viewingAccount, status: 'approved' });
                         setAccountStatus(viewingAccount, 'approved', `Đã duyệt tài khoản ${viewingAccount.name} (Phòng ${viewingAccount.roomNumber})`);
                       }}
-                      className="primary-button min-h-11 px-4 py-2.5 font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="primary-button min-h-11 px-4 py-3 font-semibold flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <Check size={17} />
                       <span>Duyệt tài khoản</span>

@@ -95,7 +95,7 @@ export function PaymentModal() {
               <div>
                 <span className="type-label text-emerald-600 dark:text-emerald-400">Thanh toán hoàn tất</span>
                 <h3 className="type-h3 text-slate-900 dark:text-white mt-1">Giao dịch đã được ghi nhận</h3>
-                <p className="type-body text-slate-500 dark:text-slate-400 text-xs mt-1.5 max-w-xs mx-auto">
+                <p className="type-body text-slate-500 dark:text-slate-400 text-xs mt-1 max-w-xs mx-auto">
                   Hệ thống đã nhận thông tin chuyển khoản và cập nhật trạng thái hóa đơn.
                 </p>
               </div>
@@ -115,7 +115,7 @@ export function PaymentModal() {
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-slate-400 dark:text-slate-400">Mã GD:</span>
-                  <span className="font-mono font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">
+                  <span className="font-mono font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 px-2 py-1 rounded border border-slate-200 dark:border-slate-700">
                     {lastTxnCode}
                   </span>
                 </div>
@@ -141,7 +141,7 @@ export function PaymentModal() {
                   <div className="flex items-center justify-between">
                     <div>
                       <span className="text-[10px] uppercase tracking-wider text-slate-400 font-medium block">Hóa đơn căn hộ</span>
-                      <p className="font-bold text-sm text-white tracking-wide mt-0.5">{profile.room.roomNumber} - {profile.room.building}</p>
+                      <p className="font-bold text-sm text-white tracking-wide mt-1">{profile.room.roomNumber} - {profile.room.building}</p>
                     </div>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-emerald-300 border border-white/15 font-num">
                       Hạn: {activeInvoice.dueDate}
@@ -150,7 +150,7 @@ export function PaymentModal() {
 
                   <div>
                     <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Price Total / Tổng thanh toán</span>
-                    <div className="type-h1 text-white font-num font-bold tracking-tight mt-0.5 flex items-baseline gap-1">
+                    <div className="type-h1 text-white font-num font-bold tracking-tight mt-1 flex items-baseline gap-1">
                       {formatCurrency(amountDueOf(activeInvoice))}
                       <span className="text-sm font-normal text-slate-400">₫</span>
                     </div>
@@ -201,7 +201,7 @@ export function PaymentModal() {
                       >
                         <span>{formatPhoneSpaced(contactPhone)}</span>
                         {copiedField === 'gate-modal-phone' ? (
-                          <span className="text-[9px] text-emerald-600 font-bold bg-emerald-50 px-1 py-0.2 rounded">Đã chép</span>
+                          <span className="text-[9px] text-emerald-600 font-bold bg-emerald-50 px-1 py-0 rounded">Đã chép</span>
                         ) : (
                           <Copy size={12} className="text-slate-400" />
                         )}
@@ -214,14 +214,14 @@ export function PaymentModal() {
                       href={`https://zalo.me/${contactPhone}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 py-2.5 rounded-xl bg-[#0068FF] hover:bg-[#0055d4] text-white text-xs font-bold flex items-center justify-center transition-all cursor-pointer"
+                      className="flex-1 py-3 rounded-xl bg-[#0068FF] hover:bg-[#0055d4] text-white text-xs font-bold flex items-center justify-center transition-all cursor-pointer"
                     >
                       Nhắn tin Zalo với Quản lý
                     </a>
                     <button
                       type="button"
                       onClick={handleClose}
-                      className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-200 cursor-pointer"
+                      className="px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-200 cursor-pointer"
                     >
                       Đóng
                     </button>
@@ -251,7 +251,7 @@ export function PaymentModal() {
                           type="button"
                           onClick={() => qrUrl && saveQrToDevice(qrUrl, `VietQR_PhongLan_${transferContent}.png`)}
                           disabled={!qrUrl}
-                          className="py-1.5 px-2 rounded-lg bg-black hover:bg-neutral-900 text-white text-[10px] font-semibold flex items-center justify-center gap-1 shadow-2xs transition-all cursor-pointer"
+                          className="py-2 px-2 rounded-lg bg-black hover:bg-neutral-900 text-white text-[10px] font-semibold flex items-center justify-center gap-1 shadow-2xs transition-all cursor-pointer"
                         >
                           <ImageDown size={12} />
                           <span>Lưu ảnh QR</span>
@@ -301,7 +301,7 @@ export function PaymentModal() {
                   <button
                     type="button"
                     onClick={handleConfirm}
-                    className="w-full primary-button py-3.5 text-sm flex items-center justify-center gap-2 shadow-sm font-bold cursor-pointer"
+                    className="w-full primary-button py-4 text-sm flex items-center justify-center gap-2 shadow-sm font-bold cursor-pointer"
                   >
                     <ShieldCheck size={17} />
                     <span>Xác nhận đã chuyển khoản thành công</span>

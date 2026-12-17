@@ -19,9 +19,9 @@ import { CccdQrScanner } from './CccdQrScanner';
 
 function ProfileField({ label, value, onChange, type = 'text', placeholder, inputMode, maxLength, hint }: { hint?: React.ReactNode; label: string; value?: string; onChange?: (value: string) => void; type?: string; placeholder?: string; inputMode?: 'numeric'; maxLength?: number }) {
   return (
-    <div className="kit-profile-field min-w-0 border-b border-black/[0.06] py-3.5 dark:border-white/[0.08]">
+    <div className="kit-profile-field min-w-0 border-b border-black/[0.06] py-4 dark:border-white/[0.08]">
       <dt className="apple-callout font-medium kit-text-secondary">{onChange ? <label>{label}</label> : label}</dt>
-      <dd className={cn('mt-1.5 break-words apple-body', onChange || value?.trim() ? 'font-medium kit-text-primary' : 'kit-text-secondary')}>
+      <dd className={cn('mt-1 break-words apple-body', onChange || value?.trim() ? 'font-medium kit-text-primary' : 'kit-text-secondary')}>
         {onChange
           ? <input type={type} value={value || ''} aria-label={label} placeholder={placeholder} inputMode={inputMode} maxLength={maxLength} onChange={event => onChange(event.target.value)} className="kit-field px-3" />
           : value?.trim() || 'Chưa cập nhật'}
@@ -35,7 +35,7 @@ function ProfileSection({ icon: Icon, title, summary, editing, children }: { ico
   const [isOpen, setIsOpen] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches);
   return (
     <details className="resident-disclosure liquid-panel px-4 py-2 sm:px-6" open={editing || isOpen} onToggle={event => { if (!editing) setIsOpen(event.currentTarget.open); }}>
-      <summary className="resident-disclosure-summary min-h-16 gap-2.5 py-3">
+      <summary className="resident-disclosure-summary min-h-16 gap-2 py-3">
         <span className="glass-icon h-9 w-9 icon-plate"><Icon size={44} /></span>
         <span className="min-w-0 flex-1"><span className="kit-card-heading apple-title2 apple-strong block">{title}</span>{summary && <span className="apple-callout kit-text-secondary mt-1 block break-words lg:hidden">{summary}</span>}</span>
         <ChevronRight size={20} className="resident-disclosure-chevron shrink-0" />
@@ -217,7 +217,7 @@ export function Profile() {
             <ProfileField label="Email" value={profile.email} {...editable('email')} />
             <ProfileField label="CCCD / Hộ chiếu" value={profile.cccd} {...editable('cccd')} />
             <ProfileField label="Ngày sinh" value={profile.dob} {...editable('dob')} {...(isEditing ? { onChange: (value: string) => setDraft(prev => ({ ...prev, dob: formatDobInput(value, prev.dob) })) } : {})} placeholder="dd/mm/yyyy" inputMode="numeric" maxLength={10} />
-            {isEditing ? <div className="kit-profile-field min-w-0 border-b border-black/[0.06] py-3.5 dark:border-white/[0.08]"><dt className="apple-callout font-medium kit-text-secondary">Giới tính</dt><dd role="group" aria-label="Giới tính" className="kit-segmented mt-1.5 grid grid-cols-2 gap-1">{['Nam', 'Nữ'].map(option => <button key={option} type="button" aria-pressed={draft.gender === option} onClick={() => setDraft(prev => ({ ...prev, gender: option }))} className={cn('kit-segment', draft.gender === option && 'kit-segment-active')}>{option}</button>)}</dd></div> : <ProfileField label="Giới tính" value={profile.gender} />}
+            {isEditing ? <div className="kit-profile-field min-w-0 border-b border-black/[0.06] py-4 dark:border-white/[0.08]"><dt className="apple-callout font-medium kit-text-secondary">Giới tính</dt><dd role="group" aria-label="Giới tính" className="kit-segmented mt-1 grid grid-cols-2 gap-1">{['Nam', 'Nữ'].map(option => <button key={option} type="button" aria-pressed={draft.gender === option} onClick={() => setDraft(prev => ({ ...prev, gender: option }))} className={cn('kit-segment', draft.gender === option && 'kit-segment-active')}>{option}</button>)}</dd></div> : <ProfileField label="Giới tính" value={profile.gender} />}
             {isEditing
               ? <AddressFields value={draft.address} onChange={address => setDraft(prev => ({ ...prev, address }))} />
               : <ProfileField label="Địa chỉ thường trú" value={profile.address} />}
@@ -262,13 +262,13 @@ export function Profile() {
 
         <div className="order-1 space-y-4 lg:order-2 lg:space-y-5">
           <section className="liquid-panel p-4 sm:p-5">
-            <div className="mb-4 flex items-center gap-2.5">
+            <div className="mb-4 flex items-center gap-2">
               <span className="glass-icon h-9 w-9 text-neutral-700 dark:text-neutral-200 icon-plate"><IconSettings3D size={44} /></span>
               <h2 className="apple-title2 apple-strong kit-text-primary">Chế độ màn hình</h2>
             </div>
             <div role="group" aria-label="Chế độ giao diện" className="kit-segmented flex gap-1">
               {([{ value: 'light', label: 'Sáng', icon: Sun }, { value: 'dark', label: 'Tối', icon: Moon }, { value: 'auto', label: 'Tự động', icon: Sunrise }] as const).map(({ value, label, icon: Icon }) => (
-                <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)} className={cn('kit-segment min-h-16 min-w-0 flex-1 flex-col gap-1.5 px-1 py-2 text-xs', mode === value && 'kit-segment-active')}><Icon size={18} strokeWidth={1.7} />{label}</button>
+                <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)} className={cn('kit-segment min-h-16 min-w-0 flex-1 flex-col gap-1 px-1 py-2 text-xs', mode === value && 'kit-segment-active')}><Icon size={18} strokeWidth={1.7} />{label}</button>
               ))}
             </div>
           </section>

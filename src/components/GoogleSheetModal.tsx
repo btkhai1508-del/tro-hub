@@ -290,7 +290,7 @@ export function GoogleSheetModal() {
 
             {currentUser ? (
               <div className="flex items-center justify-between bg-white p-3 rounded-xl border border-slate-200">
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                   <img
                     src={currentUser.photoURL || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100'}
                     alt="User"
@@ -317,7 +317,7 @@ export function GoogleSheetModal() {
                   type="button"
                   onClick={handleGoogleLogin}
                   disabled={isSigningIn}
-                  className="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-medium py-2.5 px-4 rounded-xl shadow-xs transition-all cursor-pointer"
+                  className="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-medium py-3 px-4 rounded-xl shadow-xs transition-all cursor-pointer"
                 >
                   <svg className="w-5 h-5" viewBox="0 0 48 48">
                     <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
@@ -366,13 +366,13 @@ export function GoogleSheetModal() {
                 placeholder="https://docs.google.com/spreadsheets/d/1BxiMVs... hoặc ID bảng tính"
                 aria-label="Liên kết hoặc ID bảng tính Google Sheets" value={sheetInput}
                 onChange={(e) => setSheetInput(e.target.value)}
-                className="flex-1 px-3.5 py-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none"
+                className="flex-1 px-4 py-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => fetchTabs()}
                 disabled={isLoadingDetails}
-                className="px-3.5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shrink-0 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-4 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shrink-0 transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw size={13} className={isLoadingDetails ? 'animate-spin' : ''} />
                 <span>Lấy tab</span>
@@ -382,9 +382,9 @@ export function GoogleSheetModal() {
 
           {/* SePAY Webhook Integration Guide */}
           {showSepayGuide && (
-            <div className="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs space-y-3.5 duration-200">
+            <div className="p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs space-y-3 duration-200">
               <div className="flex items-center justify-between">
-                <div className="font-bold text-emerald-950 dark:text-emerald-200 flex items-center gap-1.5">
+                <div className="font-bold text-emerald-950 dark:text-emerald-200 flex items-center gap-1">
                   <Database size={16} className="text-emerald-600" />
                   <span>Tích hợp Cổng thanh toán tự động SePAY</span>
                 </div>
@@ -405,12 +405,12 @@ export function GoogleSheetModal() {
                     type="text"
                     readOnly
                     aria-label="Địa chỉ webhook Apps Script" value={webhookUrl}
-                    className="flex-1 px-2.5 py-1.5 text-[11px] font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-100 select-all"
+                    className="flex-1 px-3 py-2 text-[11px] font-mono bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-100 select-all"
                   />
                   <button
                     type="button"
                     onClick={handleCopyWebhook}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shrink-0 transition-colors cursor-pointer"
+                    className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shrink-0 transition-colors cursor-pointer"
                   >
                     {copiedWebhook ? '✓ Đã chép' : 'Sao chép URL'}
                   </button>
@@ -421,8 +421,8 @@ export function GoogleSheetModal() {
               <div className="space-y-1 bg-white p-3 rounded-xl border border-emerald-200 text-[11px]">
                 <span className="font-bold text-slate-700 block">2. Cú pháp nhận diện nội dung chuyển khoản:</span>
                 <ul className="list-disc pl-4 text-slate-600 space-y-1">
-                  <li><strong>Căn riêng LVC:</strong> <code className="text-indigo-600 font-bold bg-indigo-50 px-1 py-0.5 rounded font-mono">LVC[SỐ PHÒNG]-T[Tháng]-[Năm]</code> (Ví dụ: <code className="font-mono font-semibold">LVC203-T10-2026</code>)</li>
-                  <li><strong>Căn thông thường:</strong> <code className="text-emerald-700 font-bold bg-emerald-50 px-1 py-0.5 rounded font-mono">[SỐ PHÒNG]-T[Tháng]-[Năm]</code> (Ví dụ: <code className="font-mono font-semibold">0203-T10-2026</code>)</li>
+                  <li><strong>Căn riêng LVC:</strong> <code className="text-indigo-600 font-bold bg-indigo-50 px-1 py-1 rounded font-mono">LVC[SỐ PHÒNG]-T[Tháng]-[Năm]</code> (Ví dụ: <code className="font-mono font-semibold">LVC203-T10-2026</code>)</li>
+                  <li><strong>Căn thông thường:</strong> <code className="text-emerald-700 font-bold bg-emerald-50 px-1 py-1 rounded font-mono">[SỐ PHÒNG]-T[Tháng]-[Năm]</code> (Ví dụ: <code className="font-mono font-semibold">0203-T10-2026</code>)</li>
                 </ul>
               </div>
 
@@ -433,7 +433,7 @@ export function GoogleSheetModal() {
                   type="button"
                   onClick={handleTestSepay}
                   disabled={isTestingSepay}
-                  className="px-3.5 py-1.5 bg-slate-900 hover:bg-black text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                  className="px-4 py-2 bg-slate-900 hover:bg-black text-white text-xs font-bold rounded-xl flex items-center gap-1 transition-all cursor-pointer shadow-xs disabled:opacity-50"
                 >
                   <RefreshCw size={12} className={isTestingSepay ? 'animate-spin' : ''} />
                   <span>{isTestingSepay ? 'Đang bắn test...' : '⚡ Bắn Test Webhook SePAY'}</span>
@@ -445,19 +445,19 @@ export function GoogleSheetModal() {
           {/* 3. Schema Explanation (Accordion) */}
           {showSchemaGuide && (
             <div className="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 text-xs space-y-3 duration-200">
-              <div className="font-bold text-indigo-900 flex items-center gap-1.5">
+              <div className="font-bold text-indigo-900 flex items-center gap-1">
                 <Database size={15} />
                 <span>Cấu trúc chuẩn đã thiết lập theo yêu cầu của bạn:</span>
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <div className="font-semibold text-slate-800">1. Tab thông tin cá nhân (13 cột):</div>
                 <p className="text-slate-600 font-mono text-[11px] bg-white p-2 rounded-lg border border-indigo-100">
                   Họ và Tên, Giới tính, SĐT, CCCD, Email Liên Hệ, Ngày sinh, Địa chỉ thường trú, Biển soó xe, Loại xe dòng xe, Phòng số, Người liên hệ, Mối quan hệ, Số điện thoại khẩn
                 </p>
               </div>
 
-              <div className="space-y-1.5 pt-1">
+              <div className="space-y-1 pt-1">
                 <div className="font-semibold text-slate-800">2. Tab tiền điện tiền nước hàng tháng (từ Dòng 7 trở đi):</div>
                 <ul className="list-disc pl-4 text-slate-600 text-[11px] space-y-1">
                   <li><strong>Cột A:</strong> Số phòng (bắt đầu dòng 7)</li>
@@ -565,7 +565,7 @@ export function GoogleSheetModal() {
           <button
             type="button"
             onClick={closeGoogleSheetModal}
-            className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+            className="w-full sm:w-auto px-4 py-3 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
           >
             Đóng
           </button>
@@ -576,7 +576,7 @@ export function GoogleSheetModal() {
               type="button"
               onClick={handleSyncData}
               disabled={isSyncing}
-              className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+              className="flex-1 sm:flex-initial px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
             >
               <RefreshCw size={14} className={isSyncing ? 'animate-spin' : ''} />
               <span>{isSyncing ? 'Đang đọc...' : 'Đồng bộ'}</span>

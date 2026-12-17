@@ -2,12 +2,12 @@
 .admin-page-header { min-width: 0; }
 .admin-role-badge { color: var(--text-primary); background: var(--reading-fill); border-color: var(--separator); }
 .admin-mobile-toolbar { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-width: 0; } /* month and Tự động stay on one line */
-.admin-month-control { padding: 3px; min-width: 0; flex: 1 1 auto; }
+.admin-month-control { padding: 4px; min-width: 0; flex: 1 1 auto; }
 .admin-dashboard-actions { display: flex; gap: 8px; }
 .admin-dashboard-actions > button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1; min-width: 0; }
 .admin-disclosure { min-width: 0; }
 .admin-revenue-card { touch-action: pan-y; }
-.admin-revenue-dots { display: flex; justify-content: center; gap: 4px; margin-top: -6px; }
+.admin-revenue-dots { display: flex; justify-content: center; gap: 4px; margin-top: -4px; }
 .admin-revenue-dot { width: 24px; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .admin-revenue-dot::before { content: ''; width: 7px; height: 7px; border-radius: 999px; background: rgba(29, 29, 31, 0.22); transition: width 300ms ease, background-color 300ms ease; }
 .admin-revenue-dot.is-active::before { width: 18px; background: #1d1d1f; }
@@ -28,7 +28,7 @@
 .admin-search-field { display: flex; min-width: 0; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--separator); border-radius: var(--radius-control); background: var(--control-fill); }
 .admin-search-field input { min-width: 0; width: 100%; min-height: 44px; font-size: 16px; background: transparent; color: var(--text-primary); outline-offset: 3px; }
 .admin-status-filter select { min-height: 44px; max-width: 100%; padding: 8px 12px; border: 1px solid var(--separator); border-radius: var(--radius-control); background: var(--control-fill); color: var(--text-primary); font-size: 13px; }
-.admin-result-count { grid-column: 1 / -1; padding-inline: 3px; }
+.admin-result-count { grid-column: 1 / -1; padding-inline: 4px; }
 .admin-room-open { display: inline-flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
 .admin-room-open::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .admin-room-card { position: relative; }
@@ -53,7 +53,7 @@
   .admin-header-theme { min-width: 44px; width: 44px; padding-inline: 0; justify-content: center; }
   .admin-header-theme > span:last-child { display: none; }
   .admin-revenue-card { padding: 20px; }
-  .admin-revenue-card > div { gap: 18px; }
+  .admin-revenue-card > div { gap: 16px; }
   .admin-revenue-card h2 { font-size: 20px; line-height: 1.25; }
   .admin-revenue-card .type-display { font-size: clamp(30px, 8vw, 42px); line-height: 1.1; }
   .admin-list-filters > .admin-status-filter { flex: 1 1 0; }
@@ -67,7 +67,7 @@
   .admin-meter-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 12px; border: 1px solid var(--separator); border-radius: var(--r1, var(--radius-card)); background: var(--material-inset); }
   .admin-meter-table td { display: block; min-width: 0; padding: 0; border: 0; }
   .admin-meter-table td:first-child { grid-column: 1 / -1; padding-bottom: 4px; font-size: 15px; }
-  .admin-meter-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 5px; font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+  .admin-meter-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: 12px; font-weight: 500; color: var(--text-secondary); }
   .admin-meter-table input { width: 100%; }
   .admin-meter-table .meter-new-wrap { display: block; width: 100%; }
   .admin-meter-table tbody tr.meter-house-row { display: block; padding: 8px 0 0; border: 0; border-radius: 0; background: none; }
@@ -99,7 +99,7 @@
   .admin-section-toolbar > div { min-width: 0; max-width: 100%; flex-wrap: wrap; }
   .admin-section-toolbar > button { flex-shrink: 0; }
   .admin-document-switch { width: 100%; min-width: 0; }
-  .admin-document-switch > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; min-width: 0; flex: 1; }
+  .admin-document-switch > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; min-width: 0; flex: 1; }
   .admin-document-switch button { padding-inline: 8px; }
   .admin-workspace .administrative-document { padding: 20px 16px; overflow-wrap: anywhere; }
   .admin-workspace .administrative-document > .flex { flex-wrap: wrap; gap: 12px; }
@@ -138,7 +138,7 @@
 }
 .admin-load-error { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border: 1px solid var(--separator); }
 .admin-load-error > div { min-width: 0; flex: 1 1 180px; }
-.admin-load-error > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.admin-load-error > button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
 .admin-workspace .administrative-document :where(h1, h2, h3, h4) { color: #171717; font-family: inherit; }
 @media (max-width: 767px) {
   .admin-booking-row > div > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -167,7 +167,7 @@
 }
 
 /* Worker mode Hoá đơn table: three action columns, so tighter cells keep it inside a laptop screen. */
-.admin-billing-compact th, .admin-billing-compact td { padding: 10px 6px; }
+.admin-billing-compact th, .admin-billing-compact td { padding: 12px 8px; }
 .admin-billing-compact th:first-child, .admin-billing-compact td:first-child { padding-left: 16px; }
 
 /* Room invoice screen (Hợp đồng layout): the action buttons fill their cell (2 per row on a phone, 1 per row beside the
@@ -176,7 +176,7 @@
 .admin-invoice-actions > div, .admin-invoice-actions > div > div:first-child { display: contents; }
 .admin-invoice-actions > div > p { grid-column: 1 / -1; }
 @media (max-width: 767px) {
-  .admin-invoice-actions button { padding-inline: 10px; font-size: 13px; }
+  .admin-invoice-actions button { padding-inline: 12px; font-size: 13px; }
 }
 /* Tổng quan layout: one column below 1024px (Doanh thu, số liệu, lịch, biểu đồ); two columns above, left ≈ 3/5. */
 .admin-dash-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
@@ -191,13 +191,13 @@
 }
 /* Điện, Nước, Cư dân, Xe máy: a 2×2 grid inside one card. */
 .admin-dash-stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
-.admin-dash-stat { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px; }
+.admin-dash-stat { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 12px; }
 .admin-dash-stat:nth-child(odd) { border-right: 1px solid var(--separator); }
 .admin-dash-stat:nth-child(-n+2) { border-bottom: 1px solid var(--separator); }
 .admin-dash-stat > div { min-width: 0; }
 .admin-dash-stat-label { font-size: 12px; line-height: 1.3; font-weight: 600; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .admin-dash-stat-value { font-size: 17px; line-height: 1.25; font-weight: 700; color: var(--text-primary); white-space: nowrap; }
-@media (min-width: 1024px) { .admin-dash-stat { padding: 16px 14px; } .admin-dash-stat-value { font-size: 19px; } }
+@media (min-width: 1024px) { .admin-dash-stat { padding: 16px 16px; } .admin-dash-stat-value { font-size: 19px; } }
 /* Calendar */
 .dash-calendar-nav { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; color: var(--text-primary); background: var(--control-fill); border: 1px solid var(--separator); cursor: pointer; }
 .dash-calendar-nav:hover { background: var(--reading-fill, var(--control-fill)); }
@@ -207,13 +207,13 @@
 .dash-calendar-day.has-activity { cursor: pointer; }
 .dash-calendar-num { line-height: 1; transform: translateY(-3px); }
 /* Activity marks under the day number: one colour (the text colour, so black in light, white in dark, inverted on today). */
-.dash-calendar-marks { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; gap: 3px; pointer-events: none; }
+.dash-calendar-marks { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; gap: 4px; pointer-events: none; }
 .dash-mark { display: block; width: 6px; height: 6px; flex-shrink: 0; box-sizing: border-box; color: inherit; }
 .dash-mark-payment { border-radius: 50%; background: currentColor; }
 .dash-mark-invoice-rooms { border-radius: 50%; border: 1.5px solid currentColor; }
 .dash-mark-invoice-all { border-radius: 1px; border: 1.5px solid currentColor; }
 /* The day's bubble: a small glass card with a tail pointing at the day (fixed, placed by placeBubble). */
-.dash-activity-bubble { --bubble-fill: rgba(255, 255, 255, 0.9); position: fixed; z-index: 80; max-width: min(340px, calc(100vw - 16px)); padding: 10px 12px; border-radius: 14px; color: var(--text-primary); background: var(--bubble-fill); border: 1px solid var(--separator); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); pointer-events: none; font-size: 13px; line-height: 1.4; font-weight: 500; }
+.dash-activity-bubble { --bubble-fill: rgba(255, 255, 255, 0.9); position: fixed; z-index: 80; max-width: min(340px, calc(100vw - 16px)); padding: 12px 12px; border-radius: 14px; color: var(--text-primary); background: var(--bubble-fill); border: 1px solid var(--separator); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); pointer-events: none; font-size: 13px; line-height: 1.4; font-weight: 500; }
 .dark .dash-activity-bubble { --bubble-fill: rgba(30, 30, 34, 0.9); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
 .dash-activity-bubble ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .dash-activity-bubble li { overflow-wrap: anywhere; }

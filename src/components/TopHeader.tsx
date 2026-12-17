@@ -49,7 +49,7 @@ export function TopHeader() {
 
   return (
     <header className="kit-toolbar relative z-40 flex w-full items-center justify-between lg:justify-end gap-3">
-      <div data-brand-target="brand" className="flex min-w-0 items-center gap-2.5 lg:hidden">
+      <div data-brand-target="brand" className="flex min-w-0 items-center gap-2 lg:hidden">
         <span data-brand-logo className="flex h-10 w-10 shrink-0 items-center justify-center"><IconHome3D size={44} /></span>
         <div data-brand-copy className="min-w-0">
           <span data-brand-title className="apple-title2 kit-text-primary block font-semibold">Trọ-Hub</span>
@@ -57,12 +57,12 @@ export function TopHeader() {
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2.5 sm:gap-3.5 !bg-transparent !p-0">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3 !bg-transparent !p-0">
         {/* Independent Theme Toggle Capsule */}
         <button
           type="button"
           onClick={toggleTheme}
-          className="kit-toolbar-control flex h-11 items-center justify-center gap-2 rounded-full border border-black/[0.08] bg-white/70 px-3 text-[var(--text-secondary)] shadow-xs backdrop-blur-md transition-all hover:bg-white hover:shadow-sm dark:border-white/[0.12] dark:bg-neutral-800/75 dark:hover:bg-neutral-800 sm:px-3.5 cursor-pointer"
+          className="kit-toolbar-control flex h-11 items-center justify-center gap-2 rounded-full border border-black/[0.08] bg-white/70 px-3 text-[var(--text-secondary)] shadow-xs backdrop-blur-md transition-all hover:bg-white hover:shadow-sm dark:border-white/[0.12] dark:bg-neutral-800/75 dark:hover:bg-neutral-800 sm:px-4 cursor-pointer"
           aria-label={`${themeLabel}. Bấm để đổi giao diện`}
           title={`${themeLabel} · Bấm để chuyển Sáng, Tối hoặc Tự động`}
         >
@@ -106,17 +106,17 @@ export function TopHeader() {
             <div className="flex items-center gap-2">
               <h2 className="apple-title2 font-bold text-slate-900 dark:text-white tracking-tight">Thông báo</h2>
               {unreadNotiCount > 0 && (
-                <span className="rounded-full bg-slate-900/10 dark:bg-white/10 px-2.5 py-0.5 text-xs font-bold text-slate-800 dark:text-slate-200">
+                <span className="rounded-full bg-slate-900/10 dark:bg-white/10 px-3 py-0.5 text-xs font-bold text-slate-800 dark:text-slate-200">
                   {unreadNotiCount} mới
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1">
               {unreadNotiCount > 0 && (
                 <button
                   type="button"
                   onClick={markAllNotificationsAsRead}
-                  className="flex min-h-9 items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-slate-700 hover:text-slate-950 hover:bg-black/5 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/10 transition-colors cursor-pointer"
+                  className="flex min-h-9 items-center gap-1 rounded-lg px-3 text-xs font-semibold text-slate-700 hover:text-slate-950 hover:bg-black/5 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/10 transition-colors cursor-pointer"
                 >
                   <CheckCheck size={14} />
                   <span>Đọc tất cả</span>
@@ -133,7 +133,7 @@ export function TopHeader() {
             </div>
           </div>
 
-          <div className="min-h-0 max-h-[min(420px,calc(100svh_-_15rem))] space-y-1.5 overflow-y-auto overscroll-contain">
+          <div className="min-h-0 max-h-[min(420px,calc(100svh_-_15rem))] space-y-1 overflow-y-auto overscroll-contain">
             {notifications.length === 0 ? (
               <div className="flex flex-col items-center px-4 py-8 text-center">
                 <div className="mb-3 flex h-14 w-14 items-center justify-center text-slate-800 dark:text-slate-200">
@@ -169,7 +169,7 @@ export function TopHeader() {
                       <span className="apple-callout mt-1 block line-clamp-2 text-slate-600 dark:text-slate-300">
                         {notif.desc}
                       </span>
-                      <span className="apple-subheadline mt-1.5 block text-slate-500 dark:text-slate-400 font-medium">
+                      <span className="apple-subheadline mt-1 block text-slate-500 dark:text-slate-400 font-medium">
                         {notif.time}
                       </span>
                     </span>

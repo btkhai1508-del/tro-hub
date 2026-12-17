@@ -219,8 +219,8 @@ export function LoginPage() {
           </div>
 
           {!online && (
-            <div role="alert" className="kit-feedback mb-4 flex items-start gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/90 p-3.5 text-sm font-medium text-amber-900 dark:border-amber-500/20 dark:bg-amber-950/60 dark:text-amber-200">
-              <AlertCircle aria-hidden="true" size={17} className="mt-0.5 shrink-0" />
+            <div role="alert" className="kit-feedback mb-4 flex items-start gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/90 p-4 text-sm font-medium text-amber-900 dark:border-amber-500/20 dark:bg-amber-950/60 dark:text-amber-200">
+              <AlertCircle aria-hidden="true" size={17} className="mt-1 shrink-0" />
               <span className="leading-relaxed">{OFFLINE_MESSAGE}</span>
             </div>
           )}
@@ -266,15 +266,15 @@ export function LoginPage() {
           )}
 
           {!mfa && errorMsg && errorMsg !== OFFLINE_MESSAGE && (
-            <div id="auth-error" role="alert" className="kit-feedback mb-4 flex items-start gap-2 rounded-2xl border border-rose-200/80 bg-rose-50/90 p-3.5 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-950/70 dark:text-rose-200">
-              <AlertCircle aria-hidden="true" size={17} className="mt-0.5 shrink-0" />
+            <div id="auth-error" role="alert" className="kit-feedback mb-4 flex items-start gap-2 rounded-2xl border border-rose-200/80 bg-rose-50/90 p-4 text-sm text-rose-800 dark:border-rose-500/20 dark:bg-rose-950/70 dark:text-rose-200">
+              <AlertCircle aria-hidden="true" size={17} className="mt-1 shrink-0" />
               <span className="leading-relaxed">{errorMsg}</span>
             </div>
           )}
 
           {successMsg && (
-            <div role="status" className="kit-feedback mb-4 flex items-start gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/90 p-3.5 text-sm text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-950/70 dark:text-emerald-200">
-              <CheckCircle2 aria-hidden="true" size={17} className="mt-0.5 shrink-0" />
+            <div role="status" className="kit-feedback mb-4 flex items-start gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/90 p-4 text-sm text-emerald-800 dark:border-emerald-500/20 dark:bg-emerald-950/70 dark:text-emerald-200">
+              <CheckCircle2 aria-hidden="true" size={17} className="mt-1 shrink-0" />
               <span className="leading-relaxed">{successMsg}</span>
             </div>
           )}
@@ -294,7 +294,7 @@ export function LoginPage() {
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="kit-field min-h-12 w-full pl-11 pr-3.5 font-num"
+                      className="kit-field min-h-12 w-full pl-11 pr-4 font-num"
                     />
                   </div>
                 </div>
@@ -367,15 +367,15 @@ export function LoginPage() {
 
           {!mfa && mode === 'register' && workerSource && (
             <div role="status" className="liquid-panel-subtle flex items-start gap-3 radius-card p-4 apple-body kit-text-primary">
-              <ShieldAlert aria-hidden="true" size={20} className="mt-0.5 shrink-0" />
+              <ShieldAlert aria-hidden="true" size={20} className="mt-1 shrink-0" />
               <span>Vui lòng liên hệ chủ trọ để được gửi link đăng ký.</span>
             </div>
           )}
 
           {!mfa && mode === 'register' && !workerSource && (
             <form onSubmit={handleRegisterSubmit} aria-busy={isLoading} aria-describedby={errorMsg ? "auth-error" : undefined} className="space-y-4">
-              <div className="flex items-start gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/90 p-3.5 text-[13px] leading-relaxed text-amber-900 dark:border-amber-500/20 dark:bg-amber-950/60 dark:text-amber-200">
-                <ShieldAlert aria-hidden="true" size={17} className="mt-0.5 shrink-0" />
+              <div className="flex items-start gap-2 rounded-2xl border border-amber-200/80 bg-amber-50/90 p-4 text-[13px] leading-relaxed text-amber-900 dark:border-amber-500/20 dark:bg-amber-950/60 dark:text-amber-200">
+                <ShieldAlert aria-hidden="true" size={17} className="mt-1 shrink-0" />
                 <span><strong>Yêu cầu xác nhận:</strong> Sau khi đăng ký, tài khoản cần được <strong>Chủ trọ / Ban quản lý</strong> xác nhận duyệt phòng trước khi có thể đăng nhập.</span>
               </div>
 
@@ -383,7 +383,7 @@ export function LoginPage() {
                 <label htmlFor="register-name" className="mb-2 block apple-headline kit-text-primary">Họ và tên cư dân</label>
                 <div className="relative flex items-center">
                   <User aria-hidden="true" size={18} className="pointer-events-none absolute left-3.5 text-neutral-500 dark:text-neutral-400" />
-                  <input id="register-name" type="text" autoComplete="name" required value={regName} onChange={(e) => setRegName(e.target.value)} className="kit-field min-h-12 w-full pl-11 pr-3.5" />
+                  <input id="register-name" type="text" autoComplete="name" required value={regName} onChange={(e) => setRegName(e.target.value)} className="kit-field min-h-12 w-full pl-11 pr-4" />
                 </div>
               </div>
 
@@ -402,7 +402,7 @@ export function LoginPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="min-w-0">
                   <label htmlFor="register-phone" className="mb-2 block apple-headline kit-text-primary">Số điện thoại</label>
-                  <input id="register-phone" type="tel" autoComplete="tel" required value={regPhone} onChange={(e) => setRegPhone(e.target.value)} className="kit-field min-h-12 w-full px-3.5 font-num" />
+                  <input id="register-phone" type="tel" autoComplete="tel" required value={regPhone} onChange={(e) => setRegPhone(e.target.value)} className="kit-field min-h-12 w-full px-4 font-num" />
                   {getSource() === 'worker' && <PhoneHint value={regPhone} />}
                 </div>
                 <div className="min-w-0">
@@ -412,7 +412,7 @@ export function LoginPage() {
                     required
                     value={regRoom}
                     onChange={(e) => setRegRoom(e.target.value)}
-                    className="kit-field min-h-12 w-full px-3.5 font-num cursor-pointer"
+                    className="kit-field min-h-12 w-full px-4 font-num cursor-pointer"
                   >
                     <option value="" disabled>Chọn phòng thuê</option>
                     {DEFAULT_ROOM_NUMBERS.map(rNum => (
@@ -426,17 +426,17 @@ export function LoginPage() {
 
               <div>
                 <label htmlFor="register-email" className="mb-2 block apple-headline kit-text-primary">Email liên hệ (tùy chọn)</label>
-                <input id="register-email" type="email" autoComplete="email" value={regEmail} onChange={(e) => setRegEmail(e.target.value)} className="kit-field min-h-12 w-full px-3.5" />
+                <input id="register-email" type="email" autoComplete="email" value={regEmail} onChange={(e) => setRegEmail(e.target.value)} className="kit-field min-h-12 w-full px-4" />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="min-w-0">
                   <label htmlFor="register-password" className="mb-2 block apple-headline kit-text-primary">Mật khẩu</label>
-                  <input id="register-password" minLength={6} type="password" autoComplete="new-password" required value={regPassword} onChange={(e) => setRegPassword(e.target.value)} className="kit-field min-h-12 w-full px-3.5" />
+                  <input id="register-password" minLength={6} type="password" autoComplete="new-password" required value={regPassword} onChange={(e) => setRegPassword(e.target.value)} className="kit-field min-h-12 w-full px-4" />
                 </div>
                 <div className="min-w-0">
                   <label htmlFor="register-confirm" className="mb-2 block apple-headline kit-text-primary">Nhập lại mật khẩu</label>
-                  <input id="register-confirm" type="password" autoComplete="new-password" required value={regConfirmPass} onChange={(e) => setRegConfirmPass(e.target.value)} className="kit-field min-h-12 w-full px-3.5" />
+                  <input id="register-confirm" type="password" autoComplete="new-password" required value={regConfirmPass} onChange={(e) => setRegConfirmPass(e.target.value)} className="kit-field min-h-12 w-full px-4" />
                 </div>
               </div>
 

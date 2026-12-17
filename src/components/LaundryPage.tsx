@@ -291,10 +291,10 @@ export function LaundryPage() {
 
               {/* Amount Display Centerpiece */}
               <div className="w-full py-4 px-6 flex flex-col items-center justify-center mb-6 bg-white/15 dark:bg-white/5 rounded-2xl border border-neutral-100 dark:border-neutral-800">
-                <span className="apple-headline kit-text-secondary mb-1.5">
+                <span className="apple-headline kit-text-secondary mb-1">
                   Số tiền đã thanh toán
                 </span>
-                <div className="flex items-baseline gap-1.5">
+                <div className="flex items-baseline gap-1">
                   <span className="text-[36px] sm:text-[40px] leading-none font-semibold tracking-tight font-num text-emerald-600 dark:text-emerald-400">
                     {formatCurrency(selectedMachine.price)}
                   </span>
@@ -407,7 +407,7 @@ export function LaundryPage() {
                   </div>
 
                   {/* Sharp Straight Square Pure QR Container */}
-                  <div className="bg-white p-3.5 rounded-2xl shadow-sm inline-block max-w-full">
+                  <div className="bg-white p-4 rounded-2xl shadow-sm inline-block max-w-full">
                     {qrUrl ? (
                       <img
                         src={qrUrl}
@@ -421,7 +421,7 @@ export function LaundryPage() {
                     )}
                   </div>
 
-                  <div className="w-full max-w-[285px] flex flex-col gap-2 mt-2">
+                  <div className="w-full max-w-[284px] flex flex-col gap-2 mt-2">
                     <button
                       type="button"
                       onClick={handleSaveQR}
@@ -520,7 +520,7 @@ export function LaundryPage() {
             {/* 2. MOBILE VIEW (under lg): Compact, Straight Pure QR Code */}
             <div className="liquid-panel lg:hidden w-full max-w-[420px] flex flex-col justify-between px-5 pt-4 pb-5 relative">
               {/* Mobile Top Navigation */}
-              <header className="w-full flex items-center justify-between mb-1.5">
+              <header className="w-full flex items-center justify-between mb-1">
                 <button
                   type="button"
                   aria-label="Quay lại"
@@ -573,14 +573,14 @@ export function LaundryPage() {
 
               {/* Mobile Payment Details */}
               <section aria-label="Thông tin thanh toán" className="w-full flex flex-col space-y-3 my-2 apple-body">
-                <div className="kit-inset p-3.5 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+                <div className="kit-inset p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <span className="kit-text-secondary">Thiết bị</span>
                     <span className="font-semibold kit-text-primary truncate max-w-[200px]">
                       {selectedMachine.name}
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <span className="kit-text-secondary">Người nhận</span>
                     <button type="button" aria-label="Sao chép người nhận"
                       onClick={() => handleCopy(recipientName, 'm-rec')}
@@ -590,7 +590,7 @@ export function LaundryPage() {
                       {copiedKey === 'm-rec' && <span data-stage="copied" className="ml-1 apple-caption text-emerald-600 font-semibold">✓</span>}
                     </button>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <span className="kit-text-secondary">Ngân hàng</span>
                     <button type="button" aria-label="Sao chép tên ngân hàng"
                       onClick={() => handleCopy(bankName, 'm-bank')}
@@ -600,7 +600,7 @@ export function LaundryPage() {
                       {copiedKey === 'm-bank' && <span data-stage="copied" className="ml-1 apple-caption text-emerald-600 font-semibold">✓</span>}
                     </button>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <span className="kit-text-secondary">Số TK</span>
                     <button type="button" aria-label="Sao chép số tài khoản"
                       onClick={() => handleCopy(accountNumber, 'm-acc')}
@@ -610,7 +610,7 @@ export function LaundryPage() {
                       {copiedKey === 'm-acc' && <span data-stage="copied" className="ml-1 apple-caption text-emerald-600 font-semibold">✓</span>}
                     </button>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                     <span className="kit-text-secondary">Nội dung CK</span>
                     <button type="button" aria-label="Sao chép nội dung chuyển khoản"
                       onClick={() => handleCopy(selectedMachine.machineId, 'm-content')}
@@ -632,7 +632,7 @@ export function LaundryPage() {
               </section>
 
               {/* Status footer */}
-              <div className="mt-1 p-2 bg-neutral-50 dark:bg-neutral-950/30 rounded-xl text-center apple-subheadline kit-text-secondary font-medium flex items-center justify-center gap-1.5">
+              <div className="mt-1 p-2 bg-neutral-50 dark:bg-neutral-950/30 rounded-xl text-center apple-subheadline kit-text-secondary font-medium flex items-center justify-center gap-1">
                 <RefreshCw size={12} className="animate-spin shrink-0" />
                 <span>Hệ thống tự động kích hoạt sau khi nhận được tiền...</span>
               </div>
@@ -736,7 +736,7 @@ export function LaundryPage() {
 
                         {isRunning ? (
                           <div className={cn(
-                            "inline-flex items-center gap-1.5 px-3 py-1 rounded-full apple-subheadline font-semibold mt-2",
+                            "inline-flex items-center gap-1 px-3 py-1 rounded-full apple-subheadline font-semibold mt-2",
                             isWasher
                               ? "bg-neutral-50 text-neutral-700 dark:bg-neutral-950/60 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800/60"
                               : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60"
@@ -748,7 +748,7 @@ export function LaundryPage() {
                             <span>{isWasher ? "Đang giặt đồ" : "Đang sấy đồ"}</span>
                           </div>
                         ) : (
-                          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full apple-subheadline font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 mt-2">
+                          <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full apple-subheadline font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 mt-2">
                             <CheckCircle2 size={12} />
                             <span>Đã hoàn tất chu kỳ</span>
                           </div>
@@ -760,7 +760,7 @@ export function LaundryPage() {
                     {/* Summary Info Cards */}
                     <div className="w-full p-4 bg-white/15 dark:bg-white/5 rounded-2xl border border-neutral-100 dark:border-neutral-800/80 flex items-center justify-around apple-callout font-semibold">
                       <div className="text-center">
-                        <span className="kit-text-secondary block apple-callout font-medium mb-0.5">
+                        <span className="kit-text-secondary block apple-callout font-medium mb-1">
                           Dự kiến hoàn thành
                         </span>
                         <span className="font-semibold font-num kit-text-primary apple-title3">
@@ -769,7 +769,7 @@ export function LaundryPage() {
                       </div>
                       <div className="w-px h-8 bg-neutral-200 dark:bg-neutral-700/60" />
                       <div className="text-center">
-                        <span className="kit-text-secondary block apple-callout font-medium mb-0.5">
+                        <span className="kit-text-secondary block apple-callout font-medium mb-1">
                           Trạng thái ổ điện
                         </span>
                         <span className={cn(
@@ -820,8 +820,8 @@ export function LaundryPage() {
             </header>
 
             {/* Quick Stats Grid */}
-            <div className="kit-laundry-stats grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-              <div className="kit-inset p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 relative overflow-hidden group">
+            <div className="kit-laundry-stats grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div className="kit-inset p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 relative overflow-hidden group">
                 <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-100 dark:border-emerald-800/40 icon-plate">
                   <CheckCircle2 size={24} className="stroke-[2.5]" />
                 </div>
@@ -829,13 +829,13 @@ export function LaundryPage() {
                   <span className="apple-callout kit-text-secondary font-medium block">
                     Máy sẵn sàng
                   </span>
-                  <span className="text-[24px] font-semibold font-num kit-text-primary block mt-0.5">
+                  <span className="text-[24px] font-semibold font-num kit-text-primary block mt-1">
                     {availableCount} <span className="apple-body font-normal kit-text-secondary">máy</span>
                   </span>
                 </div>
               </div>
 
-              <div className="kit-inset p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 relative overflow-hidden group">
+              <div className="kit-inset p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 relative overflow-hidden group">
                 <div className="w-12 h-12 rounded-2xl bg-neutral-50 dark:bg-neutral-950/40 kit-text-secondary flex items-center justify-center shrink-0 border border-neutral-100 dark:border-neutral-800/40 icon-plate">
                   <Clock size={23} strokeWidth={1.7} />
                 </div>
@@ -843,13 +843,13 @@ export function LaundryPage() {
                   <span className="apple-callout kit-text-secondary font-medium block">
                     Đang hoạt động
                   </span>
-                  <span className="text-[24px] font-semibold font-num kit-text-secondary block mt-0.5">
+                  <span className="text-[24px] font-semibold font-num kit-text-secondary block mt-1">
                     {runningCount} <span className="apple-body font-normal kit-text-secondary">máy</span>
                   </span>
                 </div>
               </div>
 
-              <div className="kit-inset p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 relative overflow-hidden group">
+              <div className="kit-inset p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 relative overflow-hidden group">
                 <div className="w-12 h-12 rounded-2xl bg-neutral-50/70 dark:bg-neutral-950/30 flex items-center justify-center shrink-0 border border-neutral-100/60 dark:border-neutral-800/30">
                   <WashingMachine size={23} strokeWidth={1.7} className="kit-text-secondary" />
                 </div>
@@ -857,13 +857,13 @@ export function LaundryPage() {
                   <span className="apple-callout kit-text-secondary font-medium block">
                     Máy giặt cửa trước
                   </span>
-                  <span className="text-[24px] font-semibold font-num kit-text-primary block mt-0.5">
+                  <span className="text-[24px] font-semibold font-num kit-text-primary block mt-1">
                     {washerCount} <span className="apple-body font-normal kit-text-secondary">máy</span>
                   </span>
                 </div>
               </div>
 
-              <div className="kit-inset p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 relative overflow-hidden group">
+              <div className="kit-inset p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 relative overflow-hidden group">
                 <div className="w-12 h-12 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 flex items-center justify-center shrink-0 border border-amber-100/60 dark:border-amber-800/30">
                   <Sparkles size={23} strokeWidth={1.7} className="text-amber-500" />
                 </div>
@@ -871,7 +871,7 @@ export function LaundryPage() {
                   <span className="apple-callout kit-text-secondary font-medium block">
                     Máy sấy thông hơi
                   </span>
-                  <span className="text-[24px] font-semibold font-num kit-text-primary block mt-0.5">
+                  <span className="text-[24px] font-semibold font-num kit-text-primary block mt-1">
                     {dryerCount} <span className="apple-body font-normal kit-text-secondary">máy</span>
                   </span>
                 </div>
@@ -898,7 +898,7 @@ export function LaundryPage() {
                         setActiveTab(t.key as any);
                       }}
                       className={cn(
-                        "kit-segment min-h-11 min-w-0 flex-1 sm:flex-none px-2 sm:px-4 py-2 flex justify-center items-center gap-1.5 cursor-pointer whitespace-nowrap",
+                        "kit-segment min-h-11 min-w-0 flex-1 sm:flex-none px-2 sm:px-4 py-2 flex justify-center items-center gap-1 cursor-pointer whitespace-nowrap",
                         isActive && "kit-segment-active"
                       )}
                     >
@@ -916,7 +916,7 @@ export function LaundryPage() {
                   fetchLaundryData();
                 }}
                 disabled={isLoading}
-                className="soft-button min-h-11 px-3.5 py-2 flex items-center gap-2 cursor-pointer apple-control font-semibold kit-text-secondary self-end sm:self-auto"
+                className="soft-button min-h-11 px-4 py-2 flex items-center gap-2 cursor-pointer apple-control font-semibold kit-text-secondary self-end sm:self-auto"
                 title="Cập nhật trạng thái"
               >
                 <RefreshCw size={13} className={cn(isLoading && "animate-spin kit-text-secondary")} />
@@ -927,7 +927,7 @@ export function LaundryPage() {
             {/* Tab 1: Machine Grid */}
             {activeTab === 'machines' && (
               <div key="tab-machines" className="tab-panel-enter space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   <div className="kit-segmented flex flex-wrap items-center gap-1 p-1" aria-label="Loại máy">
                     {[
                       { key: 'ALL', label: 'Tất cả máy' },
@@ -944,7 +944,7 @@ export function LaundryPage() {
                           setActiveFilter(f.key as any);
                         }}
                         className={cn(
-                          "kit-segment min-h-11 px-3.5 py-2 apple-callout cursor-pointer",
+                          "kit-segment min-h-11 px-4 py-2 apple-callout cursor-pointer",
                           activeFilter === f.key && "kit-segment-active"
                         )}
                       >
@@ -993,7 +993,7 @@ export function LaundryPage() {
                             </div>
 
                             <div>
-                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 apple-callout kit-text-secondary">
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 apple-callout kit-text-secondary">
                                 <span className="font-semibold font-num kit-text-primary">
                                   {m.machineId}
                                 </span>
@@ -1011,12 +1011,12 @@ export function LaundryPage() {
 
                           <div data-stage="amount" data-stage-value={isRunning ? "RUNNING" : m.status}>
                             {isRunning ? (
-                              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full apple-callout font-semibold bg-neutral-50 text-neutral-700 dark:bg-neutral-950/40 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800">
+                              <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full apple-callout font-semibold bg-neutral-50 text-neutral-700 dark:bg-neutral-950/40 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800">
                                 <span className="w-2 h-2 rounded-full bg-neutral-500" />
                                 <span className="font-num">Còn {minsLeft} phút</span>
                               </div>
                             ) : (
-                              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full apple-callout font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                              <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full apple-callout font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
                                 <span>Sẵn sàng</span>
                               </div>
@@ -1025,9 +1025,9 @@ export function LaundryPage() {
                         </div>
 
                         {isRunning && (
-                          <div className="my-4 p-3.5 rounded-2xl bg-neutral-50/70 dark:bg-neutral-950/30 border border-neutral-100 dark:border-neutral-900/40 space-y-2">
+                          <div className="my-4 p-4 rounded-2xl bg-neutral-50/70 dark:bg-neutral-950/30 border border-neutral-100 dark:border-neutral-900/40 space-y-2">
                             <div className="flex justify-between apple-callout font-semibold">
-                              <span className="kit-text-secondary flex items-center gap-1.5">
+                              <span className="kit-text-secondary flex items-center gap-1">
                                 <Clock size={13} />
                                 <span>Đang thực hiện chu kỳ</span>
                               </span>
@@ -1051,7 +1051,7 @@ export function LaundryPage() {
                             <span className="apple-callout kit-text-secondary font-medium block">
                               Giá cước
                             </span>
-                            <div className="flex items-baseline gap-1 mt-0.5">
+                            <div className="flex items-baseline gap-1 mt-1">
                               <span className="apple-title1 font-semibold font-num kit-text-primary">
                                 {formatMoney(m.price)}
                               </span>
@@ -1063,7 +1063,7 @@ export function LaundryPage() {
                             <button
                               type="button"
                               className={cn(
-                                "py-2 px-4 rounded-xl apple-callout font-semibold flex items-center gap-1.5 cursor-pointer transition-all",
+                                "py-2 px-4 rounded-xl apple-callout font-semibold flex items-center gap-1 cursor-pointer transition-all",
                                 isRunning
                                   ? "soft-button kit-text-secondary"
                                   : "primary-button shadow-xs"
@@ -1104,7 +1104,7 @@ export function LaundryPage() {
                         <h3 className="type-h3 font-semibold kit-text-primary">
                           Đặt lịch giặt sấy trước
                         </h3>
-                        <p className="apple-callout kit-text-secondary mt-0.5">
+                        <p className="apple-callout kit-text-secondary mt-1">
                           Chủ động chọn khung giờ thuận tiện mà không lo hết máy trống.
                         </p>
                       </div>
@@ -1112,7 +1112,7 @@ export function LaundryPage() {
 
                     {bookingMsg && (
                       <div className={cn(
-                        "p-3.5 rounded-2xl apple-callout font-semibold flex items-center gap-2.5  ",
+                        "p-4 rounded-2xl apple-callout font-semibold flex items-center gap-2  ",
                         bookingMsg.isError
                           ? "bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300 border border-rose-200 dark:border-rose-800"
                           : "bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
@@ -1124,7 +1124,7 @@ export function LaundryPage() {
 
                     <form onSubmit={handleCreateBooking} className="kit-form-surface radius-card p-4 space-y-4">
                       <div>
-                        <label htmlFor="booking-machine" className="apple-callout font-semibold kit-text-secondary block mb-1.5">
+                        <label htmlFor="booking-machine" className="apple-callout font-semibold kit-text-secondary block mb-1">
                           1. Chọn máy giặt / sấy:
                         </label>
                         <select id="booking-machine"
@@ -1140,9 +1140,9 @@ export function LaundryPage() {
                         </select>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label htmlFor="booking-time" className="apple-callout font-semibold kit-text-secondary block mb-1.5">
+                          <label htmlFor="booking-time" className="apple-callout font-semibold kit-text-secondary block mb-1">
                             2. Giờ giặt:
                           </label>
                           <input
@@ -1150,12 +1150,12 @@ export function LaundryPage() {
                             value={bookingTime}
                             onChange={e => setBookingTime(e.target.value)}
                             required
-                            className="kit-field w-full min-w-0 p-2.5"
+                            className="kit-field w-full min-w-0 p-3"
                           />
                         </div>
 
                         <div>
-                          <label htmlFor="booking-date" className="apple-callout font-semibold kit-text-secondary block mb-1.5">
+                          <label htmlFor="booking-date" className="apple-callout font-semibold kit-text-secondary block mb-1">
                             3. Ngày giặt:
                           </label>
                           <input
@@ -1163,12 +1163,12 @@ export function LaundryPage() {
                             value={bookingDate}
                             onChange={e => setBookingDate(e.target.value)}
                             placeholder="DD/MM/YYYY"
-                            className="kit-field w-full min-w-0 p-2.5"
+                            className="kit-field w-full min-w-0 p-3"
                           />
                         </div>
                       </div>
 
-                      <div className="p-3.5 bg-white/15 dark:bg-white/5 rounded-2xl space-y-2 apple-callout border border-neutral-100 dark:border-neutral-800">
+                      <div className="p-4 bg-white/15 dark:bg-white/5 rounded-2xl space-y-2 apple-callout border border-neutral-100 dark:border-neutral-800">
                         <div className="flex justify-between items-center">
                           <span className="kit-text-secondary">Cư dân đăng ký:</span>
                           <span className="font-semibold kit-text-primary">{profile.name}</span>
@@ -1194,7 +1194,7 @@ export function LaundryPage() {
                     </form>
                   </div>
 
-                  <div className="lg:col-span-6 space-y-3.5">
+                  <div className="lg:col-span-6 space-y-3">
                     <h4 className="type-h4 font-semibold kit-text-primary">
                       Lịch hẹn đặt máy gần đây
                     </h4>
@@ -1209,7 +1209,7 @@ export function LaundryPage() {
                           <div key={b.bookingId} className="soft-card p-4 flex items-center justify-between gap-3">
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="font-semibold font-num apple-callout px-2 py-0.5 rounded bg-neutral-50 text-neutral-700 dark:bg-neutral-950/40 dark:text-neutral-300">
+                                <span className="font-semibold font-num apple-callout px-2 py-1 rounded bg-neutral-50 text-neutral-700 dark:bg-neutral-950/40 dark:text-neutral-300">
                                   {b.machineId}
                                 </span>
                                 <span className="apple-callout font-semibold kit-text-primary font-num">
@@ -1222,7 +1222,7 @@ export function LaundryPage() {
                             </div>
 
                             <span className={cn(
-                              "apple-callout font-semibold px-2.5 py-0.5 rounded-full",
+                              "apple-callout font-semibold px-3 py-0.5 rounded-full",
                               b.depositStatus === 'PAID'
                                 ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200"
                                 : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200"
@@ -1242,11 +1242,11 @@ export function LaundryPage() {
             {activeTab === 'rules' && (
               <div key="tab-rules" className="tab-panel-enter space-y-4 max-w-3xl">
                 <div className="soft-surface p-6 radius-panel border border-white/80 dark:border-white/10 space-y-3">
-                  <h4 className="type-h3 font-semibold kit-text-primary flex items-center gap-2.5">
+                  <h4 className="type-h3 font-semibold kit-text-primary flex items-center gap-2">
                     <span className="w-7 h-7 rounded-full bg-neutral-100 text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 apple-callout flex items-center justify-center font-semibold">1</span>
                     <span>Thời gian hoạt động & Kích hoạt qua VietQR</span>
                   </h4>
-                  <ul className="apple-body kit-text-secondary space-y-2.5 pl-3">
+                  <ul className="apple-body kit-text-secondary space-y-2 pl-3">
                     <li>• Máy hoạt động liên tục 24/7 tại khu vực giặt sấy tầng trệt.</li>
                     <li>• Thanh toán hoàn toàn tự động bằng cách mở bất kỳ ứng dụng ngân hàng nào và quét mã <b>VietQR</b>.</li>
                     <li>• <b>Quan trọng:</b> Giữ nguyên mã nội dung chuyển khoản (VD: <b>MG01</b>, <b>MS01</b>) để hệ thống tự động nhận diện và đóng điện nguồn trong vòng 3–5 giây.</li>
@@ -1254,11 +1254,11 @@ export function LaundryPage() {
                 </div>
 
                 <div className="soft-surface p-6 radius-panel border border-white/80 dark:border-white/10 space-y-3">
-                  <h4 className="type-h3 font-semibold kit-text-primary flex items-center gap-2.5">
+                  <h4 className="type-h3 font-semibold kit-text-primary flex items-center gap-2">
                     <span className="w-7 h-7 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 apple-callout flex items-center justify-center font-semibold">2</span>
                     <span>Quy định nếp sống văn minh</span>
                   </h4>
-                  <ul className="apple-body kit-text-secondary space-y-2.5 pl-3">
+                  <ul className="apple-body kit-text-secondary space-y-2 pl-3">
                     <li>• Không giặt quá tải trọng: Máy giặt tối đa 9kg đồ khô, máy sấy tối đa 8kg.</li>
                     <li>• <b>Nghiêm cấm:</b> Giặt giày dép đế kim loại nặng, thảm chùi chân dính bùn đất cát hoặc vật liệu dính hóa chất dễ cháy.</li>
                     <li>• Vui lòng lấy quần áo ra khỏi máy trong vòng <b>15–30 phút</b> sau khi máy báo xong để nhường lượt cho cư dân kế tiếp.</li>
@@ -1266,7 +1266,7 @@ export function LaundryPage() {
                 </div>
 
                 <div className="soft-surface p-6 radius-panel border border-white/80 dark:border-white/10 space-y-3">
-                  <h4 className="type-h3 font-semibold kit-text-primary flex items-center gap-2.5">
+                  <h4 className="type-h3 font-semibold kit-text-primary flex items-center gap-2">
                     <span className="w-7 h-7 rounded-full bg-neutral-200 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-200 apple-callout flex items-center justify-center font-semibold">3</span>
                     <span>Hỗ trợ sự cố & Hotline kỹ thuật</span>
                   </h4>
@@ -1278,7 +1278,7 @@ export function LaundryPage() {
                       href="https://zalo.me/0902371800"
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neutral-50 text-neutral-700 dark:bg-neutral-950/40 dark:text-neutral-300 font-semibold apple-callout hover:underline"
+                      className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-neutral-50 text-neutral-700 dark:bg-neutral-950/40 dark:text-neutral-300 font-semibold apple-callout hover:underline"
                     >
                       <PhoneCall size={15} />
                       <span>Hotline / Zalo: 0902371800 (Bùi Trung Khải)</span>

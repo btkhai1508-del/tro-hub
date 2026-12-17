@@ -368,27 +368,27 @@ export function PaymentPage() {
 
               {/* Manager Contact Box */}
               <div className="w-full kit-inset kit-group radius-card p-4 border border-neutral-100 dark:border-neutral-800 text-left space-y-3 mb-6">
-                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   <span className="apple-callout kit-text-secondary">Ban Quản Lý:</span>
                   <span className="apple-callout font-semibold kit-text-primary">Bùi Trung Khải</span>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   <span className="apple-callout kit-text-secondary">Hotline hỗ trợ:</span>
                   <button
                     type="button"
                     onClick={() => handleCopy(contactPhone, 'gate-bql-phone')}
-                    className="apple-callout font-semibold font-num kit-text-primary hover:text-neutral-600 dark:hover:text-neutral-400 flex items-center gap-1.5 cursor-pointer"
+                    className="apple-callout font-semibold font-num kit-text-primary hover:text-neutral-600 dark:hover:text-neutral-400 flex items-center gap-1 cursor-pointer"
                     title="Bấm để sao chép số điện thoại"
                   >
                     <span>{formatPhoneSpaced(contactPhone)}</span>
                     {copiedKey === 'gate-bql-phone' ? (
-                      <span className="apple-caption text-emerald-600 font-semibold bg-emerald-50 dark:bg-emerald-950/60 px-1 py-0.2 rounded">Đã chép</span>
+                      <span className="apple-caption text-emerald-600 font-semibold bg-emerald-50 dark:bg-emerald-950/60 px-1 py-0 rounded">Đã chép</span>
                     ) : (
                       <Copy size={13} className="kit-text-secondary" />
                     )}
                   </button>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   <span className="apple-callout kit-text-secondary">Tòa nhà:</span>
                   <span className="apple-callout font-semibold kit-text-secondary">
                     {profile.room?.building || 'Trung Kim'} - Phòng {profile.room?.roomNumber}
@@ -397,7 +397,7 @@ export function PaymentPage() {
               </div>
 
               {/* Action Buttons */}
-              <div className="w-full flex flex-col sm:flex-row gap-2.5">
+              <div className="w-full flex flex-col sm:flex-row gap-2">
                 <a
                   href={`https://zalo.me/${contactPhone}`}
                   target="_blank"
