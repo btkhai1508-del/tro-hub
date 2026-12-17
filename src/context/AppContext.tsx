@@ -1146,8 +1146,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     })
       .then(res => res.json())
       .then(data => {
-        // Worker trả trạng thái thật (thường là 'pending'); Express cũ đánh dấu đã đóng ngay.
-        const confirmed = data?.status?.paymentStatus ?? (data?.success ? 'paid' : null);
+        // Chỉ tin trạng thái server trả về (thường là 'pending'); một lần báo chuyển khoản không bao giờ tự thành 'paid'.
+        const confirmed = data?.status?.paymentStatus ?? null;
         if (confirmed === 'paid' || confirmed === 'pending') {
           setInvoices(prev => prev.map(inv => (isSameMonth(inv.month, claimedMonth) ? { ...inv, status: confirmed } : inv)));
         }

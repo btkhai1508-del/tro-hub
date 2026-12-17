@@ -1,7 +1,7 @@
 import { useContactPhone, formatPhoneSpaced } from '../lib/paymentPortal';
 import { useDialogFocus } from '../lib/useDialogFocus';
 import React, { useState } from 'react';
-import { X, Copy, Check, CheckCircle2, ShieldCheck, Download, ImageDown, Lock } from './AppIcons';
+import { X, Copy, Check, Clock3, ShieldCheck, Download, ImageDown, Lock } from './AppIcons';
 import { useApp, transferContentFor, amountDueOf } from '../context/AppContext';
 import { getCurrentMonthStr } from '../lib/utils';
 import { saveQrToDevice } from '../lib/qrHelper';
@@ -13,10 +13,11 @@ export function PaymentModal() {
   const { isPaymentModalOpen, closePaymentModal, activeInvoice, processPayment, profile, paymentGateStatus } = useApp();
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [lastTxnCode, setLastTxnCode] = useState('');
+  // Two steps: the first tap only asks "đã chuyển xong chưa?"; the claim is sent on the second.
+  const [askingConfirm, setAskingConfirm] = useState(false);
   const portal = usePaymentPortal();
 
-  const dialogRef = useDialogFocus(Boolean(isPaymentModalOpen && activeInvoice), () => { setIsSuccess(false); closePaymentModal(); });
+  const dialogRef = useDialogFocus(Boolean(isPaymentModalOpen && activeInvoice), () => { setIsSuccess(false); setAskingConfirm(false); closePaymentModal(); });
 
   if (!isPaymentModalOpen || !activeInvoice) return null;
 
@@ -27,14 +28,16 @@ export function PaymentModal() {
   };
 
   const handleConfirm = () => {
+    // The claim only marks the invoice "Chờ xác nhận": it turns "Đã đóng" when the money reaches the account
+    // (SePay) or the manager confirms it, never from this button.
     processPayment(activeInvoice.id, 'qr');
-    const code = `TXN-${Math.floor(1000000 + Math.random() * 9000000)}`;
-    setLastTxnCode(code);
+    setAskingConfirm(false);
     setIsSuccess(true);
   };
 
   const handleClose = () => {
     setIsSuccess(false);
+    setAskingConfirm(false);
     closePaymentModal();
   };
 
@@ -88,15 +91,15 @@ export function PaymentModal() {
           {isSuccess ? (
             /* Success Screen */
             <div className="p-4 text-center space-y-5 duration-300">
-              <div className="w-16 h-16 mx-auto rounded-3xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-lg shadow-emerald-500/15 border border-emerald-100 dark:border-emerald-800/50 icon-plate">
-                <CheckCircle2 size={36} className="stroke-[2.5]" />
+              <div className="w-16 h-16 mx-auto rounded-3xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shadow-lg shadow-amber-500/15 border border-amber-100 dark:border-amber-800/50 icon-plate">
+                <Clock3 size={34} className="stroke-[2.5]" />
               </div>
 
               <div>
-                <span className="type-label text-emerald-600 dark:text-emerald-400">Thanh toán hoàn tất</span>
-                <h3 className="type-h3 text-slate-900 dark:text-white mt-1">Giao dịch đã được ghi nhận</h3>
+                <span className="type-label text-amber-600 dark:text-amber-400">Chờ xác nhận</span>
+                <h3 className="type-h3 text-slate-900 dark:text-white mt-1">Đã gửi báo chuyển khoản</h3>
                 <p className="type-body text-slate-500 dark:text-slate-400 text-xs mt-1 max-w-xs mx-auto">
-                  Hệ thống đã nhận thông tin chuyển khoản và cập nhật trạng thái hóa đơn.
+                  Hoá đơn chỉ chuyển sang Đã đóng khi tiền về tài khoản chủ trọ hoặc ban quản lý xác nhận.
                 </p>
               </div>
 
@@ -114,10 +117,8 @@ export function PaymentModal() {
                   <span className="font-medium text-slate-800 dark:text-slate-200">Quét mã VietQR</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-slate-400 dark:text-slate-400">Mã GD:</span>
-                  <span className="font-mono font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 px-2 py-1 rounded border border-slate-200 dark:border-slate-700">
-                    {lastTxnCode}
-                  </span>
+                  <span className="text-slate-400 dark:text-slate-400">Trạng thái:</span>
+                  <span className="font-semibold text-amber-700 dark:text-amber-300">Chờ tiền về</span>
                 </div>
               </div>
 
@@ -126,7 +127,7 @@ export function PaymentModal() {
                 onClick={handleClose}
                 className="w-full primary-button py-3 text-center text-sm font-semibold cursor-pointer"
               >
-                Đóng và hoàn tất
+                Đóng
               </button>
             </div>
           ) : (
@@ -298,14 +299,25 @@ export function PaymentModal() {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleConfirm}
-                    className="w-full primary-button py-4 text-sm flex items-center justify-center gap-2 shadow-sm font-bold cursor-pointer"
-                  >
-                    <ShieldCheck size={17} />
-                    <span>Xác nhận đã chuyển khoản thành công</span>
-                  </button>
+                  {askingConfirm ? (
+                    <div role="alertdialog" aria-label="Xác nhận đã chuyển khoản" className="rounded-2xl border border-amber-300/70 bg-amber-50 dark:bg-amber-950/40 dark:border-amber-700/60 p-4 space-y-3">
+                      <p className="text-sm font-semibold text-amber-900 dark:text-amber-100">Bạn đã chuyển khoản xong chưa?</p>
+                      <p className="text-xs text-amber-800 dark:text-amber-200">Chỉ bấm khi ngân hàng đã báo chuyển thành công. Hoá đơn sẽ ở trạng thái Chờ xác nhận cho tới khi tiền về.</p>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => setAskingConfirm(false)} className="min-h-11 flex-1 rounded-xl border border-slate-300 dark:border-slate-600 text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer">Chưa chuyển</button>
+                        <button type="button" onClick={handleConfirm} className="min-h-11 flex-1 primary-button text-sm font-bold cursor-pointer">Đã chuyển xong</button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setAskingConfirm(true)}
+                      className="w-full primary-button py-4 text-sm flex items-center justify-center gap-2 shadow-sm font-bold cursor-pointer"
+                    >
+                      <ShieldCheck size={17} />
+                      <span>Tôi đã chuyển khoản</span>
+                    </button>
+                  )}
                 </div>
               )}
 
