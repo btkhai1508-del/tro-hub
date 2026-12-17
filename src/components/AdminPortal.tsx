@@ -2580,7 +2580,7 @@ export function AdminPortal() {
             {workerMode && accountTargets.houses.length > 0 && (
               <label className="admin-status-filter"><span className="sr-only">Căn</span><select data-stage-filter="admin-room-results" value={houseFilter} onChange={event => setHouseFilter(event.target.value)} aria-label="Lọc theo căn"><option value="all">Tất cả căn</option>{accountTargets.houses.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}</select></label>
             )}
-            <label className="admin-status-filter"><span className="sr-only">Trạng thái</span><select data-stage-filter="admin-room-results" value={collectionFilter} onChange={event => setCollectionFilter(event.target.value)} aria-label="Lọc trạng thái">{workerMode && activeMenu === 'billing' ? <><option value="all">Tất cả</option><option value="paid">Đã đóng</option><option value="issued-unpaid">Chưa đóng</option><option value="notissued">Chưa tạo hoá đơn</option></> : <><option value="all">Tất cả</option><option value="vacant">Còn trống</option><option value="occupied">Đã ở</option><option value="unpaid">Chưa đóng</option><option value="pending">Chờ xác nhận</option><option value="paid">Đã đóng</option></>}</select></label>
+            <label className="admin-status-filter"><span className="sr-only">Trạng thái</span><select data-stage-filter="admin-room-results" value={collectionFilter} onChange={event => setCollectionFilter(event.target.value)} aria-label="Lọc trạng thái">{workerMode && activeMenu === 'billing' ? <><option value="all">Tất cả</option><option value="paid">Đã đóng</option><option value="issued-unpaid">Chưa đóng</option><option value="pending">Chờ xác nhận</option><option value="notissued">Chưa tạo hoá đơn</option></> : <><option value="all">Tất cả</option><option value="vacant">Còn trống</option><option value="occupied">Đã ở</option><option value="unpaid">Chưa đóng</option><option value="pending">Chờ xác nhận</option><option value="paid">Đã đóng</option></>}</select></label>
           </div>
           <p role="status" className="admin-result-count apple-callout kit-text-secondary">{activeMenu === 'rooms' ? visibleRooms.length : visibleBilling.length} kết quả</p>
         </div>}
@@ -2799,7 +2799,7 @@ export function AdminPortal() {
                 const residents = occupiedSlots(r);
                 return (
                   <div
-                    key={r.room}
+                    key={`${r.houseId ?? ""}:${r.room}`}
                     className="admin-room-card soft-card p-5 flex flex-col gap-4 hover:border-neutral-500 transition-all cursor-pointer group"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2824,9 +2824,9 @@ export function AdminPortal() {
                         />
                         <span className={cn(
                           "text-[11px] font-bold min-w-14 text-right transition-colors",
-                          isPaid ? "text-emerald-600 dark:text-emerald-400" : "text-neutral-600 dark:text-neutral-300"
+                          isPaid ? "text-emerald-600 dark:text-emerald-400" : isPending ? "text-amber-700 dark:text-amber-300" : "text-neutral-600 dark:text-neutral-300"
                         )}>
-                          {isPaid ? 'Đã đóng' : 'Chưa đóng'}
+                          {isPaid ? 'Đã đóng' : isPending ? 'Chờ xác nhận' : 'Chưa đóng'}
                         </span>
                       </div>
                     </div>

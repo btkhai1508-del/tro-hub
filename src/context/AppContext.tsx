@@ -569,7 +569,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Live Payment Status from Google Sheet Column P (Source of Truth)
   const fetchPaymentStatus = useCallback(async (targetRoom?: string, targetMonth?: string) => {
     const room = targetRoom || profile.room?.roomNumber;
-    if (!room) return null;
+    // Staff have no room of their own ("admin"): asking would only earn a 400.
+    if (!room || (!targetRoom && profile.isAdmin)) return null;
     const currentSheetId = sheetConfig.spreadsheetId || '1KDnhL94V8-HZwsGiFA3HQ5sBYPoBT9QbEaIIOnNsl0A';
     const month = targetMonth || sheetConfig.monthlyTab || getCurrentMonthStr();
     const session = sessionIdentity();
@@ -599,7 +600,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
     return null;
     });
-  }, [profile.room?.roomNumber, sheetConfig.spreadsheetId, sheetConfig.monthlyTab]);
+  }, [profile.room?.roomNumber, profile.isAdmin, sheetConfig.spreadsheetId, sheetConfig.monthlyTab]);
 
   // Live Payment Gate State from server (Admin controls this gate directly)
   const [paymentGateStatus, setPaymentGateStatus] = useState<'START' | 'STOP'>('STOP');

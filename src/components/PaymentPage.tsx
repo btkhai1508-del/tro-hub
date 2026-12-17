@@ -110,11 +110,12 @@ export function PaymentPage() {
     let isMounted = true;
     let pollInterval: ReturnType<typeof setInterval> | null = null;
     const roomNum = profile.room?.roomNumber;
-    if (!hasInvoice || !roomNum) return;
+    const targetMonth = targetInvoice.month;
+    if (!hasInvoice || !roomNum || !targetMonth) return;
 
     const checkLiveStatus = async () => {
       try {
-        const res = await apiFetch(`/api/payment/status?room=${encodeURIComponent(roomNum)}&t=${Date.now()}`);
+        const res = await apiFetch(`/api/payment/status?room=${encodeURIComponent(roomNum)}&month=${encodeURIComponent(targetMonth)}&t=${Date.now()}`);
         if (!res.ok) return;
         const data = await res.json();
 
@@ -128,7 +129,7 @@ export function PaymentPage() {
 
             // Sync invoices in local context
             setInvoices(prev => prev.map(inv =>
-              (inv.id === targetInvoice.id || inv.month === targetInvoice.month)
+              (inv.id === targetInvoice.id || isSameMonth(inv.month, targetMonth))
                 ? {
                     ...inv,
                     status: 'paid' as const,
@@ -143,7 +144,7 @@ export function PaymentPage() {
             // Sheet is RED: Must be unpaid!
             isCompletedRef.current = false;
             setInvoices(prev => prev.map(inv =>
-              (inv.id === targetInvoice.id || inv.month === targetInvoice.month)
+              (inv.id === targetInvoice.id || isSameMonth(inv.month, targetMonth))
                 ? {
                     ...inv,
                     status: 'unpaid' as const,

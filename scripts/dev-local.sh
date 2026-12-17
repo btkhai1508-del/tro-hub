@@ -27,7 +27,8 @@ FRESH=0
 npx wrangler d1 migrations apply tro-hub --local
 if [ "$FRESH" = 1 ]; then npm run db:seed:local; fi
 
-npx wrangler dev --port 8787 &
+# SHEET_WRITES=off: chạy trên máy không bao giờ tô cột P hay ghi cổng thanh toán vào Google Sheet thật.
+npx wrangler dev --port 8787 --var SHEET_WRITES:off &
 WORKER_PID=$!
 trap 'kill $WORKER_PID 2>/dev/null' EXIT INT TERM
 

@@ -969,8 +969,8 @@ async function startServer() {
     }
   });
 
-  // Public endpoint for residents to check if payment gate is open
-  app.get('/api/payment/gate', async (req, res) => {
+  // Residents read the payment gate (signed in; in worker mode the Worker answers instead)
+  app.get('/api/payment/gate', sourceChangedGuard, requireAuth, async (req, res) => {
     const month = (req.query.month as string) || getCurrentMonthStr();
     const value = await getPaymentGate(month);
     res.json({ success: value !== null, month, value });
@@ -1102,7 +1102,7 @@ async function startServer() {
   });
 
   // Resident public/authenticated endpoint to fetch notifications for their room based on Google Sheet
-  app.get('/api/notifications', async (req, res) => {
+  app.get('/api/notifications', sourceChangedGuard, requireAuth, async (req, res) => {
     try {
       const room = (req.query.room as string) || '';
       const building = (req.query.building as string) || '';
