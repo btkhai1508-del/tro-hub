@@ -26,9 +26,31 @@
     --text-tertiary: #636366;
     --text-muted: #636366;
     --text-disabled: #aaaaaa;
-    --radius-surface: 34px;
-    --radius-card: 20px;
-    --radius-control: 12px;
+    /* Radius scale. Nested radii are derived (outer radius minus the container's
+       padding, floored) in styles/surface-system.css. */
+    --radius-dialog: 32px;   /* dialogs, sheets, login window, popovers */
+    --radius-surface: var(--radius-dialog);
+    --radius-panel: 28px;    /* .liquid-panel, .soft-surface, sidebar */
+    --radius-card: 20px;     /* .soft-card, data/form surfaces, insets */
+    --radius-control: 12px;  /* fields and controls outside any container */
+    --radius-floor: 8px;     /* smallest derived radius */
+    /* Container padding (default when the element has no p-* utility). */
+    --pad-dialog: 24px;
+    --pad-panel: 24px;
+    --pad-card: 16px;
+    --pad-control: 4px;      /* segmented controls, dock */
+    /* Three depth levels: page < surface < elevated. Light mode separates the
+       levels by shadow (elevated = larger, softer blur); dark mode by lightness. */
+    --depth-page: #fafafa;
+    --depth-surface-fill: rgba(255, 255, 255, 0.70);
+    --depth-surface-border: rgba(255, 255, 255, 0.55);
+    --depth-surface-shadow: 0 2px 12px -4px rgba(0, 0, 0, 0.10), 0 1px 2px rgba(0, 0, 0, 0.04), inset 0 1px 1px rgba(255, 255, 255, 0.85), inset 0 -1px 1px rgba(0, 0, 0, 0.04);
+    --depth-elevated-fill: rgba(255, 255, 255, 0.88);
+    --depth-elevated-border: rgba(255, 255, 255, 0.75);
+    --depth-elevated-shadow: 0 32px 72px -16px rgba(0, 0, 0, 0.26), 0 12px 28px -12px rgba(0, 0, 0, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+    /* A group drawn on a surface stays on that level: a quiet fill, no shadow. */
+    --depth-inset-fill: rgba(255, 255, 255, 0.36);
+    --depth-inset-border: rgba(60, 60, 67, 0.10);
     /* macOS 26 Community kit: Materials / Light. Opacity belongs to the
        material fill only; foreground text and original icons stay opaque. */
     --material-ultrathin: rgba(255, 255, 255, 0.12);
@@ -47,17 +69,26 @@
     --separator: rgba(60, 60, 67, 0.14);
     --liquid-accent: #171717;
     --liquid-accent-rgb: 23, 23, 23;
-    --liquid-fill: rgba(255, 255, 255, 0.70);
+    --liquid-fill: var(--depth-surface-fill);
     --liquid-fill-subtle: var(--material-ultrathin);
-    --liquid-edge: rgba(255, 255, 255, 0.55);
+    --liquid-edge: var(--depth-surface-border);
     --liquid-stroke: var(--separator);
-    --liquid-shadow: 0 8px 40px rgba(0, 0, 0, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.85), inset 0 -1px 1px rgba(0, 0, 0, 0.04);
+    --liquid-shadow: var(--depth-surface-shadow);
     --liquid-ease: cubic-bezier(0.22, 1, 0.36, 1);
     color-scheme: light;
   }
 
   .dark {
-    --liquid-fill: rgba(12, 12, 16, 0.70);
+    --depth-page: #050505;
+    --depth-surface-fill: rgba(28, 28, 32, 0.72);
+    --depth-surface-border: rgba(255, 255, 255, 0.14);
+    --depth-surface-shadow: 0 2px 12px -4px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.14), inset 0 -1px 1px rgba(0, 0, 0, 0.18);
+    --depth-elevated-fill: rgba(50, 50, 56, 0.92);
+    --depth-elevated-border: rgba(255, 255, 255, 0.20);
+    --depth-elevated-shadow: 0 32px 72px -16px rgba(0, 0, 0, 0.65), 0 12px 28px -12px rgba(0, 0, 0, 0.40), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+    --depth-inset-fill: rgba(255, 255, 255, 0.05);
+    --depth-inset-border: rgba(255, 255, 255, 0.08);
+    --liquid-fill: var(--depth-surface-fill);
     --text-primary: #ffffff;
     --text-secondary: #e5e5e7;
     --text-tertiary: #b8b8bf;
@@ -79,9 +110,9 @@
     --control-hover: rgba(255, 255, 255, 0.15);
     --control-selected: rgba(255, 255, 255, 0.18);
     --separator: rgba(255, 255, 255, 0.14);
-    --liquid-edge: rgba(255, 255, 255, 0.18);
+    --liquid-edge: var(--depth-surface-border);
     --liquid-stroke: rgba(255, 255, 255, 0.16);
-    --liquid-shadow: 0 8px 40px rgba(0, 0, 0, 0.20), inset 0 1px 1px rgba(255, 255, 255, 0.20), inset 0 -1px 1px rgba(0, 0, 0, 0.18);
+    --liquid-shadow: var(--depth-surface-shadow);
     color-scheme: dark;
   }
 
@@ -90,7 +121,7 @@
     margin: 0;
     min-width: 320px;
     color: var(--text-primary);
-    background: #fafafa;
+    background: var(--depth-page);
     font-family: var(--font-sans);
     font-size: var(--text-body);
     letter-spacing: -0.012em;
@@ -98,7 +129,7 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
-  .dark body, body.dark { background: #050505; color: var(--text-primary); }
+  .dark body, body.dark { background: var(--depth-page); color: var(--text-primary); }
   button, input, select, textarea { font: inherit; }
   button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   button:not(:disabled), a { touch-action: manipulation; }
@@ -155,7 +186,17 @@
     background-clip: padding-box;
   }
   .soft-card, .glass-card-3d, .apple-grouped-list { border-radius: var(--radius-card); }
-  .liquid-panel-subtle { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--liquid-fill-subtle); box-shadow: inset 0 1px 0 var(--liquid-edge), 0 6px 24px -18px rgba(0, 0, 0, 0.14); }
+  .liquid-panel-subtle { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--depth-inset-fill); border-color: var(--depth-inset-border); box-shadow: none; }
+  /* Depth: a card inside a surface or an elevated sheet is not a fourth level.
+     It keeps the parent's level and reads as a quiet inset group. */
+  :is(.soft-surface, .soft-card, .glass-card-3d, .liquid-panel, .liquid-panel-subtle, .apple-grouped-list, .kit-dialog, .tahoe-dialog, .kit-popover, .kit-login-window, .kit-data-surface, .kit-reading-surface, .kit-form-surface, .kit-sidebar-panel)
+    :is(.soft-surface, .soft-card, .glass-card-3d, .liquid-panel, .apple-grouped-list) {
+    background: var(--depth-inset-fill);
+    border-color: var(--depth-inset-border);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   :where(.glass-icon) {
     display: inline-flex;
     align-items: center;
@@ -235,8 +276,7 @@
 
 
 /* Exact artwork embedded in the supplied Materials light/dark SVGs. */
-.app-wallpaper { background: #ffffff; }
-.dark .app-wallpaper { background: #09090b; }
+.app-wallpaper { background: var(--depth-page); }
 .wallpaper-overlay {
   position: absolute;
   inset: 0;
@@ -306,23 +346,13 @@
 /* Frosted Translucent Notification Popover (Square/crisp 12px corners) */
 #header-notification-panel,
 .notification-popover-frosted {
-  background: rgba(255, 255, 255, 0.72) !important;
+  background: var(--glass-sheen), var(--depth-elevated-fill) !important;
   -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
   backdrop-filter: blur(12px) saturate(140%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.70) !important;
-  border-radius: 12px !important;
-  box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.4) inset !important;
-  color: #0f172a !important;
-}
-.dark #header-notification-panel,
-.dark .notification-popover-frosted {
-  background: rgba(24, 24, 30, 0.88) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
-  backdrop-filter: blur(12px) saturate(140%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-radius: 12px !important;
-  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08) inset !important;
-  color: #f8fafc !important;
+  border: 1px solid var(--depth-elevated-border) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--depth-elevated-shadow) !important;
+  color: var(--text-primary) !important;
 }
 
 /* Reading surfaces stay opaque white, independently of the global theme. */
@@ -371,13 +401,13 @@
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root { --workspace-fill: #f3f3f3; --material-ultrathin: #f3f3f3; --material-thin: #f3f3f3; --material-medium: #f6f6f6; --material-thick: #f8f8f8; --material-ultrathick: #fafafa; --material-inset: #ffffff; --liquid-fill: #f6f6f6; }
-  .dark { --workspace-fill: #242424; --material-ultrathin: #242424; --material-thin: #242424; --material-medium: #292929; --material-thick: #2c2c2c; --material-ultrathick: #303030; --material-inset: #363636; --liquid-fill: #292929; }
+  :root { --workspace-fill: #f3f3f3; --material-ultrathin: #f3f3f3; --material-thin: #f3f3f3; --material-medium: #f6f6f6; --material-thick: #f8f8f8; --material-ultrathick: #fafafa; --material-inset: #ffffff; --depth-surface-fill: #f6f6f6; --depth-elevated-fill: #ffffff; --depth-inset-fill: #efeff1; }
+  .dark { --workspace-fill: #242424; --material-ultrathin: #242424; --material-thin: #242424; --material-medium: #292929; --material-thick: #2c2c2c; --material-ultrathick: #303030; --material-inset: #363636; --depth-surface-fill: #242426; --depth-elevated-fill: #333336; --depth-inset-fill: #2c2c2e; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  :root { --workspace-fill: #f3f3f3; --material-ultrathin: #f3f3f3; --material-thin: #f3f3f3; --material-medium: #f6f6f6; --material-thick: #f8f8f8; --material-ultrathick: #fafafa; --material-inset: #ffffff; --material-blur: 0px; --liquid-fill: #f6f6f6; }
-  .dark { --workspace-fill: #242424; --material-ultrathin: #242424; --material-thin: #242424; --material-medium: #292929; --material-thick: #2c2c2c; --material-ultrathick: #303030; --material-inset: #363636; --liquid-fill: #292929; }
+  :root { --workspace-fill: #f3f3f3; --material-ultrathin: #f3f3f3; --material-thin: #f3f3f3; --material-medium: #f6f6f6; --material-thick: #f8f8f8; --material-ultrathick: #fafafa; --material-inset: #ffffff; --material-blur: 0px; --depth-surface-fill: #f6f6f6; --depth-elevated-fill: #ffffff; --depth-inset-fill: #efeff1; }
+  .dark { --workspace-fill: #242424; --material-ultrathin: #242424; --material-thin: #242424; --material-medium: #292929; --material-thick: #2c2c2c; --material-ultrathick: #303030; --material-inset: #363636; --depth-surface-fill: #242426; --depth-elevated-fill: #333336; --depth-inset-fill: #2c2c2e; }
 }
 
 /* =========================================================================
@@ -462,5 +492,4 @@
 }
 
 /* Developer pages: one flat background, no wallpaper. Panels keep the app's own surfaces. */
-.dev-flat { background: #f2f2f4; }
-.dark .dev-flat { background: #0e0e10; }
+.dev-flat { background: var(--depth-page); }

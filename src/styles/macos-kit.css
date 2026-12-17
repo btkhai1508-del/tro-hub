@@ -56,20 +56,22 @@ html.payment-scroll-lock, html.payment-scroll-lock body { overflow: hidden; over
 }
 .kit-dock .kit-nav-item { border-radius: 22px; }
 .kit-popover {
-  background: var(--glass-sheen), var(--material-ultrathick);
-  border: 1px solid var(--liquid-edge);
-  border-radius: var(--radius-surface);
-  box-shadow: var(--liquid-shadow);
+  background: var(--glass-sheen), var(--depth-elevated-fill);
+  border: 1px solid var(--depth-elevated-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--depth-elevated-shadow);
   -webkit-backdrop-filter: blur(var(--material-blur));
   backdrop-filter: blur(var(--material-blur));
   background-clip: padding-box;
 }
+/* Elevated level for coloured toasts/tooltips that keep their own fill. */
+.depth-elevated-shadow { box-shadow: var(--depth-elevated-shadow); }
 /* Forms sit on dialogs, so they need far more cover than the see-through page cards. */
 .kit-dialog {
-  background: var(--glass-sheen), var(--dialog-fill);
-  border: 1px solid var(--liquid-edge);
-  border-radius: var(--radius-surface);
-  box-shadow: var(--liquid-shadow);
+  background: var(--glass-sheen), var(--depth-elevated-fill);
+  border: 1px solid var(--depth-elevated-border);
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--depth-elevated-shadow);
   -webkit-backdrop-filter: blur(calc(var(--material-blur) * 4));
   backdrop-filter: blur(calc(var(--material-blur) * 4));
   background-clip: padding-box;
@@ -240,12 +242,11 @@ html.payment-scroll-lock, html.payment-scroll-lock body { overflow: hidden; over
   --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --reading-fill: rgba(255, 255, 255, 0.55);
   --form-fill: rgba(255, 255, 255, 0.55);
-  --dialog-fill: rgba(255, 255, 255, 0.86);
+  --dialog-fill: var(--depth-elevated-fill);
 }
 .dark {
   --reading-fill: rgba(24, 24, 28, 0.55);
   --form-fill: rgba(28, 28, 32, 0.55);
-  --dialog-fill: rgba(22, 22, 26, 0.86);
 }
 .kit-data-surface, .kit-reading-surface, .kit-form-surface {
   border: 1px solid var(--separator);
@@ -351,12 +352,12 @@ aside[data-sidebar-labels="opening"] :is(.liquid-panel, #resident-sidebar-conten
   .kit-laundry-stats > div > div:last-child > span:last-child { font-size: 20px; margin-top: 2px; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root { --reading-fill: #fff; --form-fill: #fff; --dialog-fill: #fff; }
-  .dark { --reading-fill: #242426; --form-fill: #242426; --dialog-fill: #242426; }
+  :root { --reading-fill: #fff; --form-fill: #fff; }
+  .dark { --reading-fill: #242426; --form-fill: #242426; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  :root { --reading-fill: #fff; --form-fill: #fff; --dialog-fill: #fff; }
-  .dark { --reading-fill: #242426; --form-fill: #242426; --dialog-fill: #242426; }
+  :root { --reading-fill: #fff; --form-fill: #fff; }
+  .dark { --reading-fill: #242426; --form-fill: #242426; }
 }
 @media (prefers-reduced-motion: reduce) {
   .kit-disclosure-chevron { transition: none; }

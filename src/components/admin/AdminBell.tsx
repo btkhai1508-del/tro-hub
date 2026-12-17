@@ -95,7 +95,7 @@ export default function AdminBell({ className }: { className?: string }) {
           role="dialog"
           aria-label="Thông báo thanh toán"
           data-testid="admin-bell-panel"
-          className="absolute right-0 top-[56px] z-[60] w-[min(360px,calc(100vw-40px))] rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 shadow-xl overflow-hidden"
+          className="kit-popover absolute right-0 top-[56px] z-[60] w-[min(360px,calc(100vw-40px))] overflow-hidden"
         >
           <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-neutral-100 dark:border-neutral-800">
             <p className="text-sm font-bold text-neutral-900 dark:text-white">Thông báo thanh toán</p>

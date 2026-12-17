@@ -38,7 +38,7 @@ export function PaymentHistoryExportModal({ isOpen, onClose }: PaymentHistoryExp
       onClick={onClose}
     >
       <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="payment-history-dialog-title"
-        className="tahoe-dialog w-full max-w-4xl bg-white dark:bg-[#101726] rounded-[28px] border border-white/80 dark:border-slate-800 shadow-[0_25px_60px_-15px_rgba(15,23,42,0.4)] flex flex-col max-h-[92vh] overflow-hidden relative duration-200"
+        className="tahoe-dialog kit-dialog w-full max-w-4xl flex flex-col max-h-[92vh] overflow-hidden relative duration-200"
         onClick={e => e.stopPropagation()}
       >
         {/* Modal Header */}

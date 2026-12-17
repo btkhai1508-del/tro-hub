@@ -647,7 +647,7 @@ export function LaundryPage() {
             key="laundry-timer-view"
             className="tab-panel-enter w-full flex justify-center py-4"
           >
-            <main className="w-full max-w-[500px] liquid-panel rounded-[34px] border border-neutral-200/90 dark:border-neutral-800 dark:shadow-[0_12px_40px_rgba(0,0,0,0.5)] p-6 sm:p-8 flex flex-col items-center relative transition-colors">
+            <main className="w-full max-w-[500px] liquid-panel rounded-[34px] p-6 sm:p-8 flex flex-col items-center relative transition-colors">
 
               {/* Header with back button */}
               <div className="w-full flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-800 mb-2">

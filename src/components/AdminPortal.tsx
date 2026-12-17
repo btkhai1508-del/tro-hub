@@ -2118,7 +2118,7 @@ export function AdminPortal() {
 
       {portalToast && (
         <div role={portalToast.type === 'error' ? 'alert' : 'status'}
-          className="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl shadow-xl backdrop-blur-md border flex items-center gap-2.5 text-sm font-semibold transition-all"
+          className="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl depth-elevated-shadow backdrop-blur-md border flex items-center gap-2.5 text-sm font-semibold transition-all"
           style={{
             backgroundColor: portalToast.type === 'error' ? 'rgba(239, 68, 68, 0.95)' : portalToast.type === 'success' ? 'rgba(16, 185, 129, 0.95)' : 'rgba(30, 41, 59, 0.95)',
             color: '#fff',
@@ -2636,12 +2636,12 @@ export function AdminPortal() {
 
         {rowPop && activeMenu === 'billing' && createPortal(
           rowPop.kind === 'menu' ? (
-            <div role="menu" style={{ left: Math.min(rowPop.x, window.innerWidth - 220), top: Math.min(rowPop.y, window.innerHeight - 110) }} className="fixed z-[95] w-52 rounded-2xl border border-neutral-200 bg-white p-1.5 text-sm font-semibold shadow-xl dark:border-neutral-700 dark:bg-neutral-900" onClick={(e) => e.stopPropagation()}>
+            <div role="menu" style={{ left: Math.min(rowPop.x, window.innerWidth - 220), top: Math.min(rowPop.y, window.innerHeight - 110) }} className="kit-popover fixed z-[95] w-52 p-1.5 text-sm font-semibold" onClick={(e) => e.stopPropagation()}>
               <button role="menuitem" type="button" className="flex min-h-10 w-full cursor-pointer items-center rounded-xl px-3 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800" onClick={() => { const it = rowPop.item; setRowPop(null); openBillingInvoice(it); }}>Xem chi tiết hoá đơn</button>
               {selectionOn && <button role="menuitem" type="button" className="flex min-h-10 w-full cursor-pointer items-center rounded-xl px-3 text-left hover:bg-neutral-100 dark:hover:bg-neutral-800" onClick={() => { const it = rowPop.item; setRowPop(null); togglePicked(it); }}>{pickedBilling.has(billingKey(rowPop.item)) ? 'Bỏ chọn phòng' : 'Chọn phòng'}</button>}
             </div>
           ) : (
-            <div role="tooltip" style={{ left: Math.min(rowPop.x + 14, window.innerWidth - 270), top: Math.min(rowPop.y + 14, window.innerHeight - 250) }} className="pointer-events-none fixed z-[95] w-64 rounded-2xl border border-neutral-200 bg-white p-3 text-xs shadow-xl dark:border-neutral-700 dark:bg-neutral-900">
+            <div role="tooltip" style={{ left: Math.min(rowPop.x + 14, window.innerWidth - 270), top: Math.min(rowPop.y + 14, window.innerHeight - 250) }} className="kit-popover pointer-events-none fixed z-[95] w-64 p-3 text-xs">
               <p className="mb-2 font-bold text-neutral-900 dark:text-white">Phòng {rowPop.item.roomName || rowPop.item.room}{rowPop.item.name ? ` · ${rowPop.item.name}` : ''}</p>
               {([['Tiền phòng', rowPop.item.tienPhong], ['Điện', rowPop.item.tienDien], ['Nước', rowPop.item.tienNuoc], ['Rác', rowPop.item.tienRac], ['Net', rowPop.item.tienNet], ['Xe', rowPop.item.tienXe]] as [string, number][]).filter(([, v]) => v).map(([label, v]) => (
                 <div key={label} className="flex justify-between py-0.5 text-neutral-700 dark:text-neutral-200"><span>{label}</span><span className="tabular-nums">{fmt(v)} đ</span></div>
@@ -2656,7 +2656,7 @@ export function AdminPortal() {
         {prepNotice && createPortal(
           <div className="tahoe-dialog-overlay fixed inset-0 z-[90] flex items-center justify-center bg-black/30 p-4 backdrop-blur-sm" onClick={() => setPrepNotice(null)}>
             <div role="dialog" aria-modal="true" aria-labelledby="prep-notice-title" data-testid="prep-banner" onClick={(e) => e.stopPropagation()}
-              className="tahoe-dialog w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-xl dark:bg-neutral-900">
+              className="tahoe-dialog kit-dialog w-full max-w-sm p-6 text-center">
               <h2 id="prep-notice-title" className="apple-title3 font-semibold kit-text-primary">Đang chuẩn bị hoá đơn tháng {prepNotice}</h2>
               <button type="button" autoFocus onClick={() => setPrepNotice(null)} className="primary-button mt-5 min-h-11 w-full px-4">Đã hiểu</button>
             </div>

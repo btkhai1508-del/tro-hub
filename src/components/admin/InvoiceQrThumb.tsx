@@ -91,7 +91,7 @@ export function InvoiceQrThumb({ url, room, onCopied, large = false }: { url?: s
         </span>
       </button>
       {open && createPortal(
-        <div ref={menu} role="menu" onClick={stop} style={{ left: pos.left, top: pos.top }} className="fixed z-[95] w-32 overflow-hidden rounded-xl border border-neutral-200 bg-white p-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
+        <div ref={menu} role="menu" onClick={stop} style={{ left: pos.left, top: pos.top }} className="kit-popover fixed z-[95] w-32 overflow-hidden p-1">
           <button type="button" role="menuitem" onClick={copyLink} className="block w-full rounded-lg px-3 py-2 text-left text-xs font-semibold text-neutral-800 hover:bg-neutral-100 dark:text-neutral-100 dark:hover:bg-neutral-800 cursor-pointer">Copy link</button>
           <button type="button" role="menuitem" onClick={copyQr} className="block w-full rounded-lg px-3 py-2 text-left text-xs font-semibold text-neutral-800 hover:bg-neutral-100 dark:text-neutral-100 dark:hover:bg-neutral-800 cursor-pointer">Copy QR</button>
         </div>,

@@ -35,7 +35,7 @@ export function ContractModal() {
       onClick={closeContractModal}
     >
       <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="contract-dialog-title"
-        className="tahoe-dialog w-full max-w-3xl md:max-w-5xl bg-white dark:bg-[#0f172a] rounded-3xl border border-white/90 dark:border-slate-800 shadow-[0_25px_60px_-15px_rgba(15,23,42,0.4)] flex flex-col max-h-[92vh] overflow-hidden relative duration-200"
+        className="tahoe-dialog kit-dialog w-full max-w-3xl md:max-w-5xl flex flex-col max-h-[92vh] overflow-hidden relative duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
